@@ -1,0 +1,18 @@
+# Logs gerados pelos comandos
+logs/
+
+# Configuracao local (caminhos da maquina); o programa recria o modelo
+config/config.properties
+config/projetos.ini
+
+# Backups
+*.bak
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Sistema operacional
+Thumbs.db
+desktop.ini

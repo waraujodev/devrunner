@@ -1,0 +1,12 @@
+# Configuração do DevRunner
+# Pasta principal do Maven; o programa usa bin\mvn.cmd dentro dela (nunca usa o mvn do PATH)
+maven.cmd=C:\tools\apache-maven-3.9.9
+# Caminho completo do settings.xml
+maven.settings=C:\tools\apache-maven-3.9.9\conf\settings.xml
+# Opções da JVM para o java -jar (pode ficar vazio). Ex.: -Xmx256m. Cada projeto pode sobrescrever.
+java.opts=
+# Pasta do JDK padrão para projetos Java (a que contém bin\java.exe).
+# Vazio = usa o JAVA_HOME/PATH do sistema. Cada projeto pode sobrescrever.
+java.home=
+# Cores no menu (true/false). Use false se aparecerem códigos como ←[36m no console.
+cores=true

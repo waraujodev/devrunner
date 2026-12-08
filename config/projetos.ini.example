@@ -1,0 +1,9 @@
+[auth-service]
+tipo=java
+caminho=C:\dev\auth-service
+jdk=C:\tools\jdks\temurin-21
+java.opts=-Xmx512m
+
+[portal-web]
+tipo=angular
+caminho=C:\dev\portal-web
