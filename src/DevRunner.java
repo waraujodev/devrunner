@@ -68,6 +68,9 @@ public class DevRunner {
     static Map<String, String> config = new HashMap<>();
     static boolean cores = true;
     static final List<Aviso> avisos = new ArrayList<>();
+    /** Título da janela: projeto aberto no submenu e comando em execução (null quando não há). */
+    static String projetoAtual;
+    static String comandoAtual;
 
     public static void main(String[] args) {
         carregarConfig();
@@ -146,7 +149,9 @@ public class DevRunner {
      * e os avisos pendentes. Também ajusta o título da janela.
      */
     static void cabecalho(String titulo, String... info) {
-        limparTela(titulo == null ? "DevRunner" : "DevRunner - " + titulo);
+        limparTela(projetoAtual != null
+                ? projetoAtual + (comandoAtual == null ? "" : " - " + comandoAtual)
+                : titulo == null ? "DevRunner" : "DevRunner - " + titulo);
         String esquerda = "  DEVRUNNER" + (titulo == null ? "" : "  »  " + titulo);
         String direita = LocalDateTime.now().format(FMT_DATA) + "  ";
         int interno = LARGURA - 2;
@@ -491,6 +496,7 @@ public class DevRunner {
             } else {
                 submenuAngular(p);
             }
+            projetoAtual = null;
         }
     }
 
@@ -554,6 +560,7 @@ public class DevRunner {
             String origemOpts = !p.opts().isEmpty() ? "do projeto" : "padrão do config";
             String java = "java " + (opts.isEmpty() ? "" : opts + " ") + "-jar ";
             Contexto ctx = new Contexto(p.nome(), dir, jdk);
+            projetoAtual = p.nome();
 
             cabecalho(p.nome() + " (java)",
                     campo("Pasta", p.caminho()),
@@ -722,6 +729,7 @@ public class DevRunner {
     static void submenuAngular(Projeto p) {
         while (true) {
             Contexto ctx = new Contexto(p.nome(), Path.of(p.caminho()), "");
+            projetoAtual = p.nome();
             cabecalho(p.nome() + " (angular)",
                     campo("Pasta", p.caminho()),
                     campo("Última", ultimaExecucao(p.nome())));
@@ -819,12 +827,14 @@ public class DevRunner {
                 .resolve(inicio.format(FMT_ARQUIVO) + "_" + seguro(acao).toLowerCase() + ".log");
         String jdkTexto = ctx.jdk().isEmpty() ? "(sistema)" : ctx.jdk();
 
+        comandoAtual = acao;
         cabecalho(ctx.projeto() + " - " + acao,
                 campo("Comando", comando),
                 campo("Pasta", ctx.dir().toString()),
                 campo("JDK", jdkTexto),
                 campo("Log", log.toString()),
                 cor(CINZA, "Ctrl+C encerra o comando e volta ao menu."));
+        comandoAtual = null;
         System.out.println();
 
         SignalHandler anterior = Signal.handle(new Signal("INT"), sig -> {
