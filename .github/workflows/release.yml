@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build
+        run: |
+          VERSAO="${GITHUB_REF_NAME#v}"
+          mvn -B -q versions:set -DnewVersion="$VERSAO" -DgenerateBackupPoms=false
+          mvn -B package
+
+      - name: Montar ZIP
+        run: |
+          VERSAO="${GITHUB_REF_NAME#v}"
+          mkdir -p "pacote/devrunner-$VERSAO"
+          cp target/devrunner.jar src/dist/devrunner.bat README.md LICENSE "pacote/devrunner-$VERSAO/"
+          cd pacote && zip -r "../devrunner-$VERSAO.zip" "devrunner-$VERSAO"
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "devrunner-${GITHUB_REF_NAME#v}.zip" --generate-notes

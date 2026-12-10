@@ -1,3 +1,3 @@
 @echo off
-cd /d %~dp0
-java -Dfile.encoding=UTF-8 src\DevRunner.java
+rem Uso em desenvolvimento: roda direto do codigo-fonte. A versao distribuida usa src\dist\devrunner.bat.
+java -Dfile.encoding=UTF-8 "%~dp0src\main\java\devrunner\DevRunner.java" %*

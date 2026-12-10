@@ -1,44 +1,46 @@
 # DevRunner
 
-Menu de linha de comando para cadastrar e executar projetos locais (microsservicos Java/Spring e apps Angular) no Windows, via cmd. Um unico arquivo Java, executado sem compilacao e sem dependencias alem da JDK (17+).
+Menu de linha de comando para cadastrar e executar projetos locais (microsservicos Java/Spring e apps Angular) no Windows, via cmd. Sem dependencias alem da JDK 17+.
 
-## Estrutura
+## Instalacao
+
+1. Requisito: JDK 17+ no PATH (`java -version`).
+2. Baixe o `devrunner-<versao>.zip` da ultima versao em [Releases](https://github.com/waraujodev/devrunner/releases).
+3. Descompacte numa pasta, por exemplo `C:\tools\devrunner`.
+4. Execute `devrunner.bat` (duplo clique) ou adicione a pasta ao PATH e digite `devrunner` em qualquer terminal.
+   - Git Bash: `alias devrunner='winpty /c/tools/devrunner/devrunner.bat'` no `~/.bashrc`.
+
+## Atualizacao
+
+Baixe o ZIP da nova versao e substitua os arquivos da pasta. A configuracao, os projetos e os logs ficam em outra pasta e nao sao afetados.
+
+## Pasta de dados
+
+Configuracao, projetos e logs ficam em `%USERPROFILE%\.devrunner` (ou na pasta da variavel de ambiente `DEVRUNNER_HOME`, se definida). O menu principal mostra a pasta em uso e a versao.
 
 ```
-devrunner.bat              launcher (duplo clique)
-src\DevRunner.java         codigo
-config\config.properties   configuracao global (local, fora do git)
-config\projetos.ini        projetos cadastrados (local, fora do git)
-config\*.example           modelos versionados dos dois arquivos acima
-docs\Projeto.md            especificacao
-logs\<projeto>\            um log por comando executado (gerado)
+%USERPROFILE%\.devrunner\
+  config\config.properties   configuracao global
+  config\projetos.ini        projetos cadastrados
+  logs\<projeto>\            um log por comando executado
 ```
 
-## Primeira execucao
+Na primeira execucao o `config.properties` e criado com um modelo comentado; o `projetos.ini` e criado ao cadastrar o primeiro projeto. Os modelos em `config\*.example` deste repositorio servem de referencia.
 
-Copie os modelos sem a extensao `.example` e ajuste os caminhos:
+Para usar outra pasta (testes, pasta sincronizada etc.), defina `DEVRUNNER_HOME`. Exemplo no cmd: `set DEVRUNNER_HOME=C:\temp\devrunner-teste` antes de executar.
+
+### Migracao de versoes antigas
+
+Ate a 1.0.0 os dados ficavam na pasta do codigo-fonte. Para levar seus projetos e logs:
 
 ```
-copy config\config.properties.example config\config.properties
-copy config\projetos.ini.example config\projetos.ini
+xcopy /E /I <pasta-do-repositorio>\config %USERPROFILE%\.devrunner\config
+xcopy /E /I <pasta-do-repositorio>\logs   %USERPROFILE%\.devrunner\logs
 ```
 
-Se o `config.properties` nao existir, o programa cria um modelo comentado; o `projetos.ini` e criado ao cadastrar o primeiro projeto.
+Depois apague `config\config.properties`, `config\projetos.ini` e `logs\` do repositorio: eles nao sao mais ignorados pelo `.gitignore` e poderiam ser versionados por engano.
 
-## Como executar
-
-- Duplo clique em `devrunner.bat`.
-- cmd: `cd C:\dev\devrunner` e `java -Dfile.encoding=UTF-8 src\DevRunner.java`.
-- Git Bash: `cd /c/dev/devrunner && winpty java -Dfile.encoding=UTF-8 src/DevRunner.java`.
-  Alias sugerido no `~/.bashrc`:
-  `alias devrunner='cd /c/dev/devrunner && winpty java -Dfile.encoding=UTF-8 src/DevRunner.java'`
-
-Sempre execute a partir da raiz: os caminhos de `config\` e `logs\` sao relativos a ela.
-O `-Dfile.encoding=UTF-8` e necessario para os acentos do codigo-fonte serem lidos corretamente.
-
-## config\config.properties
-
-Criado com um modelo comentado se nao existir.
+## config.properties
 
 ```
 # Pasta principal do Maven; o programa usa bin\mvn.cmd dentro dela
@@ -49,11 +51,12 @@ java.opts=-Xmx256m
 # JDK padrao para projetos Java; vazio = JAVA_HOME/PATH do sistema
 java.home=C:\tools\jdks\temurin-21
 # Cores no menu (true/false); ausente = true
-cores=true```
+cores=true
+```
 
 Se aparecerem codigos como `←[36m` no console classico do Windows (conhost), use o Windows Terminal ou defina `cores=false`.
 
-## config\projetos.ini
+## projetos.ini
 
 Mantido pelo menu (cadastrar, editar, excluir), mas pode ser editado a mao. `jdk` e `java.opts` sao opcionais e sobrescrevem os valores do config. Projetos Angular tem as chaves abaixo, gravadas com comentarios de exemplo (chave ausente = `3` / `4201` / vazio; chave vazia = sem o parametro):
 
@@ -93,3 +96,29 @@ serve.opts=
 - Ao excluir um projeto, o menu pergunta se apaga tambem os logs dele.
 - A lista de projetos e o topo de cada submenu mostram a ultima execucao (acao, OK/ERRO/INTERROMPIDO e ha quanto tempo), lida do log mais recente.
 - O titulo da janela mostra o projeto e a acao em andamento, o que ajuda com varias janelas abertas.
+
+## Desenvolvimento
+
+```
+pom.xml                                  build Maven (gera target\devrunner.jar)
+src\main\java\devrunner\DevRunner.java   codigo
+src\dist\devrunner.bat                   launcher distribuido no ZIP
+devrunner.bat                            launcher de desenvolvimento (roda direto do codigo-fonte)
+config\*.example                         modelos de configuracao
+.github\workflows\release.yml            gera a release ao publicar uma tag
+docs\Projeto.md                          especificacao
+docs\Publicar-versao.md                  passo a passo para publicar uma versao
+LICENSE                                  licenca MIT
+```
+
+- Requisitos: JDK 17+ e Maven 3.9+ (com acesso ao Maven Central).
+- Rodar sem compilar: `devrunner.bat` (mostra a versao `dev`). Para nao misturar com os dados reais, defina `DEVRUNNER_HOME` apontando para outra pasta.
+- Gerar o jar: `mvn package` (sai em `target\devrunner.jar`). Testar: `java -Dfile.encoding=UTF-8 -jar target\devrunner.jar`.
+
+## Publicar uma versao
+
+Resumo: `git tag v1.2.0` e `git push origin v1.2.0`. O GitHub Actions gera o ZIP e cria a release. Passo a passo, convencao de versao e solucao de problemas em [docs/Publicar-versao.md](docs/Publicar-versao.md).
+
+## Licenca
+
+[MIT](LICENSE).

@@ -1,3 +1,5 @@
+package devrunner;
+
 import java.io.BufferedReader;
 import java.io.Console;
 import java.io.IOException;
@@ -28,7 +30,8 @@ import sun.misc.SignalHandler;
 
 /**
  * DevRunner: menu para cadastrar e executar projetos Java/Spring e Angular no Windows.
- * Execute a partir da raiz do projeto: java -Dfile.encoding=UTF-8 src\DevRunner.java
+ * Distribuído como devrunner.jar + devrunner.bat (java -Dfile.encoding=UTF-8 -jar devrunner.jar).
+ * Os dados (config, projetos.ini e logs) ficam em DEVRUNNER_HOME ou, por padrão, em %USERPROFILE%\.devrunner.
  */
 public class DevRunner {
 
@@ -48,7 +51,8 @@ public class DevRunner {
     record Aviso(String cor, String texto) {
     }
 
-    static final Path BASE = Path.of("").toAbsolutePath();
+    static final Path BASE = pastaDados();
+    static final String VERSAO = versao();
     static final Path CONFIG = BASE.resolve("config").resolve("config.properties");
     static final Path PROJETOS = BASE.resolve("config").resolve("projetos.ini");
     static final Path LOGS = BASE.resolve("logs");
@@ -83,7 +87,8 @@ public class DevRunner {
         carregarConfig();
         while (true) {
             cabecalho(null,
-                    campo("Pasta", BASE.toString()),
+                    campo("Versão", VERSAO),
+                    campo("Dados", BASE.toString()),
                     campo("Projetos", lerProjetos().size() + " cadastrado(s)"));
             opcao("1", "Listar projetos", "");
             opcao("2", "Cadastrar projeto", "");
@@ -98,6 +103,19 @@ public class DevRunner {
                 default -> avisarErro("Opção inválida.");
             }
         }
+    }
+
+    /** Pasta de dados: DEVRUNNER_HOME, se definida; senão %USERPROFILE%\.devrunner. */
+    static Path pastaDados() {
+        String home = System.getenv("DEVRUNNER_HOME");
+        Path pasta = home != null && !home.isBlank() ? Path.of(home) : Path.of(System.getProperty("user.home"), ".devrunner");
+        return pasta.toAbsolutePath().normalize();
+    }
+
+    /** Versão gravada no manifest do jar pelo Maven; "dev" quando roda direto do código-fonte. */
+    static String versao() {
+        String v = DevRunner.class.getPackage().getImplementationVersion();
+        return v != null ? v : "dev";
     }
 
     // ---------- Tela ----------
