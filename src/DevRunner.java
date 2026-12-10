@@ -32,8 +32,12 @@ import sun.misc.SignalHandler;
  */
 public class DevRunner {
 
-    /** jdk e opts vazios = usam java.home e java.opts do config.properties. */
-    record Projeto(String nome, String tipo, String caminho, String jdk, String opts) {
+    /**
+     * jdk e opts vazios = usam java.home e java.opts do config.properties (java).
+     * installMaxsockets e servePort = valores sugeridos nos prompts; *Opts = parâmetros extras (angular).
+     */
+    record Projeto(String nome, String tipo, String caminho, String jdk, String opts,
+            String installMaxsockets, String installOpts, String buildOpts, String servePort, String serveOpts) {
     }
 
     /** Onde e como um comando roda: nome usado na pasta de log, pasta de trabalho e JDK (vazio = sistema). */
@@ -50,6 +54,9 @@ public class DevRunner {
     static final Path LOGS = BASE.resolve("logs");
     static final Scanner IN = new Scanner(System.in, charsetConsole());
     static final int LARGURA = 80;
+    /** Valores dos projetos angular quando a chave não existe no projetos.ini. */
+    static final String PADRAO_MAXSOCKETS = "3";
+    static final String PADRAO_PORTA = "4201";
     static final DateTimeFormatter FMT_ARQUIVO = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS");
     static final DateTimeFormatter FMT_LOG = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
     static final DateTimeFormatter FMT_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -81,11 +88,13 @@ public class DevRunner {
             opcao("1", "Listar projetos", "");
             opcao("2", "Cadastrar projeto", "");
             opcao("3", "Excluir projeto", "");
+            opcao("4", "Limpar logs de todos os projetos", todosLogs().size() + " arquivo(s)");
             rodape(null);
             switch (lerOpcao()) {
                 case 1 -> listar();
                 case 2 -> cadastrar();
                 case 3 -> excluir();
+                case 4 -> limparTodosLogs();
                 default -> avisarErro("Opção inválida.");
             }
         }
@@ -335,12 +344,17 @@ public class DevRunner {
             return;
         }
         lista.add(new Projeto(nome, tipo, caminho,
-                campos.getOrDefault("jdk", ""), campos.getOrDefault("java.opts", "")));
+                campos.getOrDefault("jdk", ""), campos.getOrDefault("java.opts", ""),
+                // Chave ausente = padrão; chave presente e vazia = sem o parâmetro.
+                campos.getOrDefault("install.maxsockets", PADRAO_MAXSOCKETS), campos.getOrDefault("install.opts", ""),
+                campos.getOrDefault("build.opts", ""),
+                campos.getOrDefault("serve.port", PADRAO_PORTA), campos.getOrDefault("serve.opts", "")));
     }
 
     static void salvarProjetos(List<Projeto> lista) {
         List<String> linhas = new ArrayList<>();
-        linhas.add("# Projetos cadastrados no DevRunner. Uma seção por projeto; jdk e java.opts são opcionais.");
+        linhas.add("# Projetos cadastrados no DevRunner. Uma seção por projeto.");
+        linhas.add("# Java: jdk e java.opts são opcionais. Angular: as chaves install.*, build.* e serve.* podem ser editadas à mão.");
         for (Projeto p : lista) {
             linhas.add("");
             linhas.add("[" + p.nome() + "]");
@@ -351,6 +365,18 @@ public class DevRunner {
             }
             if (!p.opts().isEmpty()) {
                 linhas.add("java.opts=" + p.opts());
+            }
+            if (p.tipo().equals("angular")) {
+                linhas.add("# maxsockets sugerido no npm install (vazio = sem --maxsockets)");
+                linhas.add("install.maxsockets=" + p.installMaxsockets());
+                linhas.add("# Parâmetros extras do npm install. Ex.: --legacy-peer-deps");
+                linhas.add("install.opts=" + p.installOpts());
+                linhas.add("# Parâmetros extras do build. Ex.: -- --configuration=production");
+                linhas.add("build.opts=" + p.buildOpts());
+                linhas.add("# Porta sugerida no serve (vazio = sem -l)");
+                linhas.add("serve.port=" + p.servePort());
+                linhas.add("# Parâmetros extras do serve. Ex.: --no-clipboard");
+                linhas.add("serve.opts=" + p.serveOpts());
             }
         }
         try {
@@ -423,7 +449,7 @@ public class DevRunner {
             avisarErro(erro + " Cadastro cancelado.");
             return;
         }
-        lista.add(new Projeto(nome, tipo, caminho, "", ""));
+        lista.add(new Projeto(nome, tipo, caminho, "", "", PADRAO_MAXSOCKETS, "", "", PADRAO_PORTA, ""));
         salvarProjetos(lista);
         avisarOk("Projeto cadastrado: " + nome + " (" + tipo + ")");
     }
@@ -667,7 +693,8 @@ public class DevRunner {
             return p;
         }
 
-        Projeto novo = new Projeto(nome, p.tipo(), pasta.toString(), jdk, opts);
+        Projeto novo = new Projeto(nome, p.tipo(), pasta.toString(), jdk, opts,
+                p.installMaxsockets(), p.installOpts(), p.buildOpts(), p.servePort(), p.serveOpts());
         lista.replaceAll(x -> x.nome().equalsIgnoreCase(p.nome()) ? novo : x);
         salvarProjetos(lista);
         if (!seguro(nome).equalsIgnoreCase(seguro(p.nome()))) {
@@ -730,15 +757,18 @@ public class DevRunner {
         while (true) {
             Contexto ctx = new Contexto(p.nome(), Path.of(p.caminho()), "");
             projetoAtual = p.nome();
+            String build = comando("npm run build", p.buildOpts());
+            String serve = comandoServe("dist\\<pasta>", p.servePort(), p.serveOpts());
             cabecalho(p.nome() + " (angular)",
                     campo("Pasta", p.caminho()),
-                    campo("Última", ultimaExecucao(p.nome())));
+                    campo("Última", ultimaExecucao(p.nome())),
+                    cor(CINZA, "maxsockets, porta e *.opts vêm do projetos.ini; maxsockets e porta são perguntados."));
             secao("BUILD");
-            opcao("1", "Install", "npm install --maxsockets 3");
-            opcao("2", "Build", "npm run build");
+            opcao("1", "Install", comandoInstall(p.installMaxsockets(), p.installOpts()));
+            opcao("2", "Build", build);
             secao("EXECUTAR");
-            opcao("3", "Serve", "serve -s dist\\<pasta>");
-            opcao("4", "Build + Serve", "npm run build && serve -s dist\\<pasta>");
+            opcao("3", "Serve", serve);
+            opcao("4", "Build + Serve", build + " && " + serve);
             secao("MANUTENÇÃO");
             opcao("5", "Editar projeto", "nome, pasta");
             opcao("6", "Limpar logs do projeto", qtdLogs(p.nome()) + " arquivo(s)");
@@ -749,13 +779,22 @@ public class DevRunner {
                 case 0 -> {
                     return;
                 }
-                case 1 -> executar(ctx, "Install", "npm install --maxsockets 3", true);
-                case 2 -> executar(ctx, "Build", "npm run build", true);
-                case 3 -> serve(ctx);
+                case 1 -> install(ctx, p);
+                case 2 -> executar(ctx, "Build", build, true);
+                case 3 -> {
+                    String porta = serveInstalado() ? perguntarPorta(p) : null;
+                    if (porta != null) {
+                        serve(ctx, porta, p.serveOpts());
+                    }
+                }
                 case 4 -> {
-                    // Sem pausa no sucesso do build: segue direto para a escolha da pasta e o serve.
-                    if (serveInstalado() && executar(ctx, "Build", "npm run build", false) == 0) {
-                        serve(ctx);
+                    // Porta antes do build; sem pausa no sucesso do build: segue direto para o serve.
+                    String porta = serveInstalado() ? perguntarPorta(p) : null;
+                    if (porta == null) {
+                        continue;
+                    }
+                    if (executar(ctx, "Build", build, false) == 0) {
+                        serve(ctx, porta, p.serveOpts());
                     } else {
                         avisar("Serve não executado.");
                     }
@@ -768,13 +807,57 @@ public class DevRunner {
         }
     }
 
-    static void serve(Contexto ctx) {
-        if (!serveInstalado()) {
-            return;
+    /** Junta o comando base com as partes não vazias, separadas por espaço. */
+    static String comando(String base, String... partes) {
+        StringBuilder sb = new StringBuilder(base);
+        for (String parte : partes) {
+            if (!parte.isEmpty()) {
+                sb.append(' ').append(parte);
+            }
         }
+        return sb.toString();
+    }
+
+    static String comandoInstall(String maxsockets, String opts) {
+        return comando("npm install", maxsockets.isEmpty() ? "" : "--maxsockets " + maxsockets, opts);
+    }
+
+    static String comandoServe(String pasta, String porta, String opts) {
+        return comando("serve -s " + pasta, porta.isEmpty() ? "" : "-l " + porta, opts);
+    }
+
+    /**
+     * Pergunta um valor numérico sugerindo o do projetos.ini: Enter usa a sugestão, "-" = sem o parâmetro.
+     * O valor digitado vale só para esta execução. Retorna "" (sem), o número, ou null se for inválido.
+     */
+    static String perguntarNumero(String rotulo, String sugestao, int maximo) {
+        System.out.println();
+        System.out.print("  " + rotulo + " " + cor(CINZA, "[" + (sugestao.isEmpty() ? "nenhum" : sugestao) + "]")
+                + cor(CINZA, " ('-' = sem)") + ": ");
+        String entrada = lerLinha().trim();
+        String valor = entrada.isEmpty() ? sugestao : entrada.equals("-") ? "" : entrada;
+        if (valor.isEmpty() || (valor.matches("[1-9]\\d{0,4}") && Integer.parseInt(valor) <= maximo)) {
+            return valor;
+        }
+        avisarErro(rotulo + " inválido: " + valor + " (use um número entre 1 e " + maximo + ").");
+        return null;
+    }
+
+    static void install(Contexto ctx, Projeto p) {
+        String maxsockets = perguntarNumero("maxsockets", p.installMaxsockets(), 1000);
+        if (maxsockets != null) {
+            executar(ctx, "Install", comandoInstall(maxsockets, p.installOpts()), true);
+        }
+    }
+
+    static String perguntarPorta(Projeto p) {
+        return perguntarNumero("Porta", p.servePort(), 65535);
+    }
+
+    static void serve(Contexto ctx, String porta, String opts) {
         String pasta = escolherDist(ctx.dir());
         if (pasta != null) {
-            executar(ctx, "Serve", "serve -s " + q(pasta), true);
+            executar(ctx, "Serve", comandoServe(q(pasta), porta, opts), true);
         }
     }
 
@@ -930,7 +1013,10 @@ public class DevRunner {
     }
 
     static List<Path> arquivosLog(String projeto) {
-        Path pasta = pastaLogs(projeto);
+        return arquivosLog(pastaLogs(projeto));
+    }
+
+    static List<Path> arquivosLog(Path pasta) {
         if (!Files.isDirectory(pasta)) {
             return List.of();
         }
@@ -1032,9 +1118,15 @@ public class DevRunner {
 
     /** Apaga os .log do projeto e, se ficar vazia, a pasta. Logs em uso por outra janela ficam. */
     static void apagarLogs(String projeto) {
+        int[] r = apagarLogsDaPasta(pastaLogs(projeto));
+        avisarResultadoLimpeza(r[0], r[1]);
+    }
+
+    /** Apaga os .log da pasta e, se nada ficou em uso, a própria pasta. Retorna {apagados, emUso}. */
+    static int[] apagarLogsDaPasta(Path pasta) {
         int apagados = 0;
         int emUso = 0;
-        for (Path f : arquivosLog(projeto)) {
+        for (Path f : arquivosLog(pasta)) {
             try {
                 Files.delete(f);
                 apagados++;
@@ -1044,15 +1136,61 @@ public class DevRunner {
         }
         if (emUso == 0) {
             try {
-                Files.deleteIfExists(pastaLogs(projeto));
+                Files.deleteIfExists(pasta);
             } catch (IOException e) {
                 // pasta com outros arquivos: fica
             }
         }
+        return new int[] {apagados, emUso};
+    }
+
+    static void avisarResultadoLimpeza(int apagados, int emUso) {
         avisarOk(apagados + " log(s) apagado(s).");
         if (emUso > 0) {
             avisar(emUso + " log(s) não apagado(s): em uso por um comando rodando em outra janela.");
         }
+    }
+
+    /** Subpastas de logs\ (uma por projeto, inclusive de projetos já excluídos do cadastro). */
+    static List<Path> pastasLog() {
+        if (!Files.isDirectory(LOGS)) {
+            return List.of();
+        }
+        try (Stream<Path> s = Files.list(LOGS)) {
+            return s.filter(Files::isDirectory).sorted().toList();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    static List<Path> todosLogs() {
+        return pastasLog().stream().flatMap(d -> arquivosLog(d).stream()).toList();
+    }
+
+    /** Apaga os .log de todas as pastas de logs\ após confirmação. */
+    static void limparTodosLogs() {
+        int total = todosLogs().size();
+        if (total == 0) {
+            avisar("Nenhum log para limpar em " + LOGS);
+            return;
+        }
+        cabecalho("Limpar logs de todos os projetos",
+                campo("Pasta", LOGS.toString()),
+                campo("Arquivos", String.valueOf(total)));
+        System.out.println();
+        System.out.print("  Apagar os logs de TODOS os projetos? (S/N): ");
+        if (!lerLinha().trim().equalsIgnoreCase("S")) {
+            avisar("Limpeza de logs cancelada.");
+            return;
+        }
+        int apagados = 0;
+        int emUso = 0;
+        for (Path pasta : pastasLog()) {
+            int[] r = apagarLogsDaPasta(pasta);
+            apagados += r[0];
+            emUso += r[1];
+        }
+        avisarResultadoLimpeza(apagados, emUso);
     }
 
     // ---------- Utilitários ----------

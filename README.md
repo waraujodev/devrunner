@@ -49,14 +49,19 @@ java.opts=-Xmx256m
 # JDK padrao para projetos Java; vazio = JAVA_HOME/PATH do sistema
 java.home=C:\tools\jdks\temurin-21
 # Cores no menu (true/false); ausente = true
-cores=true
-```
+cores=true```
 
 Se aparecerem codigos como `←[36m` no console classico do Windows (conhost), use o Windows Terminal ou defina `cores=false`.
 
 ## config\projetos.ini
 
-Mantido pelo menu (cadastrar, editar, excluir), mas pode ser editado a mao. `jdk` e `java.opts` sao opcionais e sobrescrevem os valores do config.
+Mantido pelo menu (cadastrar, editar, excluir), mas pode ser editado a mao. `jdk` e `java.opts` sao opcionais e sobrescrevem os valores do config. Projetos Angular tem as chaves abaixo, gravadas com comentarios de exemplo (chave ausente = `3` / `4201` / vazio; chave vazia = sem o parametro):
+
+- `install.maxsockets`: maxsockets sugerido no npm install.
+- `install.opts`: parametros extras do npm install (ex.: `--legacy-peer-deps`).
+- `build.opts`: parametros extras do build (ex.: `-- --configuration=production`).
+- `serve.port`: porta sugerida no serve (`-l`).
+- `serve.opts`: parametros extras do serve (ex.: `--no-clipboard`).
 
 ```
 [auth-feature-x]
@@ -68,6 +73,11 @@ java.opts=-Xmx512m
 [portal-web]
 tipo=angular
 caminho=C:\dev\portal-web
+install.maxsockets=3
+install.opts=
+build.opts=
+serve.port=4201
+serve.opts=
 ```
 
 ## Uso
@@ -75,9 +85,11 @@ caminho=C:\dev\portal-web
 - `X` sai de qualquer tela; `0` volta.
 - Cada opcao mostra o comando que sera executado.
 - Os comandos rodam na mesma janela. `Ctrl+C` encerra o comando e volta ao menu.
-- A saida de cada execucao e gravada em `logs\<projeto>\<data-hora>_<acao>.log`. O submenu de cada projeto tem uma opcao para limpar esses logs.
+- A saida de cada execucao e gravada em `logs\<projeto>\<data-hora>_<acao>.log`. O submenu de cada projeto tem uma opcao para limpar esses logs; o menu principal tem uma opcao que limpa os logs de todos os projetos (todas as pastas de `logs\`).
 - "Editar projeto", no submenu, altera nome e pasta (e JDK e java.opts em projetos Java). Enter mantem o valor; `-` volta ao padrao do config. Ao renomear, a pasta de logs e movida junto.
 - O submenu Angular tem a opcao "Instalar serve global" (`npm install -g serve`), necessaria para o Serve.
+- Install pergunta o maxsockets e Serve / Build + Serve perguntam a porta, sugerindo o valor do projetos.ini: Enter usa a sugestao, um numero vale so para aquela execucao, `-` roda sem o parametro. Para mudar de vez, edite o projetos.ini.
+- Os `*.opts` nao sao perguntados: vem do projetos.ini e aparecem no comando exibido no menu.
 - Ao excluir um projeto, o menu pergunta se apaga tambem os logs dele.
 - A lista de projetos e o topo de cada submenu mostram a ultima execucao (acao, OK/ERRO/INTERROMPIDO e ha quanto tempo), lida do log mais recente.
 - O titulo da janela mostra o projeto e a acao em andamento, o que ajuda com varias janelas abertas.

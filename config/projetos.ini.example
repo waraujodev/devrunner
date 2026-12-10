@@ -1,3 +1,6 @@
+# Projetos cadastrados no DevRunner. Uma seção por projeto.
+# Java: jdk e java.opts são opcionais. Angular: as chaves install.*, build.* e serve.* podem ser editadas à mão.
+
 [auth-service]
 tipo=java
 caminho=C:\dev\auth-service
@@ -7,3 +10,13 @@ java.opts=-Xmx512m
 [portal-web]
 tipo=angular
 caminho=C:\dev\portal-web
+# maxsockets sugerido no npm install (vazio = sem --maxsockets)
+install.maxsockets=3
+# Parâmetros extras do npm install. Ex.: --legacy-peer-deps
+install.opts=
+# Parâmetros extras do build. Ex.: -- --configuration=production
+build.opts=
+# Porta sugerida no serve (vazio = sem -l)
+serve.port=4201
+# Parâmetros extras do serve. Ex.: --no-clipboard
+serve.opts=
