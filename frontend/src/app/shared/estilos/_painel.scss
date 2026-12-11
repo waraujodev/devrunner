@@ -13,36 +13,37 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-left: 1px solid var(--cor-borda);
-  background: var(--cor-side-bar);
+  background: var(--cor-painel);
 }
 
 .cabecalho {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  height: 35px;
-  padding: 0 12px;
+  height: 38px;
+  padding: 0 14px;
 }
 
 .titulo {
-  color: var(--cor-texto-cabecalho);
-  font-size: 11px;
-  text-transform: uppercase;
+  color: var(--cor-texto);
+  font-weight: 600;
 }
 
 .itens {
   flex: 1;
   margin: 0;
-  padding: 0;
+  padding: 0 0 6px;
   overflow-y: auto;
   list-style: none;
 }
 
+/* Linha "em pílula": cantos arredondados e recuo lateral, como no IntelliJ New UI. */
 .linha {
   display: flex;
   align-items: center;
-  padding-right: 8px;
+  margin: 0 6px;
+  padding-right: 6px;
+  border-radius: var(--raio);
 
   &:hover {
     background: var(--cor-hover-lista);
@@ -57,8 +58,9 @@
   gap: 8px;
   min-width: 0;
   height: 26px;
-  padding: 0 12px;
+  padding: 0 8px;
   border: none;
+  border-radius: var(--raio);
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -109,52 +111,44 @@
 
 .separador {
   height: 1px;
-  margin: 4px 12px;
+  margin: 6px 14px;
   background: var(--cor-borda);
 }
 
 .grupo {
-  margin: 4px 0 2px;
-  padding: 0 12px;
-  color: var(--cor-texto-cabecalho);
-  font-size: 11px;
-  text-transform: uppercase;
+  margin: 6px 0 2px;
+  padding: 0 14px;
+  color: var(--cor-texto-inativo);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.selecao {
+/* Seletor (app-seletor) e campo pequenos dividindo a linha com um botão. */
+app-seletor {
   flex: 1;
   min-width: 0;
-  height: 22px;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  background: var(--cor-input);
-  color: var(--cor-texto);
-  font: inherit;
-  font-size: 12px;
-
-  &:focus {
-    border-color: var(--cor-destaque);
-    outline: none;
-  }
 }
 
-/* Campo pequeno ao lado de um seletor na mesma linha. */
-.selecao + .campo {
-  width: 52px;
+app-seletor + .campo {
+  width: 54px;
   margin-left: 4px;
 }
 
 .campo {
   flex-shrink: 0;
   width: 64px;
-  height: 22px;
-  padding: 0 4px;
-  border: 1px solid transparent;
-  border-radius: 2px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio);
   background: var(--cor-input);
   color: var(--cor-texto);
   font: inherit;
   font-size: 12px;
+
+  &::placeholder {
+    color: var(--cor-texto-inativo);
+  }
 
   &:focus {
     border-color: var(--cor-destaque);

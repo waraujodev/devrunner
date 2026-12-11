@@ -18,15 +18,11 @@
               <span class="rotulo">npm run</span>
             </button>
             @if (scripts().length) {
-              <select
-                class="selecao"
-                aria-label="Script do package.json"
-                [value]="scriptSelecionado()"
-                (change)="escolherScript(projeto, $event)">
-                @for (script of scripts(); track script) {
-                  <option [value]="script" [selected]="script === scriptSelecionado()">{{ script }}</option>
-                }
-              </select>
+              <app-seletor
+                rotulo="Script do package.json"
+                [opcoes]="scripts()"
+                [valor]="scriptSelecionado()"
+                (alterar)="escolherScript(projeto, $event)" />
               <input
                 type="text"
                 class="campo porta"

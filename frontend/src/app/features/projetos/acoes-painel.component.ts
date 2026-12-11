@@ -8,6 +8,7 @@ import { TabsService } from '../../layout/tabs/tabs.service';
 import { Acao, ExecutarRequest } from '../../models/execucao.model';
 import { Projeto, TipoProjeto } from '../../models/projeto.model';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
+import { SeletorComponent } from '../../shared/seletor/seletor.component';
 import { ROTULO_ACAO } from './execucao-visual';
 import { ProjetoEstadoService } from './projeto-estado.service';
 
@@ -29,6 +30,7 @@ const BOTOES_POR_TIPO: Record<TipoProjeto, BotaoAcao[]> = {
 /** Painel lateral direito com as ações avulsas do projeto da aba ativa, além de Parar, Limpar e Configurações. */
 @Component({
   selector: 'app-acoes-painel',
+  imports: [SeletorComponent],
   templateUrl: './acoes-painel.component.html',
   styleUrl: './acoes-painel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -128,8 +130,7 @@ export class AcoesPainelComponent {
   }
 
   /** Grava o script escolhido no projeto (a tela muda na hora; em erro, volta). */
-  protected escolherScript(projeto: Projeto, evento: Event): void {
-    const script = (evento.target as HTMLSelectElement).value;
+  protected escolherScript(projeto: Projeto, script: string): void {
     this.projetosService.atualizarNaLista({ ...projeto, npmScript: script });
     this.projetosService.salvarScript(projeto.id, script).subscribe({
       error: (erro: unknown) => {

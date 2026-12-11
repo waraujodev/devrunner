@@ -19,7 +19,7 @@ import { Terminal } from '@xterm/xterm';
       display: block;
       min-height: 0;
       padding: 4px 0 4px 8px;
-      background: #1e1e1e;
+      background: var(--cor-editor);
     }
 
     .area {
@@ -40,14 +40,14 @@ export class TerminalComponent {
     scrollback: 10000,
     cursorBlink: false,
     cursorInactiveStyle: 'none',
-    fontFamily: "Consolas, 'Courier New', monospace",
+    fontFamily: "'Cascadia Mono', Consolas, 'Courier New', monospace",
     fontSize: 13,
     theme: {
-      background: '#1e1e1e',
-      foreground: '#cccccc',
-      cursor: '#1e1e1e',
-      cursorAccent: '#1e1e1e',
-      selectionBackground: '#264f78',
+      background: '#1e1f22',
+      foreground: '#dfe1e5',
+      cursor: '#1e1f22',
+      cursorAccent: '#1e1f22',
+      selectionBackground: '#214283',
       black: '#000000',
       red: '#cd3131',
       green: '#0dbc79',

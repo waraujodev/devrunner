@@ -42,16 +42,16 @@ import { ProjetoListaComponent } from '../../features/projetos/projeto-lista.com
 
     .cabecalho {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: space-between;
-      height: 35px;
-      padding: 0 8px 0 20px;
+      height: 38px;
+      padding: 0 6px 0 14px;
     }
 
     .titulo {
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--cor-texto-cabecalho);
+      font-weight: 600;
+      color: var(--cor-texto);
     }
 
     .acoes {
@@ -70,16 +70,18 @@ import { ProjetoListaComponent } from '../../features/projetos/projeto-lista.com
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       padding: 0;
       border: none;
-      border-radius: 4px;
+      border-radius: var(--raio);
       background: transparent;
+      color: var(--cor-texto-inativo);
       cursor: pointer;
 
       &:hover {
-        background: rgba(90, 93, 94, 0.31);
+        background: var(--cor-hover-lista);
+        color: var(--cor-texto);
       }
 
       &:focus-visible {
@@ -94,6 +96,7 @@ import { ProjetoListaComponent } from '../../features/projetos/projeto-lista.com
     .corpo {
       flex: 1;
       overflow: auto;
+      padding-bottom: 6px;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

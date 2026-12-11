@@ -17,7 +17,7 @@
 ### Layout
 - RF-01 — Janela com Activity Bar vertical à esquerda contendo os botões Projetos e Configuração. Critério de aceite: clicar em Projetos mostra a coluna de projetos; clicar em Configuração abre a aba de Configuração; o botão ativo fica destacado.
 - RF-02 — Área central com abas. Critério de aceite: clicar num projeto abre a aba dele ou foca a já aberta; cada aba tem título, ícone do tipo e botão de fechar; várias abas podem ficar abertas.
-- RF-03 — Tema escuro com cores Dark+ do VS Code e ícones Codicons. Critério de aceite: todas as telas usam a mesma paleta e ícones.
+- RF-03 — Tema escuro em "ilhas" no estilo do IntelliJ New UI (painéis com cantos arredondados separados por um gap sobre o fundo da janela), controles próprios (checkbox, lista suspensa, campos, botões, barras de rolagem) e ícones Codicons. Critério de aceite: todas as telas usam a mesma paleta, os mesmos controles e ícones.
 - RF-04 — Tela de carregamento enquanto o backend inicia. Critério de aceite: a interface só fica utilizável após o backend responder; se ele não iniciar, mostra mensagem de erro com o motivo.
 
 ### Projetos

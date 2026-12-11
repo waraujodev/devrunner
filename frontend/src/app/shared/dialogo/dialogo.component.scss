@@ -1,3 +1,5 @@
+/* Campo e botões vêm dos controles globais (styles.scss: .input, .botao). */
+
 .overlay {
   position: fixed;
   inset: 0;
@@ -6,56 +8,42 @@
   align-items: flex-start;
   justify-content: center;
   padding-top: 15vh;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(10, 11, 12, 0.55);
+  animation: aparecer 0.12s ease-out;
 }
 
 .caixa {
-  width: 450px;
+  width: 460px;
   max-width: calc(100vw - 32px);
-  padding: 16px 20px;
-  border: 1px solid #454545;
-  background: #252526;
-  box-shadow: 0 0 16px rgba(0, 0, 0, 0.6);
+  padding: 18px 20px 16px;
+  border-radius: 10px;
+  background: var(--cor-flutuante);
+  box-shadow: var(--sombra-flutuante);
+  animation: surgir 0.12s ease-out;
 }
 
 .titulo {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  color: #e7e7e7;
+  color: var(--cor-texto);
 }
 
 .mensagem {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
+  color: var(--cor-texto);
+  line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
   user-select: text;
 }
 
-.input {
-  width: 100%;
-  height: 26px;
-  padding: 3px 6px;
-  border: 1px solid transparent;
-  background: var(--cor-input);
-  color: var(--cor-texto);
-  font: inherit;
-
-  &:focus {
-    outline: 1px solid var(--cor-destaque);
-    outline-offset: -1px;
-  }
-
-  &[aria-invalid='true'] {
-    border-color: var(--cor-erro);
-  }
-}
-
 .erro {
-  margin-top: 6px;
-  padding: 4px 8px;
-  border: 1px solid var(--cor-erro);
-  background: rgba(241, 76, 76, 0.1);
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(229, 87, 101, 0.5);
+  border-radius: var(--raio);
+  background: rgba(229, 87, 101, 0.1);
   white-space: pre-wrap;
   user-select: text;
 }
@@ -64,35 +52,18 @@
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
-.botao {
-  min-width: 70px;
-  padding: 4px 14px;
-  border: none;
-  background: #3a3d41;
-  color: #ffffff;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: #45494e;
+@keyframes aparecer {
+  from {
+    opacity: 0;
   }
+}
 
-  &.primario {
-    background: var(--cor-botao);
-
-    &:hover:not(:disabled) {
-      background: var(--cor-botao-hover);
-    }
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  &:focus-visible {
-    outline-offset: 2px;
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
   }
 }

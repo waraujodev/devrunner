@@ -2,7 +2,7 @@
 
 .vazio {
   margin: 0;
-  padding: 4px 12px;
+  padding: 4px 14px;
   color: var(--cor-texto-inativo);
 }
 
@@ -10,10 +10,12 @@
 .execucao {
   display: grid;
   grid-template-columns: 16px 1fr;
-  column-gap: 6px;
-  width: 100%;
-  padding: 4px 12px;
+  column-gap: 8px;
+  width: calc(100% - 12px);
+  margin: 0 6px;
+  padding: 5px 8px;
   border: none;
+  border-radius: var(--raio);
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -58,7 +60,7 @@
 .excluir {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 12px;
   display: flex;
   align-items: center;
   justify-content: center;

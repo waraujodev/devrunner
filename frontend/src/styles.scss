@@ -1,28 +1,48 @@
-/* Tema global inspirado no VS Code Dark+. Os ícones (codicons) vêm do angular.json. */
+/*
+ * Tema global em "ilhas", no estilo do IntelliJ New UI: os painéis flutuam sobre o fundo da janela,
+ * separados por um gap. Os ícones (codicons) vêm do angular.json.
+ */
 
 :root {
-  --cor-fundo-editor: #1e1e1e;
-  --cor-side-bar: #252526;
-  --cor-activity-bar: #333333;
-  --cor-aba: #2d2d2d;
-  --cor-aba-ativa: #1e1e1e;
-  --cor-borda: #3c3c3c;
-  --cor-texto: #cccccc;
-  --cor-texto-inativo: #858585;
-  --cor-texto-cabecalho: #bbbbbb;
-  --cor-destaque: #007acc;
-  --cor-hover-lista: #2a2d2e;
-  --cor-selecao: #37373d;
-  --cor-erro: #f14c4c;
-  --cor-sucesso: #89d185;
-  --cor-aviso: #cca700;
-  --cor-input: #3c3c3c;
-  --cor-botao: #0e639c;
-  --cor-botao-hover: #1177bb;
+  /* Superfícies, da mais funda para a mais alta. */
+  --cor-janela: #191a1c;
+  --cor-editor: #1e1f22;
+  --cor-painel: #2b2d30;
+  --cor-flutuante: #2b2d30;
 
-  --fonte: 'Segoe UI', system-ui, sans-serif;
-  --fonte-mono: Consolas, 'Courier New', monospace;
+  /* Nomes usados pelos componentes (mapeados para as superfícies acima). */
+  --cor-fundo-editor: var(--cor-editor);
+  --cor-side-bar: var(--cor-painel);
+  --cor-activity-bar: var(--cor-janela);
+  --cor-aba: var(--cor-editor);
+  --cor-aba-ativa: var(--cor-editor);
+
+  --cor-borda: #393b40;
+  --cor-borda-campo: #43454a;
+  --cor-texto: #dfe1e5;
+  --cor-texto-inativo: #868a91;
+  --cor-texto-cabecalho: #b4b8bf;
+  --cor-destaque: #3574f0;
+  --cor-hover-lista: #393b40;
+  --cor-selecao: #2e436e;
+  --cor-erro: #e55765;
+  --cor-sucesso: #5fb865;
+  --cor-aviso: #f2c55c;
+  --cor-input: var(--cor-editor);
+  --cor-botao: var(--cor-destaque);
+  --cor-botao-hover: #4a85f5;
+
+  --raio-ilha: 8px;
+  --raio-flutuante: 6px;
+  --raio: 4px;
+  --gap-ilhas: 6px;
+  --sombra-flutuante: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  --fonte: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono: 'Cascadia Mono', Consolas, 'Courier New', monospace;
   --tamanho-fonte: 13px;
+
+  color-scheme: dark;
 }
 
 *,
@@ -39,10 +59,11 @@ body {
 }
 
 body {
-  background: var(--cor-fundo-editor);
+  background: var(--cor-janela);
   color: var(--cor-texto);
   font-family: var(--fonte);
   font-size: var(--tamanho-fonte);
+  -webkit-font-smoothing: antialiased;
 }
 
 button {
@@ -53,15 +74,194 @@ button {
 :focus-visible {
   outline: 1px solid var(--cor-destaque);
   outline-offset: -1px;
+  border-radius: var(--raio);
 }
 
-/* Cores dos ícones de tipo de projeto (lista, abas e cabeçalho da aba). */
+/* Barras de rolagem finas e discretas, que só aparecem com o conteúdo. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14) padding-box;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.24) padding-box;
+  }
+}
+
+/* ---- Controles próprios ---- */
+
+/* Campo de texto. */
+.input {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio);
+  background: var(--cor-input);
+  color: var(--cor-texto);
+  font: inherit;
+  transition: border-color 0.1s;
+
+  &::placeholder {
+    color: var(--cor-texto-inativo);
+  }
+
+  &:hover {
+    border-color: #55585e;
+  }
+
+  &:focus {
+    border-color: var(--cor-destaque);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--cor-destaque);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--cor-erro);
+  }
+}
+
+/* Botão de texto: padrão (secundário), .primario e .perigo. */
+.botao {
+  min-width: 72px;
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: var(--raio);
+  background: transparent;
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: background-color 0.1s, border-color 0.1s;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &.primario {
+    border-color: var(--cor-botao);
+    background: var(--cor-botao);
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      border-color: var(--cor-botao-hover);
+      background: var(--cor-botao-hover);
+    }
+  }
+
+  &.perigo {
+    border-color: rgba(229, 87, 101, 0.6);
+    color: var(--cor-erro);
+
+    &:hover:not(:disabled) {
+      background: rgba(229, 87, 101, 0.12);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+/* Botão só com ícone (ex.: seletor de pasta ao lado de um campo). */
+.botao-icone {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--raio);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cor-hover-lista);
+  }
+
+  .codicon {
+    font-size: 16px;
+  }
+}
+
+/* Checkbox próprio: continua sendo um <input type="checkbox">, só muda o desenho. */
+input[type='checkbox'] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 1px solid #6f737a;
+  border-radius: 3px;
+  background: var(--cor-editor);
+  cursor: pointer;
+  transition: background-color 0.1s, border-color 0.1s;
+
+  /* Check desenhado com duas bordas giradas. */
+  &::after {
+    content: '';
+    width: 4px;
+    height: 8px;
+    margin-top: -2px;
+    border: solid #ffffff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform 0.1s;
+  }
+
+  &:hover {
+    border-color: #8c9098;
+  }
+
+  &:checked {
+    border-color: var(--cor-destaque);
+    background: var(--cor-destaque);
+
+    &::after {
+      transform: rotate(45deg) scale(1);
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--cor-destaque);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Cores dos ícones de tipo de projeto (lista, abas e barra de status). */
 .icone-java {
   color: #e8a54b;
 }
 
 .icone-angular {
-  color: #dd0031;
+  color: #e2445c;
 }
 
 /* Cor do status de uma execução (lista de projetos e histórico). */

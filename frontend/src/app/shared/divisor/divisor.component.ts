@@ -8,20 +8,32 @@ import { ChangeDetectionStrategy, Component, output, signal } from '@angular/cor
   selector: 'app-divisor',
   template: '',
   styles: `
+    /* Ocupa o gap entre as ilhas; a linha azul do meio aparece ao passar o mouse ou arrastar. */
     :host {
-      flex-shrink: 0;
-      width: 4px;
-      margin: 0 -2px;
       position: relative;
-      z-index: 1;
+      flex-shrink: 0;
+      width: var(--gap-ilhas);
       cursor: col-resize;
       touch-action: none;
-      transition: background-color 0.1s 0.2s;
     }
 
-    :host(:hover),
-    :host(.arrastando) {
+    :host::after {
+      content: '';
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 50%;
+      width: 2px;
+      margin-left: -1px;
+      border-radius: 1px;
       background: var(--cor-destaque);
+      opacity: 0;
+      transition: opacity 0.1s 0.15s;
+    }
+
+    :host(:hover)::after,
+    :host(.arrastando)::after {
+      opacity: 1;
     }
   `,
   host: {

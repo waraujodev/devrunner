@@ -30,14 +30,15 @@ import { TabsService } from '../tabs/tabs.service';
       display: block;
     }
 
+    /* Texto sobre o fundo da janela, abaixo das ilhas. */
     .status-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      height: 22px;
-      padding: 0 10px;
-      background: var(--cor-destaque);
-      color: #ffffff;
+      height: 24px;
+      padding: 0 12px 2px;
+      background: var(--cor-janela);
+      color: var(--cor-texto-inativo);
       font-size: 12px;
     }
 
@@ -47,6 +48,7 @@ import { TabsService } from '../tabs/tabs.service';
 
     .nome {
       flex-shrink: 0;
+      color: var(--cor-texto);
       white-space: nowrap;
     }
 
@@ -56,7 +58,6 @@ import { TabsService } from '../tabs/tabs.service';
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
-      opacity: 0.85;
       user-select: text;
     }
 
@@ -68,6 +69,7 @@ import { TabsService } from '../tabs/tabs.service';
       min-width: 0;
       max-width: 50%;
       margin-left: auto;
+      color: var(--cor-sucesso);
     }
 
     .acao {
@@ -80,7 +82,9 @@ import { TabsService } from '../tabs/tabs.service';
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
-      opacity: 0.85;
+      font-family: var(--fonte-mono);
+      font-size: 11.5px;
+      opacity: 0.9;
       user-select: text;
     }
 

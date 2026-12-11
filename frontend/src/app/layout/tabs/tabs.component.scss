@@ -15,41 +15,52 @@
   color: var(--cor-texto-inativo);
 }
 
+/* Faixa de abas no topo da ilha central; a aba ativa é marcada por um sublinhado azul. */
 .faixa {
   display: flex;
   flex-shrink: 0;
-  height: 35px;
+  height: 38px;
+  padding: 0 4px;
   overflow-x: auto;
   overflow-y: hidden;
-  background: var(--cor-side-bar);
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-editor);
 
   &::-webkit-scrollbar {
-    height: 3px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(121, 121, 121, 0.4);
+    height: 4px;
   }
 }
 
 .aba {
+  position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
   gap: 6px;
   max-width: 220px;
-  padding: 0 6px 0 10px;
-  border-top: 1px solid transparent;
-  border-right: 1px solid var(--cor-side-bar);
-  background: var(--cor-aba);
+  padding: 0 6px 0 12px;
   color: var(--cor-texto-inativo);
   cursor: pointer;
   user-select: none;
+  transition: color 0.1s;
+
+  &:hover {
+    color: var(--cor-texto);
+  }
 
   &.ativa {
-    border-top-color: var(--cor-destaque);
-    background: var(--cor-aba-ativa);
-    color: #ffffff;
+    color: var(--cor-texto);
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: 6px;
+      bottom: 0;
+      left: 6px;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--cor-destaque);
+    }
   }
 
   .icone {
@@ -76,13 +87,13 @@
   height: 20px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--raio);
   background: transparent;
   cursor: pointer;
   visibility: hidden;
 
   &:hover {
-    background: rgba(90, 93, 94, 0.31);
+    background: var(--cor-hover-lista);
   }
 
   &:focus-visible {

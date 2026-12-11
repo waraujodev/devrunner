@@ -100,7 +100,7 @@
     }
 
     <div class="acoes">
-      <button type="submit" class="botao-primario" [disabled]="salvando()">Salvar</button>
+      <button type="submit" class="botao primario" [disabled]="salvando()">Salvar</button>
       @if (sucesso()) {
         <span class="sucesso" role="status">Configurações salvas.</span>
       }
@@ -113,7 +113,7 @@
     <div class="campo">
       <span class="rotulo">Logs</span>
       <p class="descricao">Apaga o histórico de execuções e os arquivos de log de todos os projetos.</p>
-      <button type="button" class="botao-secundario" [disabled]="limpando()" (click)="limparTodosOsLogs()">
+      <button type="button" class="botao" [disabled]="limpando()" (click)="limparTodosOsLogs()">
         Limpar logs de todos os projetos
       </button>
     </div>

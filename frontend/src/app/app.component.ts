@@ -81,10 +81,20 @@ import { DivisorComponent } from './shared/divisor/divisor.component';
       overflow: hidden;
     }
 
+    /* Painéis em "ilhas" sobre o fundo da janela; o gap entre elas é o próprio divisor arrastável. */
     .principal {
       display: flex;
       flex: 1;
       min-height: 0;
+      padding: var(--gap-ilhas) 0;
+      background: var(--cor-janela);
+    }
+
+    app-side-bar,
+    .area-abas,
+    .painel-direito {
+      border-radius: var(--raio-ilha);
+      overflow: hidden;
     }
 
     .area-abas {

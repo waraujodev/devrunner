@@ -1,16 +1,16 @@
-/* Campos, seções e botões no visual do editor de Settings do VS Code (Configuração e configurações do projeto). */
+/* Seções e campos das telas de configuração (gerais e do projeto). Campos e botões vêm dos controles globais (styles.scss). */
 
 .secao {
   margin-bottom: 24px;
 }
 
 .titulo-secao {
-  margin: 0 0 12px;
-  padding-bottom: 6px;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--cor-borda);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
-  color: #e7e7e7;
+  color: var(--cor-texto);
 }
 
 .campo {
@@ -24,6 +24,7 @@
 }
 
 .descricao {
+  max-width: 72ch;
   margin: 4px 0 6px;
   color: var(--cor-texto-inativo);
 }
@@ -31,49 +32,19 @@
 .linha-input {
   display: flex;
   gap: 4px;
+  max-width: 640px;
 }
 
-.input {
-  width: 100%;
-  height: 26px;
-  padding: 3px 6px;
-  border: 1px solid transparent;
-  background: var(--cor-input);
-  color: var(--cor-texto);
-  font: inherit;
-
-  &:focus {
-    outline: 1px solid var(--cor-destaque);
-    outline-offset: -1px;
-  }
-}
-
-.botao-icone {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-
-  &:hover {
-    background: rgba(90, 93, 94, 0.31);
-  }
-
-  .codicon {
-    font-size: 16px;
-  }
+.campo > .input {
+  max-width: 640px;
 }
 
 .erro {
   margin-bottom: 12px;
-  padding: 6px 10px;
-  border: 1px solid var(--cor-erro);
-  background: rgba(241, 76, 76, 0.1);
+  padding: 8px 12px;
+  border: 1px solid rgba(229, 87, 101, 0.5);
+  border-radius: var(--raio);
+  background: rgba(229, 87, 101, 0.1);
   white-space: pre-wrap;
   user-select: text;
 }
@@ -83,23 +54,6 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 32px;
-}
-
-.botao-primario {
-  padding: 4px 14px;
-  border: none;
-  background: var(--cor-botao);
-  color: #ffffff;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: var(--cor-botao-hover);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
 }
 
 .sucesso {
@@ -116,43 +70,14 @@
   word-break: break-all;
 }
 
-.botao-secundario {
-  padding: 4px 14px;
-  border: none;
-  background: #3a3d41;
-  color: #ffffff;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: #45494e;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-}
-
-.botao-perigo {
-  padding: 4px 14px;
-  border: 1px solid var(--cor-erro);
-  background: transparent;
-  color: var(--cor-erro);
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: rgba(241, 76, 76, 0.15);
-  }
-}
-
 /* Seção com ações destrutivas. */
 .zona-perigo {
-  padding: 12px 14px;
-  border: 1px solid rgba(241, 76, 76, 0.4);
-  border-radius: 2px;
+  padding: 14px 16px;
+  border: 1px solid rgba(229, 87, 101, 0.35);
+  border-radius: var(--raio-ilha);
 
   .titulo-secao {
-    border-bottom-color: rgba(241, 76, 76, 0.4);
+    border-bottom-color: rgba(229, 87, 101, 0.35);
     color: var(--cor-erro);
   }
 }
