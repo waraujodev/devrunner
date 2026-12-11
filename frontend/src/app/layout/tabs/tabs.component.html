@@ -36,8 +36,9 @@
           <app-configuracao />
         }
         @case ('projeto') {
-          <!-- O componente do projeto entra nas próximas SPECs. -->
-          <div class="vazio">{{ aba.titulo }}</div>
+          @if (aba.projetoId; as projetoId) {
+            <app-projeto-aba [projetoId]="projetoId" />
+          }
         }
       }
     </div>

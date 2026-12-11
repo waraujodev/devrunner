@@ -1,0 +1,24 @@
+@if (erro()) {
+  <p class="aviso erro">{{ erro() }}</p>
+} @else if (carregado() && projetos().length === 0) {
+  <div class="aviso">
+    <p>Nenhum projeto cadastrado.</p>
+    <button type="button" class="link" (click)="adicionar()">Adicionar projeto</button>
+  </div>
+} @else {
+  <ul class="lista">
+    @for (projeto of projetos(); track projeto.id) {
+      <li>
+        <button
+          type="button"
+          class="item"
+          [class.ativo]="'projeto-' + projeto.id === ativaId()"
+          [title]="projeto.pasta"
+          (click)="abrir(projeto)">
+          <i class="codicon {{ icones[projeto.tipo] }} icone" aria-hidden="true"></i>
+          <span class="nome">{{ projeto.nome }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+}

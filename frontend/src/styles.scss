@@ -55,6 +55,15 @@ button {
   outline-offset: -1px;
 }
 
+/* Cores dos ícones de tipo de projeto (lista, abas e cabeçalho da aba). */
+.icone-java {
+  color: #e8a54b;
+}
+
+.icone-angular {
+  color: #dd0031;
+}
+
 /* Garante que [hidden] esconda mesmo elementos com display definido no componente. */
 [hidden] {
   display: none !important;

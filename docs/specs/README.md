@@ -6,7 +6,7 @@
 | SPEC-02 | Shell Electron | SPEC-01 | feita |
 | SPEC-03 | Frontend base e layout | SPEC-02 | feita |
 | SPEC-04 | Configuração global e Sobre | SPEC-03 | feita |
-| SPEC-05 | Projetos: lista e cadastro | SPEC-04 | pendente |
+| SPEC-05 | Projetos: lista e cadastro | SPEC-04 | feita |
 | SPEC-06 | Motor de execução | SPEC-05 | pendente |
 | SPEC-07 | Ações Java e Angular no backend | SPEC-06 | pendente |
 | SPEC-08 | Aba do projeto: ações e terminal | SPEC-07 | pendente |

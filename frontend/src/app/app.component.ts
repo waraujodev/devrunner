@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivityBarComponent } from './layout/activity-bar/activity-bar.component';
+import { DialogoComponent } from './shared/dialogo/dialogo.component';
 import { SideBarComponent } from './layout/side-bar/side-bar.component';
 import { StatusBarComponent } from './layout/status-bar/status-bar.component';
 import { TabsComponent } from './layout/tabs/tabs.component';
@@ -7,7 +8,7 @@ import { TabsService } from './layout/tabs/tabs.service';
 
 @Component({
   selector: 'app-root',
-  imports: [ActivityBarComponent, SideBarComponent, TabsComponent, StatusBarComponent],
+  imports: [ActivityBarComponent, SideBarComponent, TabsComponent, StatusBarComponent, DialogoComponent],
   template: `
     <div class="principal">
       <app-activity-bar
@@ -24,6 +25,8 @@ import { TabsService } from './layout/tabs/tabs.service';
     </div>
 
     <app-status-bar />
+
+    <app-dialogo />
   `,
   styles: `
     :host {

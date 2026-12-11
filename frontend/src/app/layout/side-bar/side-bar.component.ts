@@ -1,16 +1,28 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { CadastroProjetoService } from '../../features/projetos/cadastro-projeto.service';
+import { ProjetoListaComponent } from '../../features/projetos/projeto-lista.component';
 
 @Component({
   selector: 'app-side-bar',
+  imports: [ProjetoListaComponent],
   template: `
     <section class="side-bar" aria-label="Projetos">
       <header class="cabecalho">
         <span class="titulo">Projetos</span>
         <div class="acoes">
-          <!-- Botões de ação (ex.: "+") entram na SPEC-05. -->
+          <button
+            type="button"
+            class="acao"
+            title="Adicionar projeto"
+            aria-label="Adicionar projeto"
+            (click)="adicionarProjeto()">
+            <i class="codicon codicon-add"></i>
+          </button>
         </div>
       </header>
-      <div class="corpo"></div>
+      <div class="corpo">
+        <app-projeto-lista />
+      </div>
     </section>
   `,
   styles: `
@@ -44,6 +56,38 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     .acoes {
       display: flex;
       gap: 2px;
+      visibility: hidden;
+    }
+
+    /* Como no VS Code, as ações do cabeçalho aparecem ao passar o mouse ou focar o painel. */
+    .side-bar:hover .acoes,
+    .side-bar:focus-within .acoes {
+      visibility: visible;
+    }
+
+    .acao {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(90, 93, 94, 0.31);
+      }
+
+      &:focus-visible {
+        visibility: visible;
+      }
+
+      .codicon {
+        font-size: 16px;
+      }
     }
 
     .corpo {
@@ -53,4 +97,11 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SideBarComponent {}
+export class SideBarComponent {
+
+  private readonly cadastro = inject(CadastroProjetoService);
+
+  protected adicionarProjeto(): void {
+    void this.cadastro.iniciar();
+  }
+}

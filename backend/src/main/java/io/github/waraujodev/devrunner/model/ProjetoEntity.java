@@ -1,0 +1,62 @@
+package io.github.waraujodev.devrunner.model;
+
+import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * Projeto cadastrado (Java ou Angular). Campos de texto nunca são nulos: "" quando vazios.
+ */
+@Getter
+@Setter
+@Entity
+@Table(name = "projeto")
+public class ProjetoEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String nome = "";
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TipoProjeto tipo;
+
+    @Column(nullable = false)
+    private String pasta = "";
+
+    @Column(nullable = false)
+    private String jdk = "";
+
+    @Column(nullable = false)
+    private String javaOpts = "";
+
+    @Column(nullable = false)
+    private String installMaxsockets = "";
+
+    @Column(nullable = false)
+    private String installOpts = "";
+
+    @Column(nullable = false)
+    private String buildOpts = "";
+
+    @Column(nullable = false)
+    private String servePort = "";
+
+    @Column(nullable = false)
+    private String serveOpts = "";
+
+    @Column(nullable = false)
+    private LocalDateTime dataCadastro;
+}

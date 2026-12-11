@@ -1,0 +1,237 @@
+package io.github.waraujodev.devrunner.service;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+import io.github.waraujodev.devrunner.dto.request.DeteccaoProjetoRequestDTO;
+import io.github.waraujodev.devrunner.dto.request.ProjetoAtualizacaoRequestDTO;
+import io.github.waraujodev.devrunner.dto.request.ProjetoRequestDTO;
+import io.github.waraujodev.devrunner.dto.response.DeteccaoProjetoResponseDTO;
+import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
+import io.github.waraujodev.devrunner.exception.NaoEncontradoException;
+import io.github.waraujodev.devrunner.exception.NegocioException;
+import io.github.waraujodev.devrunner.model.ProjetoEntity;
+import io.github.waraujodev.devrunner.model.TipoProjeto;
+import io.github.waraujodev.devrunner.repository.ProjetoRepository;
+import io.github.waraujodev.devrunner.service.converter.ConverterProjetoEntityToProjetoResponseDTO;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class ProjetoService {
+
+    private static final String MARCADOR_JAVA = "pom.xml";
+    private static final String MARCADOR_ANGULAR = "package.json";
+    private static final String MAXSOCKETS_PADRAO_ANGULAR = "3";
+    private static final String SERVE_PORT_PADRAO_ANGULAR = "4201";
+
+    private final ProjetoRepository projetoRepository;
+    private final ConverterProjetoEntityToProjetoResponseDTO converterProjeto;
+
+    /**
+     * Devolve a entidade do projeto; 404 se não existir.
+     * Uso interno do backend (ex.: motor de execução).
+     */
+    public ProjetoEntity obter(Long id) {
+        log.info("INICIO obter id: {}", id);
+
+        ProjetoEntity projeto = projetoRepository.findById(id)
+                .orElseThrow(() -> new NaoEncontradoException("Projeto não encontrado."));
+
+        log.info("FIM obter id: {}, id retornado: {}", id, projeto.getId());
+        return projeto;
+    }
+
+    /** Lista os projetos ordenados por nome, sem diferenciar maiúsculas. */
+    public List<ProjetoResponseDTO> listar() {
+        log.info("INICIO listar");
+
+        List<ProjetoResponseDTO> projetos = projetoRepository.findAll().stream()
+                .sorted(Comparator.comparing(ProjetoEntity::getNome, String.CASE_INSENSITIVE_ORDER))
+                .map(converterProjeto::converter)
+                .toList();
+
+        log.info("FIM listar quantidade retornada: {}", projetos.size());
+        return projetos;
+    }
+
+    /** Devolve o projeto para a API; 404 se não existir. */
+    public ProjetoResponseDTO buscar(Long id) {
+        log.info("INICIO buscar id: {}", id);
+
+        ProjetoResponseDTO response = converterProjeto.converter(obter(id));
+
+        log.info("FIM buscar id: {}, id retornado: {}", id, response.getId());
+        return response;
+    }
+
+    /** Analisa a pasta e sugere nome e tipos possíveis para o cadastro. */
+    public DeteccaoProjetoResponseDTO detectar(DeteccaoProjetoRequestDTO request) {
+        log.info("INICIO detectar pasta: {}", request.getPasta());
+
+        String pasta = validarPastaExistente(request.getPasta());
+        validarPastaNaoCadastrada(pasta, null);
+
+        List<TipoProjeto> tipos = new ArrayList<>();
+        if (Files.isRegularFile(Path.of(pasta, MARCADOR_JAVA))) {
+            tipos.add(TipoProjeto.JAVA);
+        }
+        if (Files.isRegularFile(Path.of(pasta, MARCADOR_ANGULAR))) {
+            tipos.add(TipoProjeto.ANGULAR);
+        }
+        if (tipos.isEmpty()) {
+            throw new NegocioException("A pasta não tem pom.xml nem package.json.");
+        }
+
+        Path nomePasta = Path.of(pasta).getFileName();
+        DeteccaoProjetoResponseDTO response = DeteccaoProjetoResponseDTO.builder()
+                .pasta(pasta)
+                .nomeSugerido(nomePasta == null ? pasta : nomePasta.toString())
+                .tipos(tipos)
+                .build();
+
+        log.info("FIM detectar pasta: {}, tipos retornados: {}", request.getPasta(), tipos);
+        return response;
+    }
+
+    /** Valida (RN-05) e cadastra um projeto com os padrões do tipo. */
+    @Transactional
+    public ProjetoResponseDTO criar(ProjetoRequestDTO request) {
+        log.info("INICIO criar nome: {}, tipo: {}, pasta: {}",
+                request.getNome(), request.getTipo(), request.getPasta());
+
+        String nome = validarNome(request.getNome(), null);
+        String pasta = validarPasta(request.getPasta(), request.getTipo(), null);
+        boolean angular = request.getTipo() == TipoProjeto.ANGULAR;
+
+        ProjetoEntity projeto = new ProjetoEntity();
+        projeto.setNome(nome);
+        projeto.setTipo(request.getTipo());
+        projeto.setPasta(pasta);
+        projeto.setInstallMaxsockets(angular ? MAXSOCKETS_PADRAO_ANGULAR : "");
+        projeto.setServePort(angular ? SERVE_PORT_PADRAO_ANGULAR : "");
+        projeto.setDataCadastro(LocalDateTime.now());
+        ProjetoResponseDTO response = converterProjeto.converter(projetoRepository.save(projeto));
+
+        log.info("FIM criar nome: {}, tipo: {}, pasta: {}, id retornado: {}",
+                request.getNome(), request.getTipo(), request.getPasta(), response.getId());
+        return response;
+    }
+
+    /** Valida (RN-05) e grava os campos editáveis do projeto. O tipo não muda. */
+    @Transactional
+    public ProjetoResponseDTO atualizar(Long id, ProjetoAtualizacaoRequestDTO request) {
+        log.info("INICIO atualizar id: {}, nome: {}, pasta: {}", id, request.getNome(), request.getPasta());
+
+        ProjetoEntity projeto = obter(id);
+        String nome = validarNome(request.getNome(), id);
+        String pasta = validarPasta(request.getPasta(), projeto.getTipo(), id);
+        String jdk = CaminhoUtil.validarJdk(request.getJdk());
+        String installMaxsockets = validarInteiro(request.getInstallMaxsockets(), 1, 1000,
+                "O maxsockets deve ser um número inteiro entre 1 e 1000.");
+        String servePort = validarInteiro(request.getServePort(), 1, 65535,
+                "A porta do serve deve ser um número inteiro entre 1 e 65535.");
+
+        projeto.setNome(nome);
+        projeto.setPasta(pasta);
+        projeto.setJdk(jdk);
+        projeto.setJavaOpts(validarOpts(request.getJavaOpts(), "java.opts"));
+        projeto.setInstallMaxsockets(installMaxsockets);
+        projeto.setInstallOpts(validarOpts(request.getInstallOpts(), "opções do install"));
+        projeto.setBuildOpts(validarOpts(request.getBuildOpts(), "opções do build"));
+        projeto.setServePort(servePort);
+        projeto.setServeOpts(validarOpts(request.getServeOpts(), "opções do serve"));
+        ProjetoResponseDTO response = converterProjeto.converter(projetoRepository.save(projeto));
+
+        log.info("FIM atualizar id: {}, nome: {}, pasta: {}, id retornado: {}",
+                id, request.getNome(), request.getPasta(), response.getId());
+        return response;
+    }
+
+    /** Nome obrigatório, sem quebras de linha e único sem diferenciar maiúsculas. */
+    private String validarNome(String nome, Long idIgnorado) {
+        String limpo = nome == null ? "" : nome.trim();
+        if (limpo.isEmpty()) {
+            throw new NegocioException("O nome do projeto é obrigatório.");
+        }
+        if (temQuebraDeLinha(limpo)) {
+            throw new NegocioException("O nome do projeto não pode ter quebras de linha.");
+        }
+        boolean duplicado = projetoRepository.findAll().stream()
+                .anyMatch(p -> !p.getId().equals(idIgnorado) && p.getNome().equalsIgnoreCase(limpo));
+        if (duplicado) {
+            throw new NegocioException("Já existe um projeto com o nome \"" + limpo + "\".");
+        }
+        return limpo;
+    }
+
+    /** Pasta existente, não cadastrada em outro projeto e com o marcador do tipo. */
+    private String validarPasta(String pasta, TipoProjeto tipo, Long idIgnorado) {
+        String normalizada = validarPastaExistente(pasta);
+        validarPastaNaoCadastrada(normalizada, idIgnorado);
+        String marcador = tipo == TipoProjeto.JAVA ? MARCADOR_JAVA : MARCADOR_ANGULAR;
+        if (!Files.isRegularFile(Path.of(normalizada, marcador))) {
+            throw new NegocioException("A pasta não tem " + marcador + ", exigido para projeto " + tipo + ".");
+        }
+        return normalizada;
+    }
+
+    private String validarPastaExistente(String pasta) {
+        String normalizada = CaminhoUtil.normalizar(pasta);
+        if (normalizada.isEmpty()) {
+            throw new NegocioException("A pasta do projeto é obrigatória.");
+        }
+        if (!Files.isDirectory(Path.of(normalizada))) {
+            throw new NegocioException("Pasta não encontrada: " + normalizada);
+        }
+        return normalizada;
+    }
+
+    private void validarPastaNaoCadastrada(String pasta, Long idIgnorado) {
+        Optional<ProjetoEntity> existente = projetoRepository.findAll().stream()
+                .filter(p -> !p.getId().equals(idIgnorado) && p.getPasta().equalsIgnoreCase(pasta))
+                .findFirst();
+        if (existente.isPresent()) {
+            throw new NegocioException("A pasta já está cadastrada no projeto \""
+                    + existente.get().getNome() + "\".");
+        }
+    }
+
+    /** Vazio ou inteiro dentro do intervalo; devolve o valor sem espaços. */
+    private String validarInteiro(String valor, int minimo, int maximo, String mensagem) {
+        String limpo = valor == null ? "" : valor.trim();
+        if (limpo.isEmpty()) {
+            return "";
+        }
+        try {
+            int numero = Integer.parseInt(limpo);
+            if (numero < minimo || numero > maximo) {
+                throw new NegocioException(mensagem);
+            }
+            return String.valueOf(numero);
+        } catch (NumberFormatException ex) {
+            throw new NegocioException(mensagem);
+        }
+    }
+
+    private String validarOpts(String opts, String descricao) {
+        String limpo = opts == null ? "" : opts.trim();
+        if (temQuebraDeLinha(limpo)) {
+            throw new NegocioException("O campo " + descricao + " não pode ter quebras de linha.");
+        }
+        return limpo;
+    }
+
+    private boolean temQuebraDeLinha(String texto) {
+        return texto.indexOf('\n') >= 0 || texto.indexOf('\r') >= 0;
+    }
+}

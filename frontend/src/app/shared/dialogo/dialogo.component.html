@@ -1,0 +1,42 @@
+@if (dialogo.atual(); as estado) {
+  <div class="overlay">
+    <div class="caixa" role="dialog" aria-modal="true" aria-labelledby="dialogo-titulo">
+      <h2 id="dialogo-titulo" class="titulo">{{ estado.titulo }}</h2>
+
+      @if (estado.mensagem) {
+        <p class="mensagem">{{ estado.mensagem }}</p>
+      }
+
+      @if (estado.entrada) {
+        <input
+          #campo
+          class="input"
+          type="text"
+          spellcheck="false"
+          [attr.aria-label]="estado.titulo"
+          [attr.aria-invalid]="dialogo.erro() ? true : null"
+          [readOnly]="dialogo.ocupado()"
+          [value]="dialogo.valorEntrada()"
+          (input)="dialogo.valorEntrada.set(campo.value)"
+          (keydown.enter)="dialogo.responder('ok')" />
+
+        @if (dialogo.erro()) {
+          <div class="erro" role="alert">{{ dialogo.erro() }}</div>
+        }
+      }
+
+      <div class="botoes">
+        @for (botao of estado.botoes; track $index) {
+          <button
+            type="button"
+            class="botao"
+            [class.primario]="botao.primario"
+            [disabled]="dialogo.ocupado()"
+            (click)="dialogo.responder(botao.valor)">
+            {{ botao.rotulo }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}

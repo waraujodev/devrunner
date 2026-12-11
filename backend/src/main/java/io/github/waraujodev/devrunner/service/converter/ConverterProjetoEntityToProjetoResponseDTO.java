@@ -1,0 +1,26 @@
+package io.github.waraujodev.devrunner.service.converter;
+
+import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
+import io.github.waraujodev.devrunner.model.ProjetoEntity;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ConverterProjetoEntityToProjetoResponseDTO {
+
+    public ProjetoResponseDTO converter(ProjetoEntity entity) {
+        return ProjetoResponseDTO.builder()
+                .id(entity.getId())
+                .nome(entity.getNome())
+                .tipo(entity.getTipo())
+                .pasta(entity.getPasta())
+                .jdk(entity.getJdk())
+                .javaOpts(entity.getJavaOpts())
+                .installMaxsockets(entity.getInstallMaxsockets())
+                .installOpts(entity.getInstallOpts())
+                .buildOpts(entity.getBuildOpts())
+                .servePort(entity.getServePort())
+                .serveOpts(entity.getServeOpts())
+                .dataCadastro(entity.getDataCadastro())
+                .build();
+    }
+}

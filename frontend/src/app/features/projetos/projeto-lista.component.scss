@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 22px;
+  padding: 0 8px 0 20px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cor-hover-lista);
+  }
+
+  &.ativo {
+    background: var(--cor-selecao);
+  }
+
+  .icone {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  .nome {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.aviso {
+  margin: 0;
+  padding: 8px 20px;
+  color: var(--cor-texto-inativo);
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  &.erro {
+    color: var(--cor-erro);
+  }
+}
+
+.link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #3794ff;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

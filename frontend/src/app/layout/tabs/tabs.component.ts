@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ConfiguracaoComponent } from '../../features/configuracao/configuracao.component';
+import { ProjetoAbaComponent } from '../../features/projetos/projeto-aba.component';
 import { TabsService } from './tabs.service';
 
 @Component({
   selector: 'app-tabs',
-  imports: [ConfiguracaoComponent],
+  imports: [ConfiguracaoComponent, ProjetoAbaComponent],
   templateUrl: './tabs.component.html',
   styleUrl: './tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

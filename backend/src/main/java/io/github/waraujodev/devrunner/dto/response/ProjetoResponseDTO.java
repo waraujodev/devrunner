@@ -1,0 +1,45 @@
+package io.github.waraujodev.devrunner.dto.response;
+
+import java.time.LocalDateTime;
+
+import io.github.waraujodev.devrunner.model.TipoProjeto;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+/**
+ * Projeto devolvido pela API.
+ */
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ProjetoResponseDTO {
+
+    private Long id;
+
+    private String nome;
+
+    private TipoProjeto tipo;
+
+    private String pasta;
+
+    private String jdk;
+
+    private String javaOpts;
+
+    private String installMaxsockets;
+
+    private String installOpts;
+
+    private String buildOpts;
+
+    private String servePort;
+
+    private String serveOpts;
+
+    private LocalDateTime dataCadastro;
+}
