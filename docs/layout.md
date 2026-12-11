@@ -34,7 +34,7 @@ A barra de ferramentas abre um painel por vez, em altura total (como no IntelliJ
 - **Ações**: ações avulsas (Java: Run e Spring Boot run; Angular: "npm run" com o seletor dos scripts do package.json, escolha gravada no projeto) e Parar; depois do separador, Limpar tela e Configurações do projeto. Em todos os painéis o primeiro grupo é "o que executa + Parar".
 - **Maven** (projetos Java): Executar e Parar, depois "Pular testes" e as fases do lifecycle com checkbox; o Executar roda os marcados num único comando, na ordem da lista (ex.: `mvn clean install -DskipTests`). As marcações ficam gravadas no projeto.
 - **npm** (projetos Angular): Executar e Parar, depois install (com maxsockets), build e serve (com porta) com checkbox, e no fim "Instalar serve global" com campo de versão (vazio = latest); o Executar roda os marcados em sequência, um processo por passo, e cada passo só inicia se o anterior terminar com sucesso. As marcações ficam gravadas no projeto.
-- **Histórico**: execuções do projeto; clicar num item mostra o log dele no terminal.
+- **Histórico**: "Limpar histórico" (apaga histórico e logs do projeto, com confirmação; a execução em andamento é mantida), depois as execuções do projeto; clicar num item mostra o log dele no terminal.
 
 Os valores que se ajustam durante o uso ficam nos próprios painéis e são gravados no projeto na hora (checkboxes e script) ou ao sair do campo (maxsockets e portas); a tela Configurações do projeto guarda só o que muda pouco (nome, pasta, JDK, opções, settings.xml). O estado de cada projeto aberto (histórico, campos, configurações abertas etc.) fica em `ProjetoEstadoService`, compartilhado entre a aba e os painéis.
 

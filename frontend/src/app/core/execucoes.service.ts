@@ -51,6 +51,13 @@ export class ExecucoesService {
     return this.http.get(`${this.apiUrl}/execucoes/${execucaoId}/log`, { responseType: 'text' });
   }
 
+  /** Apaga uma execução do histórico (registro e log); avisa como uma limpeza do projeto. */
+  excluir(execucao: ExecucaoResponse): Observable<void> {
+    return this.http
+      .delete<void>(`${this.apiUrl}/execucoes/${execucao.id}`)
+      .pipe(tap(() => this._logsLimpos.next(execucao.projetoId)));
+  }
+
   /** Apaga o histórico e os logs do projeto, mantendo a execução em andamento. */
   limparDoProjeto(projetoId: number): Observable<LimpezaLogsResponse> {
     return this.http

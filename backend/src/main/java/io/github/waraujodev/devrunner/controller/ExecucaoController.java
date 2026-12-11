@@ -57,6 +57,12 @@ public class ExecucaoController {
         return limpezaExecucaoService.limparProjeto(id);
     }
 
+    @DeleteMapping("/execucoes/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void excluir(@PathVariable Long id) {
+        limpezaExecucaoService.excluirExecucao(id);
+    }
+
     @DeleteMapping("/execucoes")
     public LimpezaResponseDTO limparTudo() {
         return limpezaExecucaoService.limparTudo();

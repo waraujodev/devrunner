@@ -39,7 +39,7 @@
 
 ### Histórico e logs
 - RF-16 — Histórico de execuções na aba do projeto. Critério de aceite: lista ação, início, duração e status de cada execução, da mais recente para a mais antiga; selecionar uma execução anterior mostra o log dela no terminal.
-- RF-17 — Limpar logs do projeto (no formulário do projeto). Critério de aceite: pede confirmação; apaga arquivos e registros das execuções do projeto, exceto a em andamento; informa quantos foram apagados.
+- RF-17 — Limpar histórico do projeto (botão "Limpar histórico" no painel Histórico). Critério de aceite: pede confirmação; apaga arquivos e registros das execuções do projeto, exceto a em andamento; informa quantos foram apagados.
 - RF-18 — Limpar logs de todos os projetos (nas Configurações gerais). Critério de aceite: mesmo comportamento da RF-17 para todos os projetos.
 
 ### Configuração global

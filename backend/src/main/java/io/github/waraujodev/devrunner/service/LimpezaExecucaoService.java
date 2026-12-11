@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 
 import io.github.waraujodev.devrunner.config.DevRunnerProperties;
 import io.github.waraujodev.devrunner.dto.response.LimpezaResponseDTO;
+import io.github.waraujodev.devrunner.exception.NaoEncontradoException;
 import io.github.waraujodev.devrunner.exception.NegocioException;
 import io.github.waraujodev.devrunner.model.ExecucaoEntity;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
@@ -80,6 +81,25 @@ public class LimpezaExecucaoService {
         log.info("FIM limparProjeto projetoId: {}, apagados: {}, mantidos: {}",
                 projetoId, response.getApagados(), response.getMantidos());
         return response;
+    }
+
+    /** Apaga uma execução do histórico (registro e arquivo .log); recusa a que está em andamento. */
+    @Transactional
+    public void excluirExecucao(Long execucaoId) {
+        log.info("INICIO excluirExecucao execucaoId: {}", execucaoId);
+
+        ExecucaoEntity execucao = execucaoRepository.findById(execucaoId)
+                .orElseThrow(() -> new NaoEncontradoException("Execução não encontrada."));
+        if (execucao.getStatus() == StatusExecucao.RODANDO) {
+            throw new NegocioException("Pare o comando antes de excluir esta execução.");
+        }
+        Path arquivo = Path.of(execucao.getCaminhoLog()).toAbsolutePath().normalize();
+        if (!apagarLogDaExecucao(pastaDoProjeto(execucao.getProjeto().getId()), arquivo)) {
+            throw new NegocioException("Não foi possível apagar o arquivo de log; ele pode estar em uso.");
+        }
+        execucaoRepository.delete(execucao);
+
+        log.info("FIM excluirExecucao execucaoId: {}", execucaoId);
     }
 
     /** Apaga o histórico de todos os projetos, inclusive pastas de logs de projetos já excluídos. */

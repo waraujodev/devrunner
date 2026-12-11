@@ -11,16 +11,13 @@ import {
   signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
 import { AmbienteService } from '../../core/ambiente.service';
 import { ConfiguracaoService } from '../../core/configuracao.service';
-import { ExecucoesService } from '../../core/execucoes.service';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ProjetosService } from '../../core/projetos.service';
 import { ConfiguracaoGlobal } from '../../models/configuracao-global.model';
 import { Projeto, ProjetoAtualizarRequest } from '../../models/projeto.model';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
-import { textoLimpezaLogs } from './execucao-visual';
 import { ExclusaoProjetoService } from './exclusao-projeto.service';
 import { ICONE_TIPO_PROJETO } from './projeto-visual';
 
@@ -28,7 +25,7 @@ type CampoPasta = 'pasta' | 'jdk' | 'pastaMaven';
 
 const TEMPO_MENSAGEM_SUCESSO_MS = 3000;
 
-/** Configurações de um projeto, exibidas dentro da aba no lugar do terminal e do histórico. */
+/** Configurações de um projeto, exibidas dentro da aba no lugar do terminal. */
 @Component({
   selector: 'app-projeto-configuracao',
   imports: [ReactiveFormsModule],
@@ -40,7 +37,6 @@ const TEMPO_MENSAGEM_SUCESSO_MS = 3000;
 export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
 
   private readonly projetosService = inject(ProjetosService);
-  private readonly execucoesService = inject(ExecucoesService);
   private readonly configuracaoService = inject(ConfiguracaoService);
   private readonly ambiente = inject(AmbienteService);
   private readonly dialogo = inject(DialogoService);
@@ -72,7 +68,6 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly sucesso = signal(false);
-  protected readonly limpando = signal(false);
 
   private temporizadorSucesso: ReturnType<typeof setTimeout> | undefined;
 
@@ -150,26 +145,6 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
         this.salvando.set(false);
       },
     });
-  }
-
-  protected async limparLogs(): Promise<void> {
-    const confirmado = await this.dialogo.confirmar(
-      'Limpar logs',
-      'Apagar o histórico e os logs deste projeto? A execução em andamento é mantida.',
-    );
-    if (!confirmado) {
-      return;
-    }
-
-    this.limpando.set(true);
-    try {
-      const resultado = await firstValueFrom(this.execucoesService.limparDoProjeto(this.projeto().id));
-      await this.dialogo.aviso('Limpar logs', textoLimpezaLogs(resultado));
-    } catch (erro) {
-      await this.dialogo.aviso('Limpar logs', mensagemDeErro(erro));
-    } finally {
-      this.limpando.set(false);
-    }
   }
 
   protected excluir(): void {

@@ -4,29 +4,52 @@
   </header>
 
   @if (estado(); as estado) {
-    @if (estado.historico().length === 0) {
-      <p class="vazio">Sem execuções.</p>
-    } @else {
-      <ul class="itens">
-        @for (execucao of estado.historico(); track execucao.id) {
-          <li>
+    <ul class="itens">
+      <li class="linha">
+        <button
+          type="button"
+          class="item"
+          [disabled]="limpando() || estado.historico().length === 0"
+          (click)="limpar()">
+          <i class="codicon codicon-trash" aria-hidden="true"></i>
+          <span class="rotulo">Limpar histórico</span>
+        </button>
+      </li>
+
+      <li class="separador" aria-hidden="true"></li>
+
+      @if (estado.historico().length === 0) {
+        <li class="vazio">Sem execuções.</li>
+      }
+      @for (execucao of estado.historico(); track execucao.id) {
+        <li class="linha-execucao">
+          <button
+            type="button"
+            class="execucao"
+            [class.selecionado]="estado.selecionadaId() === execucao.id"
+            [title]="execucao.comando"
+            (click)="selecionar(execucao)">
+            <i class="codicon {{ iconesStatus[execucao.status] }} icone" aria-hidden="true"></i>
+            <span class="rotulo">{{ rotulos[execucao.acao] }}</span>
+            <span class="detalhe">
+              {{ execucao.inicio | date: 'dd/MM HH:mm:ss' }}
+              ·
+              {{ execucao.status === 'RODANDO' ? 'em execução' : formatarDuracao(execucao.duracaoSegundos) }}
+            </span>
+          </button>
+          @if (execucao.status !== 'RODANDO') {
             <button
               type="button"
-              class="execucao"
-              [class.selecionado]="estado.selecionadaId() === execucao.id"
-              [title]="execucao.comando"
-              (click)="selecionar(execucao)">
-              <i class="codicon {{ iconesStatus[execucao.status] }} icone" aria-hidden="true"></i>
-              <span class="rotulo">{{ rotulos[execucao.acao] }}</span>
-              <span class="detalhe">
-                {{ execucao.inicio | date: 'dd/MM HH:mm:ss' }}
-                ·
-                {{ execucao.status === 'RODANDO' ? 'em execução' : formatarDuracao(execucao.duracaoSegundos) }}
-              </span>
+              class="excluir"
+              title="Excluir esta execução"
+              aria-label="Excluir esta execução"
+              [disabled]="limpando()"
+              (click)="excluir(execucao)">
+              <i class="codicon codicon-trash" aria-hidden="true"></i>
             </button>
-          </li>
-        }
-      </ul>
-    }
+          }
+        </li>
+      }
+    </ul>
   }
 </section>

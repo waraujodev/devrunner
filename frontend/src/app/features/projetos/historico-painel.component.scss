@@ -44,3 +44,45 @@
     font-size: 12px;
   }
 }
+
+/* Linha da execução: o item ocupa a largura e o botão de excluir aparece ao passar o mouse. */
+.linha-execucao {
+  position: relative;
+
+  &:hover .excluir,
+  .excluir:focus-visible {
+    visibility: visible;
+  }
+}
+
+.excluir {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  visibility: hidden;
+  transform: translateY(-50%);
+
+  .codicon {
+    font-size: 14px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--cor-hover-lista);
+    color: var(--cor-erro);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
