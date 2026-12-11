@@ -1,68 +1,65 @@
-# Publicar uma nova versao
+# Publicar uma nova versão
 
-A publicacao e automatica: ao enviar uma tag `vX.Y.Z` para o GitHub, o workflow `.github/workflows/release.yml` compila o projeto, monta o ZIP e cria a release. Nada e publicado a partir da sua maquina.
+A publicação é automática: ao enviar uma tag `vX.Y.Z` para o GitHub, o workflow `.github/workflows/release.yml` gera os executáveis e cria a release. Nada é publicado a partir da sua máquina.
 
 ## Como funciona
 
-1. Push de uma tag que comeca com `v` (ex.: `v1.2.0`).
-2. O GitHub Actions (ubuntu, Temurin 17):
-   - ajusta a versao do `pom.xml` para a da tag (`mvn versions:set`), apenas dentro do build; o `pom.xml` do repositorio nao e alterado;
-   - roda `mvn package`, gerando `devrunner.jar` com a versao no manifest (exibida no menu principal);
-   - monta `devrunner-1.2.0.zip` com `devrunner.jar`, `devrunner.bat`, `README.md` e `LICENSE`;
-   - cria a release `v1.2.0` com o ZIP anexado e notas geradas a partir dos commits desde a tag anterior.
+1. Push de uma tag que começa com `v` (ex.: `v2.1.0`).
+2. O GitHub Actions (windows-latest, Temurin 17, Node 24):
+   - aplica a versão da tag ao `package.json` e ao `backend/pom.xml`, só dentro do build (o repositório não é alterado);
+   - instala as dependências (`npm ci` na raiz e em `frontend/`);
+   - roda `npm run dist`: build do backend, JRE mínimo (`scripts/jre.ps1`), build do frontend, build do Electron e electron-builder;
+   - cria a release com `DevRunner-<versão>-setup.exe` e `DevRunner-<versão>-portable.exe` e notas geradas a partir dos commits.
 
-## Convencao de versao (SemVer)
+## Convenção de versão (SemVer)
 
-| Mudanca | Exemplo | Nova versao |
+| Mudança | Exemplo | Nova versão |
 |---|---|---|
-| Correcao de bug, sem mudanca de uso | serve nao respeitava a porta | `1.0.0` -> `1.0.1` |
-| Funcionalidade nova, compativel | nova opcao no menu | `1.0.1` -> `1.1.0` |
-| Quebra de compatibilidade | mudou formato do projetos.ini ou local dos dados | `1.1.0` -> `2.0.0` |
+| Correção de bug, sem mudança de uso | Serve não respeitava a porta | `2.0.0` -> `2.0.1` |
+| Funcionalidade nova, compatível | nova ação na barra | `2.0.1` -> `2.1.0` |
+| Quebra de compatibilidade | mudou o local ou o formato dos dados | `2.1.0` -> `3.0.0` |
 
 ## Passo a passo
 
-1. Confirme que esta na `main` atualizada e sem alteracoes pendentes:
+1. Esteja na `main` atualizada e sem alterações pendentes:
    ```
    git checkout main
    git pull
    git status
    ```
-2. Gere e teste o jar localmente:
-   ```
-   mvn package
-   java -Dfile.encoding=UTF-8 -jar target\devrunner.jar
-   ```
-   No menu principal a versao aparece como a do `pom.xml`; na release ela sera a da tag.
-3. Veja a ultima versao publicada para escolher a proxima:
+2. Opcional: gere e teste os executáveis localmente com `npm run dist` (saem em `release\`).
+3. Veja a última versão publicada:
    ```
    git tag --sort=-v:refname
    ```
 4. Crie e envie a tag:
    ```
-   git tag v1.2.0
-   git push origin v1.2.0
+   git tag v2.1.0
+   git push origin v2.1.0
    ```
-5. Acompanhe em **Actions** no GitHub (leva cerca de 1 minuto). Ao terminar, a versao aparece em **Releases** (https://github.com/waraujodev/devrunner/releases).
-6. Opcional: edite a release no GitHub para complementar as notas (ex.: avisos de migracao).
-7. Opcional: atualize o `<version>` do `pom.xml` para a versao publicada, para que builds locais mostrem a versao correta.
+5. Acompanhe em **Actions** no GitHub (alguns minutos). Ao terminar, a versão aparece em **Releases** (https://github.com/waraujodev/devrunner/releases).
+6. Opcional: edite a release para complementar as notas.
+7. Opcional: atualize a versão em `package.json` e `backend/pom.xml` para a publicada, para que builds locais mostrem a versão correta.
 
-## Solucao de problemas
+## Solução de problemas
 
-**O workflow falhou.** Abra o job em **Actions**, corrija o problema, depois apague a tag e publique de novo:
+**O workflow falhou.** Abra o job em **Actions**, corrija, apague a tag e publique de novo:
 ```
-git tag -d v1.2.0
-git push origin :refs/tags/v1.2.0
-git tag v1.2.0
-git push origin v1.2.0
+git tag -d v2.1.0
+git push origin :refs/tags/v2.1.0
+git tag v2.1.0
+git push origin v2.1.0
 ```
-Se a release chegou a ser criada, apague-a antes em **Releases** (o `gh release create` falha se ela ja existir).
+Se a release chegou a ser criada, apague-a antes em **Releases** (o `gh release create` falha se ela já existir).
 
-**Publiquei uma versao com defeito.** Nao reaproveite o numero: corrija e publique a proxima (ex.: `v1.2.1`). Se necessario, marque a release com defeito como *pre-release* ou apague-a no GitHub.
+**Publiquei uma versão com defeito.** Não reaproveite o número: corrija e publique a próxima (ex.: `v2.1.1`). Se necessário, marque a release com defeito como *pre-release* ou apague-a.
 
-**Tag criada no commit errado.** Mesmo procedimento de "o workflow falhou": apagar a tag local e remota e recriar no commit certo (`git tag v1.2.0 <hash>`).
+**Tag criada no commit errado.** Apague a tag local e remota e recrie no commit certo (`git tag v2.1.0 <hash>`).
 
-**Erro de permissao ao criar a release.** Em Settings > Actions > General > Workflow permissions, deixe "Read and write permissions" (o workflow ja declara `contents: write`, mas a configuracao do repositorio pode restringir).
+**Erro de permissão ao criar a release.** Em Settings > Actions > General > Workflow permissions, marque "Read and write permissions".
+
+**Aviso do SmartScreen.** Esperado: os executáveis não são assinados. O README orienta o usuário ("Mais informações" -> "Executar assim mesmo").
 
 ## Visibilidade
 
-A release so pode ser baixada por qualquer pessoa se o repositorio for publico. Em repositorio privado, apenas quem tem acesso ao repositorio consegue baixar o ZIP.
+Só repositório público permite que qualquer pessoa baixe a release.

@@ -9,18 +9,56 @@
   "main": "electron/dist/main.js",
   "scripts": {
     "build:backend": "mvn -q -f backend/pom.xml package -DskipTests",
+    "build:jre": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/jre.ps1",
     "build:frontend": "npm --prefix frontend run build",
     "build:electron": "tsc -p electron",
-    "dev": "npm run build:electron && npm run build:backend && concurrently -k -n angular,electron \"npm --prefix frontend start\" \"wait-on http-get://localhost:4200 && electron .\""
+    "dev": "npm run build:electron && npm run build:backend && concurrently -k -n angular,electron \"npm --prefix frontend start\" \"wait-on http-get://localhost:4200 && electron .\"",
+    "dist": "npm run build:backend && npm run build:jre && npm run build:frontend && npm run build:electron && electron-builder --win --publish never"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "concurrently": "^9.1.0",
     "electron": "^39.2.0",
+    "electron-builder": "^26.18.0",
     "typescript": "~5.9.0",
     "wait-on": "^9.0.0"
   },
   "allowScripts": {
     "electron@39.8.10": true
+  },
+  "build": {
+    "appId": "io.github.waraujodev.devrunner",
+    "productName": "DevRunner",
+    "copyright": "Copyright (c) 2026 Wellington Araújo",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "package.json",
+      "electron/dist/**",
+      "electron/loading.html",
+      "frontend/dist/frontend/browser/**"
+    ],
+    "extraResources": [
+      { "from": "build/jre", "to": "jre" },
+      { "from": "backend/target/devrunner-backend.jar", "to": "backend/devrunner-backend.jar" }
+    ],
+    "win": {
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ]
+    },
+    "portable": {
+      "artifactName": "DevRunner-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "DevRunner-${version}-setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }

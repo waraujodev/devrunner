@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -20,20 +20,31 @@ jobs:
           java-version: "17"
           cache: maven
 
-      - name: Build
-        run: |
-          VERSAO="${GITHUB_REF_NAME#v}"
-          mvn -B -q versions:set -DnewVersion="$VERSAO" -DgenerateBackupPoms=false
-          mvn -B package
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
 
-      - name: Montar ZIP
+      - name: Aplicar a versão da tag
+        shell: bash
         run: |
           VERSAO="${GITHUB_REF_NAME#v}"
-          mkdir -p "pacote/devrunner-$VERSAO"
-          cp target/devrunner.jar src/dist/devrunner.bat README.md LICENSE "pacote/devrunner-$VERSAO/"
-          cd pacote && zip -r "../devrunner-$VERSAO.zip" "devrunner-$VERSAO"
+          npm version "$VERSAO" --no-git-tag-version --allow-same-version
+          mvn -B -q -f backend/pom.xml versions:set -DnewVersion="$VERSAO" -DgenerateBackupPoms=false
+
+      - name: Instalar dependências
+        run: |
+          npm ci
+          npm ci --prefix frontend
+
+      - name: Gerar os executáveis
+        run: npm run dist
 
       - name: Publicar release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "devrunner-${GITHUB_REF_NAME#v}.zip" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" release/*.exe --generate-notes

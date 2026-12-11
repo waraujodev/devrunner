@@ -13,4 +13,4 @@
 | SPEC-09 | Histórico na aba e status na lista | SPEC-08 | feita |
 | SPEC-10 | Configurações do projeto, exclusão e limpeza de logs | SPEC-09 | feita |
 | SPEC-11 | Ciclo de vida: fechar aba e app | SPEC-10 | feita |
-| SPEC-12 | Empacotamento, distribuição e remoção do modo terminal | SPEC-11 | pendente |
+| SPEC-12 | Empacotamento, distribuição e remoção do modo terminal | SPEC-11 | feita |
