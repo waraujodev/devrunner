@@ -1,13 +1,13 @@
 import { Injectable, signal } from '@angular/core';
 
 /** Painéis abertos pela barra vertical da direita. Novos painéis entram neste tipo. */
-export type PainelFerramenta = 'historico';
+export type PainelFerramenta = 'acoes' | 'historico';
 
 /** Qual painel da barra da direita está aberto (um por vez, como no IntelliJ). */
 @Injectable({ providedIn: 'root' })
 export class ToolBarService {
 
-  private readonly _painelAberto = signal<PainelFerramenta | null>('historico');
+  private readonly _painelAberto = signal<PainelFerramenta | null>('acoes');
 
   readonly painelAberto = this._painelAberto.asReadonly();
 

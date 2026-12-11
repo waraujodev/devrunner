@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { ExecucaoResponse } from '../../models/execucao.model';
 import { TabsService } from '../../layout/tabs/tabs.service';
 import { ICONE_STATUS, ROTULO_ACAO, formatarDuracao } from './execucao-visual';
-import { HistoricoService } from './historico.service';
+import { ProjetoEstadoService } from './projeto-estado.service';
 
 /** Painel lateral direito com o histórico de execuções do projeto da aba ativa. */
 @Component({
@@ -16,7 +16,7 @@ import { HistoricoService } from './historico.service';
 export class HistoricoPainelComponent {
 
   private readonly tabs = inject(TabsService);
-  private readonly historicoService = inject(HistoricoService);
+  private readonly estadoService = inject(ProjetoEstadoService);
 
   protected readonly rotulos = ROTULO_ACAO;
   protected readonly iconesStatus = ICONE_STATUS;
@@ -24,7 +24,7 @@ export class HistoricoPainelComponent {
 
   protected readonly estado = computed(() => {
     const projetoId = this.tabs.ativa()?.projetoId;
-    return projetoId ? this.historicoService.estado(projetoId) : null;
+    return projetoId ? this.estadoService.estado(projetoId) : null;
   });
 
   /** A aba do projeto trata a seleção (mostra o log no terminal). */

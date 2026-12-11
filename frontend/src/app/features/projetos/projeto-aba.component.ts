@@ -7,53 +7,24 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
-  signal,
   viewChild,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, firstValueFrom } from 'rxjs';
+import { filter } from 'rxjs';
 import { ExecucoesService } from '../../core/execucoes.service';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ProjetosService } from '../../core/projetos.service';
 import { WebSocketService } from '../../core/websocket.service';
-import { Acao, AcaoProjeto, EventoExecucao, ExecucaoResponse, ExecutarRequest } from '../../models/execucao.model';
-import { Projeto, TipoProjeto } from '../../models/projeto.model';
+import { EventoExecucao, ExecucaoResponse } from '../../models/execucao.model';
+import { Projeto } from '../../models/projeto.model';
 import { TabsService } from '../../layout/tabs/tabs.service';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
 import { TerminalComponent } from '../../shared/terminal/terminal.component';
 import { ROTULO_ACAO, formatarDuracao } from './execucao-visual';
-import { EstadoHistorico, HistoricoService } from './historico.service';
+import { EstadoProjeto, ProjetoEstadoService } from './projeto-estado.service';
 import { ProjetoConfiguracaoComponent } from './projeto-configuracao.component';
 import { abaDoProjeto } from './projeto-visual';
-
-type CampoAcao = 'maxsockets' | 'porta';
-
-interface BotaoAcao {
-  acao: Acao;
-  icone: string;
-  separadorAntes?: boolean;
-  campo?: CampoAcao;
-}
-
-const BOTOES_POR_TIPO: Record<TipoProjeto, BotaoAcao[]> = {
-  JAVA: [
-    { acao: 'JAVA_RUN', icone: 'codicon-play' },
-    { acao: 'SPRING_BOOT_RUN', icone: 'codicon-run-all' },
-    { acao: 'CLEAN_PACKAGE', icone: 'codicon-package', separadorAntes: true },
-    { acao: 'CLEAN_PACKAGE_SKIP_TESTS', icone: 'codicon-package' },
-    { acao: 'CLEAN_INSTALL', icone: 'codicon-tools' },
-    { acao: 'CLEAN_INSTALL_SKIP_TESTS', icone: 'codicon-tools' },
-  ],
-  ANGULAR: [
-    { acao: 'NPM_INSTALL', icone: 'codicon-cloud-download', campo: 'maxsockets' },
-    { acao: 'NPM_BUILD', icone: 'codicon-tools' },
-    { acao: 'SERVE', icone: 'codicon-globe', campo: 'porta' },
-    { acao: 'BUILD_SERVE', icone: 'codicon-run-all' },
-    { acao: 'INSTALAR_SERVE', icone: 'codicon-extensions', separadorAntes: true },
-  ],
-};
 
 const ANSI_CIANO = '\x1b[36m';
 const ANSI_CINZA = '\x1b[90m';
@@ -65,7 +36,7 @@ const ANSI_RESET = '\x1b[0m';
 /** Limite do texto ao vivo guardado para restaurar o terminal (~2 MB); o início é descartado. */
 const LIMITE_BUFFER_AO_VIVO = 2 * 1024 * 1024;
 
-/** Aba de um projeto: barra de ações, terminal com a saída das execuções e histórico. */
+/** Aba de um projeto: terminal com a saída das execuções e tela de configurações. */
 @Component({
   selector: 'app-projeto-aba',
   imports: [TerminalComponent, ProjetoConfiguracaoComponent],
@@ -80,7 +51,7 @@ export class ProjetoAbaComponent implements OnInit {
   private readonly webSocket = inject(WebSocketService);
   private readonly dialogo = inject(DialogoService);
   private readonly tabs = inject(TabsService);
-  private readonly historicoService = inject(HistoricoService);
+  private readonly estadoService = inject(ProjetoEstadoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly datePipe = new DatePipe(inject(LOCALE_ID));
 
@@ -88,45 +59,24 @@ export class ProjetoAbaComponent implements OnInit {
 
   private readonly terminal = viewChild.required(TerminalComponent);
 
-  protected readonly rotulos = ROTULO_ACAO;
   protected readonly projeto = computed(() => this.projetosService.obter(this.projetoId()));
-  protected readonly botoes = computed(() => {
-    const projeto = this.projeto();
-    return projeto ? BOTOES_POR_TIPO[projeto.tipo] : [];
-  });
 
-  private readonly acoes = signal<AcaoProjeto[]>([]);
-
-  /** Comando de prévia de cada ação, para o tooltip. */
-  protected readonly comandos = computed(
-    () => new Map(this.acoes().map((acao) => [acao.acao, acao.comando] as const)),
-  );
-
-  /** Valores digitados; voltam ao do projeto quando ele muda ou é recarregado. */
-  protected readonly maxsockets = linkedSignal(() => this.textoDe(this.projeto()?.installMaxsockets));
-  protected readonly porta = linkedSignal(() => this.textoDe(this.projeto()?.servePort));
-
-  protected readonly execucaoRodando = computed(() => this.webSocket.execucaoRodando(this.projetoId()));
-
-  /** Entre o clique e a resposta do executar (consultas de jar/dist e diálogo de escolha). */
-  private readonly iniciando = signal(false);
-
-  protected readonly acoesDesabilitadas = computed(() => !!this.execucaoRodando() || this.iniciando());
-
-  /** Painel de configurações aberto no lugar do terminal (o terminal só fica escondido). */
-  protected readonly configuracoesAbertas = signal(false);
-
-  /** Histórico e execução selecionada, compartilhados com o painel de histórico; definido no ngOnInit. */
-  private estado!: EstadoHistorico;
+  /** Estado compartilhado com os painéis de ações e histórico; definido no ngOnInit. */
+  private estado!: EstadoProjeto;
 
   /** Execuções do projeto, da mais recente para a mais antiga. */
-  private get historico(): EstadoHistorico['historico'] {
+  private get historico(): EstadoProjeto['historico'] {
     return this.estado.historico;
   }
 
   /** Execução anterior cujo log está no terminal; `null` é o modo ao vivo. */
-  private get selecionadaId(): EstadoHistorico['selecionadaId'] {
+  private get selecionadaId(): EstadoProjeto['selecionadaId'] {
     return this.estado.selecionadaId;
+  }
+
+  /** Tela de configurações aberta no lugar do terminal (o terminal só fica escondido). */
+  protected get configuracoesAbertas(): EstadoProjeto['configuracoesAbertas'] {
+    return this.estado.configuracoesAbertas;
   }
 
   /** Texto escrito no modo ao vivo, para reescrevê-lo ao sair de um log antigo. */
@@ -135,11 +85,14 @@ export class ProjetoAbaComponent implements OnInit {
   ngOnInit(): void {
     const projetoId = this.projetoId();
 
-    this.estado = this.historicoService.estado(projetoId);
-    this.destroyRef.onDestroy(() => this.historicoService.remover(projetoId));
+    this.estado = this.estadoService.estado(projetoId);
+    this.destroyRef.onDestroy(() => this.estadoService.remover(projetoId));
     this.estado.selecao
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((execucao) => this.selecionar(execucao));
+    this.estado.limpeza
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.limpar());
 
     this.webSocket
       .eventosDoProjeto(projetoId)
@@ -157,46 +110,7 @@ export class ProjetoAbaComponent implements OnInit {
     this.carregarHistorico();
   }
 
-  protected valorDoCampo(campo: CampoAcao): string {
-    return campo === 'maxsockets' ? this.maxsockets() : this.porta();
-  }
-
-  protected alterarCampo(campo: CampoAcao, evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    (campo === 'maxsockets' ? this.maxsockets : this.porta).set(valor);
-  }
-
-  protected async executar(acao: Acao): Promise<void> {
-    if (this.acoesDesabilitadas()) {
-      return;
-    }
-    this.iniciando.set(true);
-    try {
-      const request = await this.montarRequest(acao);
-      if (request) {
-        const execucao = await firstValueFrom(this.execucoesService.executar(this.projetoId(), request));
-        this.webSocket.registrar(execucao);
-      }
-    } catch (erro) {
-      await this.dialogo.aviso('Erro', mensagemDeErro(erro));
-    } finally {
-      this.iniciando.set(false);
-    }
-  }
-
-  protected async parar(): Promise<void> {
-    const execucao = this.execucaoRodando();
-    if (!execucao) {
-      return;
-    }
-    try {
-      await firstValueFrom(this.execucoesService.parar(execucao.id));
-    } catch (erro) {
-      await this.dialogo.aviso('Erro', mensagemDeErro(erro));
-    }
-  }
-
-  protected limpar(): void {
+  private limpar(): void {
     this.terminal().limpar();
     if (this.selecionadaId() === null) {
       this.bufferAoVivo = '';
@@ -233,15 +147,11 @@ export class ProjetoAbaComponent implements OnInit {
     });
   }
 
-  protected abrirConfiguracoes(): void {
-    this.configuracoesAbertas.set(true);
-  }
-
   protected fecharConfiguracoes(): void {
     this.configuracoesAbertas.set(false);
   }
 
-  /** Os campos maxsockets/porta da barra já voltam ao valor do projeto pelo linkedSignal. */
+  /** Os campos maxsockets/porta do painel de ações já voltam ao valor do projeto pelo linkedSignal. */
   protected aoSalvar(projeto: Projeto): void {
     this.tabs.atualizar(abaDoProjeto(projeto));
     this.carregarAcoes();
@@ -250,7 +160,7 @@ export class ProjetoAbaComponent implements OnInit {
   /** Prévia dos comandos de cada ação, para os tooltips. */
   private carregarAcoes(): void {
     this.execucoesService.acoes(this.projetoId()).subscribe({
-      next: (acoes) => this.acoes.set(acoes),
+      next: (acoes) => this.estado.acoes.set(acoes),
       error: (erro: unknown) => void this.dialogo.aviso('Erro', mensagemDeErro(erro)),
     });
   }
@@ -271,54 +181,6 @@ export class ProjetoAbaComponent implements OnInit {
       },
       error: (erro: unknown) => void this.dialogo.aviso('Erro', mensagemDeErro(erro)),
     });
-  }
-
-  /** Monta o corpo do executar; `null` quando o usuário cancela ou falta o artefato necessário. */
-  private async montarRequest(acao: Acao): Promise<ExecutarRequest | null> {
-    const projetoId = this.projetoId();
-
-    switch (acao) {
-      case 'JAVA_RUN': {
-        const jars = await firstValueFrom(this.execucoesService.jars(projetoId));
-        if (jars.length === 0) {
-          await this.dialogo.aviso('Run', 'Nenhum .jar em target\\. Rode um Clean package antes.');
-          return null;
-        }
-        const jar = jars.length === 1 ? jars[0] : await this.escolher('Escolha o jar', 'Qual .jar executar?', jars);
-        return jar ? { acao, jar } : null;
-      }
-      case 'SERVE': {
-        const dists = await firstValueFrom(this.execucoesService.dists(projetoId));
-        if (dists.length === 0) {
-          await this.dialogo.aviso('Serve', 'Nenhuma pasta com index.html em dist\\. Rode o Build antes.');
-          return null;
-        }
-        const dist =
-          dists.length === 1 ? dists[0] : await this.escolher('Escolha a pasta', 'Qual pasta servir?', dists);
-        return dist ? { acao, dist, porta: this.porta() } : null;
-      }
-      case 'BUILD_SERVE': {
-        // Com 0 ou 1 pasta o backend resolve depois do build.
-        const dists = await firstValueFrom(this.execucoesService.dists(projetoId));
-        if (dists.length <= 1) {
-          return { acao, porta: this.porta() };
-        }
-        const dist = await this.escolher('Escolha a pasta', 'Qual pasta servir após o build?', dists);
-        return dist ? { acao, dist, porta: this.porta() } : null;
-      }
-      case 'NPM_INSTALL':
-        return { acao, maxsockets: this.maxsockets() };
-      default:
-        return { acao };
-    }
-  }
-
-  private escolher(titulo: string, mensagem: string, opcoes: string[]): Promise<string | null> {
-    return this.dialogo.escolher(
-      titulo,
-      mensagem,
-      opcoes.map((opcao) => ({ rotulo: opcao, valor: opcao })),
-    );
   }
 
   private exibirEvento(evento: EventoExecucao): void {
@@ -382,9 +244,5 @@ export class ProjetoAbaComponent implements OnInit {
 
   private formatarData(dataIso: string): string {
     return this.datePipe.transform(dataIso, 'dd/MM/yyyy HH:mm:ss') ?? dataIso;
-  }
-
-  private textoDe(valor: string | null | undefined): string {
-    return valor ?? '';
   }
 }

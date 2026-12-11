@@ -1,0 +1,139 @@
+:host {
+  display: block;
+  width: 280px;
+  height: 100%;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-left: 1px solid var(--cor-borda);
+  background: var(--cor-side-bar);
+}
+
+.cabecalho {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 35px;
+  padding: 0 8px 0 12px;
+}
+
+.titulo {
+  color: var(--cor-texto-cabecalho);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.icones {
+  display: flex;
+  gap: 2px;
+}
+
+.icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+
+  .codicon {
+    font-size: 16px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--cor-hover-lista);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &.parar {
+    color: var(--cor-erro);
+  }
+
+  &.ativo {
+    background: var(--cor-selecao);
+  }
+}
+
+.itens {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+
+  &:hover {
+    background: var(--cor-hover-lista);
+  }
+}
+
+.item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  .codicon {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.rotulo {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.campo {
+  flex-shrink: 0;
+  width: 64px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--cor-input);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 12px;
+
+  &:focus {
+    border-color: var(--cor-destaque);
+    outline: none;
+  }
+}
+
+.separador {
+  height: 1px;
+  margin: 4px 12px;
+  background: var(--cor-borda);
+}

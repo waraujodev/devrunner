@@ -1,0 +1,43 @@
+# Layout da tela
+
+Nomes usados para cada área da janela, com o componente correspondente no frontend.
+
+```
++----+-----------+-----------------------------------+-----------+----+
+|    |           | Faixa de abas                     |           |    |
+|    |           +-----------------------------------+           |    |
+| AE | Painel    |                                   | Painel    | FD |
+|    | esquerdo  |                                   | direito   |    |
+|    |           | Terminal                          |           |    |
+|    |           |                                   |           |    |
+|    |           |                                   |           |    |
++----+-----------+-----------------------------------+-----------+----+
+| Barra de status                                                     |
++---------------------------------------------------------------------+
+AE = Barra de atividades     FD = Barra de ferramentas
+```
+
+| Nome | Posição | Conteúdo | Componente |
+|---|---|---|---|
+| Barra de atividades | borda esquerda | ícones Projetos e Configuração | `app-activity-bar` |
+| Painel esquerdo | ao lado da barra de atividades | lista de projetos | `app-side-bar` |
+| Faixa de abas | topo do centro | abas abertas | `.faixa` em `app-tabs` |
+| Terminal | centro | saída das execuções (ou a tela de configurações do projeto) | `app-terminal` em `app-projeto-aba` |
+| Painel direito | ao lado da barra de ferramentas | Ações ou Histórico (um por vez) | `app-acoes-painel`, `app-historico-painel` |
+| Barra de ferramentas | borda direita | ícones Ações e Histórico | `app-tool-bar` |
+| Barra de status | rodapé azul | projeto ativo, pasta e versão | `app-status-bar` |
+
+## Painel direito
+
+A barra de ferramentas abre um painel por vez, em altura total (como no IntelliJ), sempre do projeto da aba ativa.
+
+- **Ações**: cabeçalho com Parar, Limpar tela e Configurações do projeto; lista das ações do tipo do projeto (com os campos porta/maxsockets).
+- **Histórico**: execuções do projeto; clicar num item mostra o log dele no terminal.
+
+O estado de cada projeto aberto (histórico, campos, configurações abertas etc.) fica em `ProjetoEstadoService`, compartilhado entre a aba e os painéis.
+
+Para adicionar um novo painel:
+
+1. Novo valor em `PainelFerramenta` (`frontend/src/app/layout/tool-bar/tool-bar.service.ts`).
+2. Item em `BOTOES` de `tool-bar.component.ts`.
+3. `@case` com o componente do painel em `app.component.ts`.

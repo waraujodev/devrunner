@@ -8,6 +8,7 @@ import { TabsComponent } from './layout/tabs/tabs.component';
 import { TabsService } from './layout/tabs/tabs.service';
 import { ToolBarComponent } from './layout/tool-bar/tool-bar.component';
 import { ToolBarService } from './layout/tool-bar/tool-bar.service';
+import { AcoesPainelComponent } from './features/projetos/acoes-painel.component';
 import { HistoricoPainelComponent } from './features/projetos/historico-painel.component';
 
 @Component({
@@ -16,6 +17,7 @@ import { HistoricoPainelComponent } from './features/projetos/historico-painel.c
     ActivityBarComponent,
     SideBarComponent,
     TabsComponent,
+    AcoesPainelComponent,
     HistoricoPainelComponent,
     ToolBarComponent,
     StatusBarComponent,
@@ -37,6 +39,9 @@ import { HistoricoPainelComponent } from './features/projetos/historico-painel.c
 
       @if (projetoAtivo()) {
         @switch (toolBar.painelAberto()) {
+          @case ('acoes') {
+            <app-acoes-painel />
+          }
           @case ('historico') {
             <app-historico-painel />
           }
