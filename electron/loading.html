@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <title>DevRunner</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: #1e1e1e; color: #cccccc; font: 13px "Segoe UI", sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .caixa { text-align: center; max-width: 720px; padding: 24px; }
+    h1 { font-weight: 400; font-size: 22px; margin: 0 0 16px; color: #ffffff; }
+    .barra { width: 240px; height: 2px; margin: 0 auto 12px; background: #333333; overflow: hidden; position: relative; }
+    .barra::after {
+      content: ""; position: absolute; left: -40%; width: 40%; height: 100%; background: #007acc;
+      animation: correr 1.2s ease-in-out infinite;
+    }
+    @keyframes correr { to { left: 100%; } }
+    .erro { color: #f14c4c; margin-bottom: 12px; }
+    pre {
+      text-align: left; background: #252526; border: 1px solid #3c3c3c; padding: 12px;
+      max-height: 320px; overflow: auto; font: 12px Consolas, monospace; white-space: pre-wrap;
+    }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="caixa">
+    <h1>DevRunner</h1>
+    <div id="carregando">
+      <div class="barra"></div>
+      <div>Iniciando o backend...</div>
+    </div>
+    <div id="falha" hidden>
+      <div class="erro" id="mensagem"></div>
+      <pre id="detalhes"></pre>
+      <div>Feche e abra o DevRunner novamente. Se persistir, verifique os detalhes acima.</div>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const erro = params.get('erro');
+    if (erro) {
+      document.getElementById('carregando').hidden = true;
+      document.getElementById('falha').hidden = false;
+      document.getElementById('mensagem').textContent = erro;
+      const detalhes = params.get('detalhes') || '';
+      document.getElementById('detalhes').textContent = detalhes;
+      document.getElementById('detalhes').hidden = detalhes === '';
+    }
+  </script>
+</body>
+</html>

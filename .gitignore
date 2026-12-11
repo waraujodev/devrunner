@@ -1,6 +1,14 @@
 # Build Maven
 target/
 
+# Node / Electron / Angular
+node_modules/
+electron/dist/
+frontend/dist/
+frontend/.angular/
+release/
+build/jre/
+
 # Dados locais do DevRunner (versoes antigas ou DEVRUNNER_HOME apontando para o repositorio)
 logs/
 config/config.properties

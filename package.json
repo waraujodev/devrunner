@@ -1,0 +1,26 @@
+{
+  "name": "devrunner",
+  "productName": "DevRunner",
+  "version": "2.0.0",
+  "description": "Executa projetos Java/Maven e Angular/npm locais numa interface inspirada no VS Code.",
+  "author": "Wellington Araújo",
+  "license": "MIT",
+  "private": true,
+  "main": "electron/dist/main.js",
+  "scripts": {
+    "build:backend": "mvn -q -f backend/pom.xml package -DskipTests",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:electron": "tsc -p electron",
+    "dev": "npm run build:electron && npm run build:backend && concurrently -k -n angular,electron \"npm --prefix frontend start\" \"wait-on http-get://localhost:4200 && electron .\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "electron": "^39.2.0",
+    "typescript": "~5.9.0",
+    "wait-on": "^9.0.0"
+  },
+  "allowScripts": {
+    "electron@39.8.10": true
+  }
+}
