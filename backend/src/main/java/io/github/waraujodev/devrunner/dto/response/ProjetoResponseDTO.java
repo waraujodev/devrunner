@@ -32,6 +32,8 @@ public class ProjetoResponseDTO {
 
     private String javaOpts;
 
+    private String settingsXml;
+
     private String installMaxsockets;
 
     private String installOpts;

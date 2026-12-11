@@ -41,9 +41,10 @@
                 class="campo"
                 [placeholder]="campo === 'porta' ? 'porta' : 'sockets'"
                 [attr.aria-label]="campo === 'porta' ? 'Porta do serve' : 'maxsockets do install'"
-                [title]="campo === 'porta' ? 'Porta do serve' : 'maxsockets do install'"
+                [title]="campo === 'porta' ? 'Porta do serve (vazio = sem -l)' : 'maxsockets do npm install (vazio = sem --maxsockets)'"
                 [value]="valorDoCampo(estado, campo)"
-                (input)="alterarCampo(estado, campo, $event)" />
+                (input)="alterarCampo(estado, campo, $event)"
+                (change)="gravarCampo(projeto, estado, campo)" />
             }
           </li>
         }

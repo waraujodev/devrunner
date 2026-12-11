@@ -20,6 +20,10 @@ export type NpmPasso = 'INSTALL' | 'BUILD' | 'SERVE';
 /** Corpo de PUT /api/projetos/{id}/npm. */
 export interface NpmRequest {
   passos: NpmPasso[];
+  /** null/ausente = mantém o gravado; "" = sem --maxsockets. */
+  maxsockets?: string;
+  /** null/ausente = mantém a gravada; "" = sem -l. */
+  porta?: string;
 }
 
 /** Corpo de PUT /api/projetos/{id}/maven. */
@@ -36,6 +40,8 @@ export interface Projeto {
   pasta: string;
   jdk: string;
   javaOpts: string;
+  /** settings.xml do Maven só deste projeto; "" = o das Configurações gerais. */
+  settingsXml: string;
   installMaxsockets: string;
   installOpts: string;
   buildOpts: string;
@@ -68,16 +74,17 @@ export interface DeteccaoProjeto {
   tipos: TipoProjeto[];
 }
 
-/** Corpo de PUT /api/projetos/{id}. Texto vazio significa "não informado". */
+/**
+ * Corpo de PUT /api/projetos/{id} (tela Configurações do projeto). Texto vazio significa "não informado".
+ * maxsockets, porta do serve e porta do npm run são gravados pelos painéis npm e Ações.
+ */
 export interface ProjetoAtualizarRequest {
   nome: string;
   pasta: string;
   jdk: string;
   javaOpts: string;
-  installMaxsockets: string;
+  settingsXml: string;
   installOpts: string;
   buildOpts: string;
-  servePort: string;
   serveOpts: string;
-  npmScriptPorta: string;
 }

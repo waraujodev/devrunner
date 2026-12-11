@@ -63,14 +63,14 @@ export class ProjetosService {
     return this.http.put<Projeto>(`${this.url}/${id}/maven`, request).pipe(tap((projeto) => this.atualizarNaLista(projeto)));
   }
 
-  /** Grava as marcações do painel npm do projeto. */
+  /** Grava o painel npm do projeto: passos marcados e, se informados, maxsockets e porta. */
   salvarNpm(id: number, request: NpmRequest): Observable<Projeto> {
     return this.http.put<Projeto>(`${this.url}/${id}/npm`, request).pipe(tap((projeto) => this.atualizarNaLista(projeto)));
   }
 
-  /** Grava o script do package.json escolhido no painel Ações. */
-  salvarScript(id: number, script: string): Observable<Projeto> {
-    return this.http.put<Projeto>(`${this.url}/${id}/script`, { script }).pipe(tap((projeto) => this.atualizarNaLista(projeto)));
+  /** Grava o script do package.json escolhido no painel Ações e a porta do npm run (ausente = mantém). */
+  salvarScript(id: number, script: string, porta?: string): Observable<Projeto> {
+    return this.http.put<Projeto>(`${this.url}/${id}/script`, { script, porta }).pipe(tap((projeto) => this.atualizarNaLista(projeto)));
   }
 
   /** Remove o projeto (a pasta dele não é apagada) e o tira da lista. */

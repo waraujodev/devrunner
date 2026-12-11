@@ -1,5 +1,7 @@
 # SPEC-04 — Configuração global e Sobre
 
+> **Atualizado depois desta SPEC:** as barras de ações fixas viraram os painéis Ações, Maven e npm (botões na barra de ferramentas da direita), maxsockets e portas passaram a ser gravados pelos próprios painéis, e os rótulos estilo `.ini` (`java.opts`, `serve.port` etc.) foram trocados por nomes legíveis. O comportamento atual está em `docs/prd.md` e `docs/layout.md`; o texto abaixo é o registro do que foi implementado na época.
+
 Stack: Java + Angular
 Depende de: SPEC-03
 Cobre: RF-19, RF-20, RN-04

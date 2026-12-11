@@ -105,6 +105,26 @@ export class NpmPainelComponent {
     (campo === 'maxsockets' ? estado.maxsockets : estado.porta).set(valor);
   }
 
+  /** Ao sair do campo, grava maxsockets/porta no projeto; em erro, volta ao valor gravado. */
+  protected gravarCampo(projeto: Projeto, estado: EstadoProjeto, campo: CampoPasso): void {
+    const valor = (campo === 'maxsockets' ? estado.maxsockets() : estado.porta()).trim();
+    const gravado = campo === 'maxsockets' ? projeto.installMaxsockets : projeto.servePort;
+    if (valor === gravado) {
+      return;
+    }
+    const request =
+      campo === 'maxsockets'
+        ? { passos: projeto.npmPassos, maxsockets: valor }
+        : { passos: projeto.npmPassos, porta: valor };
+    this.projetosService.salvarNpm(projeto.id, request).subscribe({
+      next: () => this.carregarPrevia(projeto.id),
+      error: (erro: unknown) => {
+        (campo === 'maxsockets' ? estado.maxsockets : estado.porta).set(gravado);
+        void this.dialogo.aviso('Erro', mensagemDeErro(erro));
+      },
+    });
+  }
+
   protected async executar(): Promise<void> {
     const projeto = this.projeto();
     const estado = this.estado();

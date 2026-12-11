@@ -8,4 +8,5 @@ contextBridge.exposeInMainWorld('devrunner', {
   token: config.token,
   versao: config.versao,
   selecionarPasta: (): Promise<string | null> => ipcRenderer.invoke('devrunner:selecionar-pasta'),
+  selecionarArquivoXml: (): Promise<string | null> => ipcRenderer.invoke('devrunner:selecionar-arquivo-xml'),
 });

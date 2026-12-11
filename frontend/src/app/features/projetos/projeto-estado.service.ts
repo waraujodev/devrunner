@@ -16,10 +16,10 @@ export interface EstadoProjeto {
   selecao: Subject<ExecucaoResponse>;
   /** Prévia do comando de cada ação, para os tooltips. */
   acoes: WritableSignal<AcaoProjeto[]>;
-  /** Valores digitados; voltam ao do projeto quando ele muda ou é recarregado. */
+  /** Campos dos painéis npm/Ações: refletem o valor gravado no projeto; o painel grava ao sair do campo. */
   maxsockets: WritableSignal<string>;
   porta: WritableSignal<string>;
-  /** Porta do npm run do painel Ações; volta à do projeto quando ele muda. */
+  /** Porta do npm run do painel Ações. */
   portaScript: WritableSignal<string>;
   /** Entre o clique e a resposta do executar (consultas de jar/dist e diálogo de escolha). */
   iniciando: WritableSignal<boolean>;

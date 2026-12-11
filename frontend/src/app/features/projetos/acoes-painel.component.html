@@ -34,7 +34,8 @@
                 aria-label="Porta do npm run"
                 title="Porta passada ao npm run (-- --port); vazio = a do angular.json"
                 [value]="estado.portaScript()"
-                (input)="estado.portaScript.set($any($event.target).value)" />
+                (input)="estado.portaScript.set($any($event.target).value)"
+                (change)="gravarPortaScript(projeto)" />
             } @else {
               <span class="detalhe">Sem scripts no package.json</span>
             }

@@ -8,7 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Campos editáveis de um projeto. O tipo não muda após o cadastro.
+ * Campos da tela Configurações do projeto. O tipo não muda após o cadastro.
+ * maxsockets, porta do serve e porta do npm run são gravados pelos painéis npm e Ações.
  */
 @Getter
 @Setter
@@ -26,11 +27,12 @@ public class ProjetoAtualizacaoRequestDTO {
     @Size(max = 1000, message = "O caminho do JDK deve ter no máximo 1000 caracteres")
     private String jdk;
 
-    @Size(max = 2000, message = "O java.opts deve ter no máximo 2000 caracteres")
+    @Size(max = 2000, message = "As opções da JVM devem ter no máximo 2000 caracteres")
     private String javaOpts;
 
-    @Size(max = 10, message = "O maxsockets deve ter no máximo 10 caracteres")
-    private String installMaxsockets;
+    /** settings.xml do Maven só deste projeto (Java); vazio = o das Configurações gerais. */
+    @Size(max = 1000, message = "O caminho do settings.xml deve ter no máximo 1000 caracteres")
+    private String settingsXml;
 
     @Size(max = 2000, message = "As opções do install devem ter no máximo 2000 caracteres")
     private String installOpts;
@@ -38,12 +40,6 @@ public class ProjetoAtualizacaoRequestDTO {
     @Size(max = 2000, message = "As opções do build devem ter no máximo 2000 caracteres")
     private String buildOpts;
 
-    @Size(max = 10, message = "A porta do serve deve ter no máximo 10 caracteres")
-    private String servePort;
-
     @Size(max = 2000, message = "As opções do serve devem ter no máximo 2000 caracteres")
     private String serveOpts;
-
-    @Size(max = 10, message = "A porta do npm run deve ter no máximo 10 caracteres")
-    private String npmScriptPorta;
 }

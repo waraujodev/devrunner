@@ -57,7 +57,9 @@
 
         <div class="campo">
           <label class="rotulo" for="jdk">JDK</label>
-          <p class="descricao" id="jdk-descricao">Vazio = JDK padrão da Configuração.</p>
+          <p class="descricao" id="jdk-descricao">
+            Pasta do JDK deste projeto (a que contém bin\java.exe). Vazio = JDK padrão das Configurações gerais.
+          </p>
           <div class="linha-input">
             <input
               id="jdk"
@@ -79,8 +81,10 @@
         </div>
 
         <div class="campo">
-          <label class="rotulo" for="javaOpts">java.opts</label>
-          <p class="descricao" id="javaOpts-descricao">Vazio = padrão da Configuração.</p>
+          <label class="rotulo" for="javaOpts">Opções da JVM</label>
+          <p class="descricao" id="javaOpts-descricao">
+            Usadas no Run (java -jar) do painel Ações. Ex.: -Xmx512m. Vazio = padrão das Configurações gerais.
+          </p>
           <input
             id="javaOpts"
             class="input"
@@ -91,25 +95,45 @@
             aria-describedby="javaOpts-descricao" />
         </div>
       </section>
+
+      <section class="secao">
+        <h2 class="titulo-secao">Maven</h2>
+
+        <div class="campo">
+          <label class="rotulo" for="settingsXml">settings.xml</label>
+          <p class="descricao" id="settingsXml-descricao">
+            settings.xml usado só por este projeto (painel Maven e Spring Boot run). Vazio = o das Configurações gerais.
+          </p>
+          <div class="linha-input">
+            <input
+              id="settingsXml"
+              class="input"
+              type="text"
+              formControlName="settingsXml"
+              spellcheck="false"
+              [placeholder]="placeholderSettingsXml()"
+              aria-describedby="settingsXml-descricao" />
+            <button
+              type="button"
+              class="botao-icone"
+              title="Selecionar arquivo"
+              aria-label="Selecionar settings.xml"
+              (click)="selecionarSettingsXml()">
+              <i class="codicon codicon-file"></i>
+            </button>
+          </div>
+        </div>
+      </section>
     } @else {
       <section class="secao">
-        <h2 class="titulo-secao">Angular</h2>
+        <h2 class="titulo-secao">npm</h2>
+        <p class="descricao">
+          Opções extras dos passos do painel npm. maxsockets e as portas ficam nos próprios painéis npm e Ações.
+        </p>
 
         <div class="campo">
-          <label class="rotulo" for="installMaxsockets">install.maxsockets</label>
-          <p class="descricao" id="installMaxsockets-descricao">Valor sugerido no Install. Vazio = sem --maxsockets.</p>
-          <input
-            id="installMaxsockets"
-            class="input curto"
-            type="text"
-            inputmode="numeric"
-            formControlName="installMaxsockets"
-            aria-describedby="installMaxsockets-descricao" />
-        </div>
-
-        <div class="campo">
-          <label class="rotulo" for="installOpts">install.opts</label>
-          <p class="descricao" id="installOpts-descricao">Opções extras do npm install. Ex.: --legacy-peer-deps</p>
+          <label class="rotulo" for="installOpts">Opções do npm install</label>
+          <p class="descricao" id="installOpts-descricao">Ex.: --legacy-peer-deps</p>
           <input
             id="installOpts"
             class="input"
@@ -121,8 +145,8 @@
         </div>
 
         <div class="campo">
-          <label class="rotulo" for="buildOpts">build.opts</label>
-          <p class="descricao" id="buildOpts-descricao">Opções extras do npm run build. Ex.: -- --configuration=production</p>
+          <label class="rotulo" for="buildOpts">Opções do npm run build</label>
+          <p class="descricao" id="buildOpts-descricao">Ex.: -- --configuration=production</p>
           <input
             id="buildOpts"
             class="input"
@@ -134,34 +158,8 @@
         </div>
 
         <div class="campo">
-          <label class="rotulo" for="servePort">serve.port</label>
-          <p class="descricao" id="servePort-descricao">Porta sugerida no Serve. Vazio = sem -l.</p>
-          <input
-            id="servePort"
-            class="input curto"
-            type="text"
-            inputmode="numeric"
-            formControlName="servePort"
-            aria-describedby="servePort-descricao" />
-        </div>
-
-        <div class="campo">
-          <label class="rotulo" for="npmScriptPorta">npm.run.port</label>
-          <p class="descricao" id="npmScriptPorta-descricao">
-            Porta passada ao npm run do painel Ações (-- --port), ex.: ng serve. Vazio = a do angular.json.
-          </p>
-          <input
-            id="npmScriptPorta"
-            class="input curto"
-            type="text"
-            inputmode="numeric"
-            formControlName="npmScriptPorta"
-            aria-describedby="npmScriptPorta-descricao" />
-        </div>
-
-        <div class="campo">
-          <label class="rotulo" for="serveOpts">serve.opts</label>
-          <p class="descricao" id="serveOpts-descricao">Opções extras do serve. Ex.: --no-clipboard</p>
+          <label class="rotulo" for="serveOpts">Opções do serve</label>
+          <p class="descricao" id="serveOpts-descricao">Ex.: --no-clipboard</p>
           <input
             id="serveOpts"
             class="input"

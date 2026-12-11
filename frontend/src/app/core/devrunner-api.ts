@@ -4,6 +4,7 @@ export interface DevRunnerApi {
   token: string;
   versao: string;
   selecionarPasta(): Promise<string | null>;
+  selecionarArquivoXml(): Promise<string | null>;
 }
 
 declare global {

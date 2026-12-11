@@ -36,7 +36,7 @@ A barra de ferramentas abre um painel por vez, em altura total (como no IntelliJ
 - **npm** (projetos Angular): Executar e Parar, depois install (com maxsockets), build e serve (com porta) com checkbox, e no fim "Instalar serve global" com campo de versão (vazio = latest); o Executar roda os marcados em sequência, um processo por passo, e cada passo só inicia se o anterior terminar com sucesso. As marcações ficam gravadas no projeto.
 - **Histórico**: execuções do projeto; clicar num item mostra o log dele no terminal.
 
-O estado de cada projeto aberto (histórico, campos, configurações abertas etc.) fica em `ProjetoEstadoService`, compartilhado entre a aba e os painéis.
+Os valores que se ajustam durante o uso ficam nos próprios painéis e são gravados no projeto na hora (checkboxes e script) ou ao sair do campo (maxsockets e portas); a tela Configurações do projeto guarda só o que muda pouco (nome, pasta, JDK, opções, settings.xml). O estado de cada projeto aberto (histórico, campos, configurações abertas etc.) fica em `ProjetoEstadoService`, compartilhado entre a aba e os painéis.
 
 Para adicionar um novo painel:
 

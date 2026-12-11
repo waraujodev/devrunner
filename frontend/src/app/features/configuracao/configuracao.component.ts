@@ -15,7 +15,7 @@ type CampoPasta = 'pastaMaven' | 'jdkPadrao';
 
 const TEMPO_MENSAGEM_SUCESSO_MS = 3000;
 
-/** Conteúdo da aba Configuração, no visual do editor de Settings do VS Code. */
+/** Conteúdo da aba Configurações gerais, no visual do editor de Settings do VS Code. */
 @Component({
   selector: 'app-configuracao',
   imports: [ReactiveFormsModule],
@@ -65,6 +65,13 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
     const pasta = await this.ambiente.selecionarPasta();
     if (pasta) {
       this.form.controls[campo].setValue(pasta);
+    }
+  }
+
+  protected async selecionarSettingsXml(): Promise<void> {
+    const arquivo = await this.ambiente.selecionarArquivoXml();
+    if (arquivo) {
+      this.form.controls.settingsXml.setValue(arquivo);
     }
   }
 

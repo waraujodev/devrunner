@@ -112,6 +112,21 @@ export class AcoesPainelComponent {
     return `npm run ${this.scriptSelecionado()}${porta ? ` -- --port ${porta}` : ''}`;
   });
 
+  /** Ao sair do campo, grava a porta do npm run no projeto; em erro, volta ao valor gravado. */
+  protected gravarPortaScript(projeto: Projeto): void {
+    const estado = this.estado();
+    const porta = estado?.portaScript().trim() ?? '';
+    if (!estado || porta === projeto.npmScriptPorta || !this.scriptSelecionado()) {
+      return;
+    }
+    this.projetosService.salvarScript(projeto.id, this.scriptSelecionado(), porta).subscribe({
+      error: (erro: unknown) => {
+        estado.portaScript.set(projeto.npmScriptPorta);
+        void this.dialogo.aviso('Erro', mensagemDeErro(erro));
+      },
+    });
+  }
+
   /** Grava o script escolhido no projeto (a tela muda na hora; em erro, volta). */
   protected escolherScript(projeto: Projeto, evento: Event): void {
     const script = (evento.target as HTMLSelectElement).value;

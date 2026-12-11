@@ -35,8 +35,8 @@ public class ComandoService {
         String comando = switch (acao) {
             case JAVA_RUN -> juntar("java", javaOptsEfetivo(projeto, config), "-jar",
                     aspas("target\\" + limpo(jar)));
-            case SPRING_BOOT_RUN -> maven(config, "spring-boot:run");
-            case MAVEN -> maven(config, juntar(goalsMaven(projeto), projeto.isMavenPularTestes() ? "-DskipTests" : ""));
+            case SPRING_BOOT_RUN -> maven(projeto, config, "spring-boot:run");
+            case MAVEN -> maven(projeto, config, juntar(goalsMaven(projeto), projeto.isMavenPularTestes() ? "-DskipTests" : ""));
             case NPM_INSTALL -> juntar("npm install",
                     limpo(maxsockets).isEmpty() ? "" : "--maxsockets " + limpo(maxsockets),
                     limpo(projeto.getInstallOpts()));
@@ -90,10 +90,16 @@ public class ComandoService {
         return opts.isEmpty() ? limpo(config.getJavaOptsPadrao()) : opts;
     }
 
-    /** Maven configurado ou, se vazio, o mvn do PATH; -s só quando há settings.xml configurado. */
-    private String maven(ConfiguracaoGlobalEntity config, String goals) {
+    /** settings.xml efetivo: o do projeto, senão o das Configurações gerais, senão "" (padrão do Maven). */
+    public String settingsXmlEfetivo(ProjetoEntity projeto, ConfiguracaoGlobalEntity config) {
+        String doProjeto = limpo(projeto.getSettingsXml());
+        return doProjeto.isEmpty() ? limpo(config.getSettingsXml()) : doProjeto;
+    }
+
+    /** Maven configurado ou, se vazio, o mvn do PATH; -s só quando há settings.xml efetivo. */
+    private String maven(ProjetoEntity projeto, ConfiguracaoGlobalEntity config, String goals) {
         String pasta = limpo(config.getPastaMaven());
-        String settings = limpo(config.getSettingsXml());
+        String settings = settingsXmlEfetivo(projeto, config);
         String executavel = pasta.isEmpty() ? "mvn" : aspas(pasta + "\\bin\\mvn.cmd");
         return juntar(executavel, settings.isEmpty() ? "" : "-s " + aspas(settings), goals);
     }

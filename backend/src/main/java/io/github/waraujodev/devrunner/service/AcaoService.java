@@ -145,7 +145,7 @@ public class AcaoService {
             throw new NegocioException("Marque ao menos uma opção no painel Maven.");
         }
         if (acao.isMaven()) {
-            validarConfiguracaoMaven(config);
+            validarConfiguracaoMaven(projeto, config);
         }
         String jdk = CaminhoUtil.validarJdk(comandoService.jdkEfetivo(projeto, config));
         String jar = acao == Acao.JAVA_RUN ? validarJar(projeto, request.getJar()) : "";
@@ -272,18 +272,18 @@ public class AcaoService {
     }
 
     /**
-     * Pasta do Maven e settings.xml são opcionais: vazios, usa o mvn do PATH e o settings padrão do Maven.
+     * Pasta do Maven e settings.xml (do projeto ou geral) são opcionais: vazios, usa o mvn do PATH e o settings padrão do Maven.
      * Preenchidos, precisam ser válidos.
      */
-    private void validarConfiguracaoMaven(ConfiguracaoGlobalEntity config) {
-        String orientacao = " Configure na aba Configuração.";
+    private void validarConfiguracaoMaven(ProjetoEntity projeto, ConfiguracaoGlobalEntity config) {
+        String orientacao = " Confira as Configurações gerais ou as do projeto.";
         if (limpo(config.getPastaMaven()).isEmpty() && !existeNoPath("mvn")) {
             throw new NegocioException("Maven não encontrado no PATH. Configure a pasta do Maven na aba "
                     + "Configuração ou adicione o Maven ao PATH.");
         }
         try {
             CaminhoUtil.validarMaven(config.getPastaMaven());
-            CaminhoUtil.validarSettingsXml(config.getSettingsXml());
+            CaminhoUtil.validarSettingsXml(comandoService.settingsXmlEfetivo(projeto, config));
         } catch (NegocioException ex) {
             throw new NegocioException(ex.getMessage() + orientacao);
         }

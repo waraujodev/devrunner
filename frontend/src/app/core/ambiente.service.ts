@@ -21,6 +21,11 @@ export class AmbienteService {
     return this.devrunner ? this.devrunner.selecionarPasta() : Promise.resolve(null);
   }
 
+  /** Seletor de arquivo .xml (ex.: settings.xml); null se cancelado ou fora do Electron. */
+  selecionarArquivoXml(): Promise<string | null> {
+    return this.devrunner ? this.devrunner.selecionarArquivoXml() : Promise.resolve(null);
+  }
+
   private lerPortaLocal(): number | null {
     const porta = Number(localStorage.getItem('devrunner.porta'));
     return Number.isInteger(porta) && porta > 0 ? porta : null;

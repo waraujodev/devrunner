@@ -151,7 +151,6 @@ export class ProjetoAbaComponent implements OnInit {
     this.configuracoesAbertas.set(false);
   }
 
-  /** Os campos maxsockets/porta do painel de ações já voltam ao valor do projeto pelo linkedSignal. */
   protected aoSalvar(projeto: Projeto): void {
     this.tabs.atualizar(abaDoProjeto(projeto));
     this.carregarAcoes();

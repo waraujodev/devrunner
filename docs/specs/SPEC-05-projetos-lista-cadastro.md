@@ -1,5 +1,7 @@
 # SPEC-05 — Projetos: lista e cadastro
 
+> **Atualizado depois desta SPEC:** as barras de ações fixas viraram os painéis Ações, Maven e npm (botões na barra de ferramentas da direita), maxsockets e portas passaram a ser gravados pelos próprios painéis, e os rótulos estilo `.ini` (`java.opts`, `serve.port` etc.) foram trocados por nomes legíveis. O comportamento atual está em `docs/prd.md` e `docs/layout.md`; o texto abaixo é o registro do que foi implementado na época.
+
 Stack: Java + Angular
 Depende de: SPEC-04
 Cobre: RF-02, RF-05 (nome e ícone), RF-06, RN-05

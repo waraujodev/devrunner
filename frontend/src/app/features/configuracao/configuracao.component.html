@@ -1,5 +1,5 @@
 <div class="pagina">
-  <h1 class="titulo">Configuração</h1>
+  <h1 class="titulo">Configurações gerais</h1>
 
   <form [formGroup]="form" (ngSubmit)="salvar()">
     <section class="secao">
@@ -29,14 +29,27 @@
 
       <div class="campo">
         <label class="rotulo" for="settingsXml">settings.xml</label>
-        <p class="descricao" id="settingsXml-descricao">Caminho completo do settings.xml usado nas ações Maven. Vazio = settings padrão do Maven.</p>
-        <input
-          id="settingsXml"
-          class="input"
-          type="text"
-          formControlName="settingsXml"
-          spellcheck="false"
-          aria-describedby="settingsXml-descricao" />
+        <p class="descricao" id="settingsXml-descricao">
+          settings.xml usado pelo painel Maven e pelo Spring Boot run de todos os projetos, exceto os que têm um próprio.
+          Vazio = settings padrão do Maven.
+        </p>
+        <div class="linha-input">
+          <input
+            id="settingsXml"
+            class="input"
+            type="text"
+            formControlName="settingsXml"
+            spellcheck="false"
+            aria-describedby="settingsXml-descricao" />
+          <button
+            type="button"
+            class="botao-icone"
+            title="Selecionar arquivo"
+            aria-label="Selecionar settings.xml"
+            (click)="selecionarSettingsXml()">
+            <i class="codicon codicon-file"></i>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -46,7 +59,7 @@
       <div class="campo">
         <label class="rotulo" for="jdkPadrao">JDK padrão</label>
         <p class="descricao" id="jdkPadrao-descricao">
-          Pasta do JDK (a que contém bin\java.exe). Vazio = JAVA_HOME/PATH do sistema.
+          Pasta do JDK (a que contém bin\java.exe) dos projetos que não têm um próprio. Vazio = JAVA_HOME/PATH do sistema.
         </p>
         <div class="linha-input">
           <input
@@ -68,8 +81,10 @@
       </div>
 
       <div class="campo">
-        <label class="rotulo" for="javaOptsPadrao">java.opts padrão</label>
-        <p class="descricao" id="javaOptsPadrao-descricao">Opções da JVM para o Run (java -jar). Ex.: -Xmx512m.</p>
+        <label class="rotulo" for="javaOptsPadrao">Opções da JVM padrão</label>
+        <p class="descricao" id="javaOptsPadrao-descricao">
+          Usadas no Run (java -jar) dos projetos que não têm opções próprias. Ex.: -Xmx512m.
+        </p>
         <input
           id="javaOptsPadrao"
           class="input"
@@ -87,7 +102,7 @@
     <div class="acoes">
       <button type="submit" class="botao-primario" [disabled]="salvando()">Salvar</button>
       @if (sucesso()) {
-        <span class="sucesso" role="status">Configuração salva.</span>
+        <span class="sucesso" role="status">Configurações salvas.</span>
       }
     </div>
   </form>

@@ -158,6 +158,14 @@ function registrarIpc(): void {
     const r = await dialog.showOpenDialog(janela, { properties: ['openDirectory'] });
     return r.canceled || r.filePaths.length === 0 ? null : r.filePaths[0];
   });
+  ipcMain.handle('devrunner:selecionar-arquivo-xml', async () => {
+    if (!janela) return null;
+    const r = await dialog.showOpenDialog(janela, {
+      properties: ['openFile'],
+      filters: [{ name: 'XML', extensions: ['xml'] }],
+    });
+    return r.canceled || r.filePaths.length === 0 ? null : r.filePaths[0];
+  });
 }
 
 function caminhoLoading(): string {

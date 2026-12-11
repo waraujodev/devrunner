@@ -115,7 +115,7 @@ export class AppComponent {
   protected abrirConfiguracao(): void {
     this.tabs.abrir({
       id: 'configuracao',
-      titulo: 'Configuração',
+      titulo: 'Configurações gerais',
       icone: 'codicon-settings-gear',
       tipo: 'configuracao',
     });

@@ -27,7 +27,6 @@ import { ICONE_TIPO_PROJETO } from './projeto-visual';
 type CampoPasta = 'pasta' | 'jdk';
 
 const TEMPO_MENSAGEM_SUCESSO_MS = 3000;
-const INTEIRO = /^\d+$/;
 
 /** Configurações de um projeto, exibidas dentro da aba no lugar do terminal e do histórico. */
 @Component({
@@ -60,15 +59,13 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
     pasta: [''],
     jdk: [''],
     javaOpts: [''],
-    installMaxsockets: [''],
+    settingsXml: [''],
     installOpts: [''],
     buildOpts: [''],
-    servePort: [''],
     serveOpts: [''],
-    npmScriptPorta: [''],
   });
 
-  /** Configuração global, para os placeholders de JDK e java.opts. */
+  /** Configurações gerais, para os placeholders de JDK, opções da JVM e settings.xml. */
   protected readonly global = signal<ConfiguracaoGlobal | null>(null);
 
   protected readonly salvando = signal(false);
@@ -110,14 +107,20 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
     }
   }
 
+  protected async selecionarSettingsXml(): Promise<void> {
+    const arquivo = await this.ambiente.selecionarArquivoXml();
+    if (arquivo) {
+      this.form.controls.settingsXml.setValue(arquivo);
+    }
+  }
+
   protected salvar(): void {
     this.erro.set(null);
     this.sucesso.set(false);
 
     const valores = this.form.getRawValue();
-    const invalido = this.validar(valores.nome, valores.installMaxsockets, valores.servePort, valores.npmScriptPorta);
-    if (invalido) {
-      this.erro.set(invalido);
+    if (!valores.nome.trim()) {
+      this.erro.set('Informe o nome do projeto.');
       return;
     }
 
@@ -126,12 +129,10 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
       pasta: valores.pasta.trim(),
       jdk: valores.jdk.trim(),
       javaOpts: valores.javaOpts.trim(),
-      installMaxsockets: valores.installMaxsockets.trim(),
+      settingsXml: valores.settingsXml.trim(),
       installOpts: valores.installOpts.trim(),
       buildOpts: valores.buildOpts.trim(),
-      servePort: valores.servePort.trim(),
       serveOpts: valores.serveOpts.trim(),
-      npmScriptPorta: valores.npmScriptPorta.trim(),
     };
 
     this.salvando.set(true);
@@ -181,30 +182,8 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
     return this.global()?.javaOptsPadrao ?? '';
   }
 
-  /** Espelha a validação do backend para evitar a ida ao servidor; quem garante a regra é o backend. */
-  private validar(nome: string, maxsockets: string, porta: string, portaScript: string): string | null {
-    if (!nome.trim()) {
-      return 'Informe o nome do projeto.';
-    }
-    if (!this.inteiroNaFaixa(maxsockets, 1, 1000)) {
-      return 'install.maxsockets deve ser um número entre 1 e 1000, ou vazio.';
-    }
-    if (!this.inteiroNaFaixa(porta, 1, 65535)) {
-      return 'serve.port deve ser um número entre 1 e 65535, ou vazio.';
-    }
-    if (!this.inteiroNaFaixa(portaScript, 1, 65535)) {
-      return 'npm.run.port deve ser um número entre 1 e 65535, ou vazio.';
-    }
-    return null;
-  }
-
-  /** Vazio é válido. */
-  private inteiroNaFaixa(texto: string, minimo: number, maximo: number): boolean {
-    const valor = texto.trim();
-    if (!valor) {
-      return true;
-    }
-    return INTEIRO.test(valor) && Number(valor) >= minimo && Number(valor) <= maximo;
+  protected placeholderSettingsXml(): string {
+    return this.global()?.settingsXml || 'settings padrão do Maven';
   }
 
   private preencher(projeto: Projeto): void {
@@ -213,12 +192,10 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
       pasta: projeto.pasta,
       jdk: projeto.jdk,
       javaOpts: projeto.javaOpts,
-      installMaxsockets: projeto.installMaxsockets,
+      settingsXml: projeto.settingsXml,
       installOpts: projeto.installOpts,
       buildOpts: projeto.buildOpts,
-      servePort: projeto.servePort,
       serveOpts: projeto.serveOpts,
-      npmScriptPorta: projeto.npmScriptPorta,
     });
   }
 

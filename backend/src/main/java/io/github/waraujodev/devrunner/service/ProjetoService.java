@@ -157,23 +157,16 @@ public class ProjetoService {
         String nome = validarNome(request.getNome(), id);
         String pasta = validarPasta(request.getPasta(), projeto.getTipo(), id);
         String jdk = CaminhoUtil.validarJdk(request.getJdk());
-        String installMaxsockets = validarInteiro(request.getInstallMaxsockets(), 1, 1000,
-                "O maxsockets deve ser um número inteiro entre 1 e 1000.");
-        String servePort = validarInteiro(request.getServePort(), 1, 65535,
-                "A porta do serve deve ser um número inteiro entre 1 e 65535.");
-        String npmScriptPorta = validarInteiro(request.getNpmScriptPorta(), 1, 65535,
-                "A porta do npm run deve ser um número inteiro entre 1 e 65535.");
+        String settingsXml = CaminhoUtil.validarSettingsXml(request.getSettingsXml());
 
         projeto.setNome(nome);
         projeto.setPasta(pasta);
         projeto.setJdk(jdk);
-        projeto.setJavaOpts(validarOpts(request.getJavaOpts(), "java.opts"));
-        projeto.setInstallMaxsockets(installMaxsockets);
-        projeto.setInstallOpts(validarOpts(request.getInstallOpts(), "opções do install"));
-        projeto.setBuildOpts(validarOpts(request.getBuildOpts(), "opções do build"));
-        projeto.setServePort(servePort);
+        projeto.setJavaOpts(validarOpts(request.getJavaOpts(), "opções da JVM"));
+        projeto.setSettingsXml(settingsXml);
+        projeto.setInstallOpts(validarOpts(request.getInstallOpts(), "opções do npm install"));
+        projeto.setBuildOpts(validarOpts(request.getBuildOpts(), "opções do npm run build"));
         projeto.setServeOpts(validarOpts(request.getServeOpts(), "opções do serve"));
-        projeto.setNpmScriptPorta(npmScriptPorta);
         ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
 
         log.info("FIM atualizar id: {}, nome: {}, pasta: {}, id retornado: {}",
@@ -205,7 +198,7 @@ public class ProjetoService {
         return response;
     }
 
-    /** Grava as marcações do painel npm (só projetos Angular), na ordem de execução e sem repetidos. */
+    /** Grava o painel npm (só projetos Angular): passos na ordem de execução e sem repetidos, maxsockets e porta. */
     @Transactional
     public ProjetoResponseDTO salvarNpm(Long id, NpmRequestDTO request) {
         log.info("INICIO salvarNpm id: {}, passos: {}", id, request.getPassos());
@@ -221,13 +214,21 @@ public class ProjetoService {
                 .toList();
 
         projeto.setNpmPassos(passos.stream().map(NpmPasso::name).collect(Collectors.joining(",")));
+        if (request.getMaxsockets() != null) {
+            projeto.setInstallMaxsockets(validarInteiro(request.getMaxsockets(), 1, 1000,
+                    "O maxsockets deve ser um número inteiro entre 1 e 1000."));
+        }
+        if (request.getPorta() != null) {
+            projeto.setServePort(validarInteiro(request.getPorta(), 1, 65535,
+                    "A porta do serve deve ser um número inteiro entre 1 e 65535."));
+        }
         ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
 
         log.info("FIM salvarNpm id: {}, passos gravados: {}", id, projeto.getNpmPassos());
         return response;
     }
 
-    /** Grava o script do package.json escolhido no painel Ações (só projetos Angular). */
+    /** Grava o script do package.json escolhido no painel Ações e a porta do npm run (só projetos Angular). */
     @Transactional
     public ProjetoResponseDTO salvarScript(Long id, ScriptRequestDTO request) {
         log.info("INICIO salvarScript id: {}, script: {}", id, request.getScript());
@@ -237,6 +238,10 @@ public class ProjetoService {
             throw new NegocioException("Scripts do package.json só se aplicam a projetos Angular.");
         }
         projeto.setNpmScript(packageJsonService.validarScript(projeto, request.getScript()));
+        if (request.getPorta() != null) {
+            projeto.setNpmScriptPorta(validarInteiro(request.getPorta(), 1, 65535,
+                    "A porta do npm run deve ser um número inteiro entre 1 e 65535."));
+        }
         ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
 
         log.info("FIM salvarScript id: {}, script gravado: {}", id, projeto.getNpmScript());
