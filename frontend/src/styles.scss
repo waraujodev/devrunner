@@ -64,6 +64,23 @@ button {
   color: #dd0031;
 }
 
+/* Cor do status de uma execução (lista de projetos e histórico). */
+.status-rodando {
+  color: #3794ff;
+}
+
+.status-ok {
+  color: var(--cor-sucesso);
+}
+
+.status-erro {
+  color: var(--cor-erro);
+}
+
+.status-interrompido {
+  color: var(--cor-aviso);
+}
+
 /* Garante que [hidden] esconda mesmo elementos com display definido no componente. */
 [hidden] {
   display: none !important;

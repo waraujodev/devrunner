@@ -1,3 +1,5 @@
+import { ExecucaoResponse } from './execucao.model';
+
 export type TipoProjeto = 'JAVA' | 'ANGULAR';
 
 /** Resposta de GET /api/projetos e GET /api/projetos/{id}. Campos opcionais chegam como "". */
@@ -14,6 +16,7 @@ export interface Projeto {
   servePort: number | null;
   serveOpts: string;
   dataCadastro: string;
+  ultimaExecucao: ExecucaoResponse | null;
 }
 
 /** Corpo de POST /api/projetos. */

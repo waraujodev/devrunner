@@ -1,0 +1,55 @@
+import { Acao, StatusExecucao } from '../../models/execucao.model';
+
+/** Rótulo exibido de cada ação (botões, histórico, tooltips). */
+export const ROTULO_ACAO: Record<Acao, string> = {
+  JAVA_RUN: 'Run',
+  SPRING_BOOT_RUN: 'Spring Boot run',
+  CLEAN_PACKAGE: 'Clean package',
+  CLEAN_PACKAGE_SKIP_TESTS: 'Clean package sem testes',
+  CLEAN_INSTALL: 'Clean install',
+  CLEAN_INSTALL_SKIP_TESTS: 'Clean install sem testes',
+  NPM_INSTALL: 'Install',
+  NPM_BUILD: 'Build',
+  SERVE: 'Serve',
+  BUILD_SERVE: 'Build + Serve',
+  INSTALAR_SERVE: 'Instalar serve global',
+};
+
+export const ROTULO_STATUS: Record<StatusExecucao, string> = {
+  RODANDO: 'em execução',
+  OK: 'OK',
+  ERRO: 'erro',
+  INTERROMPIDO: 'interrompido',
+};
+
+/** Classes do ícone de cada status (a cor vem das classes `status-*` de styles.scss). */
+export const ICONE_STATUS: Record<StatusExecucao, string> = {
+  RODANDO: 'codicon-loading codicon-modifier-spin status-rodando',
+  OK: 'codicon-pass status-ok',
+  ERRO: 'codicon-error status-erro',
+  INTERROMPIDO: 'codicon-debug-stop status-interrompido',
+};
+
+/** Duração no formato hh:mm:ss. */
+export function formatarDuracao(totalSegundos: number): string {
+  const segundos = Math.max(0, Math.round(totalSegundos));
+  const partes = [Math.floor(segundos / 3600), Math.floor((segundos % 3600) / 60), segundos % 60];
+  return partes.map((parte) => String(parte).padStart(2, '0')).join(':');
+}
+
+/** Tempo decorrido desde uma data ISO sem fuso (hora local): "agora", "há 5 min", "há 2 h", "há 3 dias". */
+export function tempoRelativo(dataIso: string, agora: number): string {
+  const minutos = Math.floor((agora - new Date(dataIso).getTime()) / 60000);
+  if (Number.isNaN(minutos) || minutos < 1) {
+    return 'agora';
+  }
+  if (minutos < 60) {
+    return `há ${minutos} min`;
+  }
+  const horas = Math.floor(minutos / 60);
+  if (horas < 24) {
+    return `há ${horas} h`;
+  }
+  const dias = Math.floor(horas / 24);
+  return dias === 1 ? 'há 1 dia' : `há ${dias} dias`;
+}

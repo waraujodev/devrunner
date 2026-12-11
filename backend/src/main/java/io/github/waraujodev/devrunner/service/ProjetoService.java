@@ -6,18 +6,25 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.BinaryOperator;
+import java.util.stream.Collectors;
 
 import io.github.waraujodev.devrunner.dto.request.DeteccaoProjetoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoAtualizacaoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoRequestDTO;
 import io.github.waraujodev.devrunner.dto.response.DeteccaoProjetoResponseDTO;
+import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
 import io.github.waraujodev.devrunner.exception.NaoEncontradoException;
 import io.github.waraujodev.devrunner.exception.NegocioException;
+import io.github.waraujodev.devrunner.model.ExecucaoEntity;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.TipoProjeto;
+import io.github.waraujodev.devrunner.repository.ExecucaoRepository;
 import io.github.waraujodev.devrunner.repository.ProjetoRepository;
+import io.github.waraujodev.devrunner.service.converter.ConverterExecucaoEntityToExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.service.converter.ConverterProjetoEntityToProjetoResponseDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +42,9 @@ public class ProjetoService {
     private static final String SERVE_PORT_PADRAO_ANGULAR = "4201";
 
     private final ProjetoRepository projetoRepository;
+    private final ExecucaoRepository execucaoRepository;
     private final ConverterProjetoEntityToProjetoResponseDTO converterProjeto;
+    private final ConverterExecucaoEntityToExecucaoResponseDTO converterExecucao;
 
     /**
      * Devolve a entidade do projeto; 404 se não existir.
@@ -55,9 +64,15 @@ public class ProjetoService {
     public List<ProjetoResponseDTO> listar() {
         log.info("INICIO listar");
 
+        // Uma só consulta para a última execução de todos os projetos (evita N+1).
+        // Em empate de início, fica a de maior id.
+        Map<Long, ExecucaoEntity> ultimas = execucaoRepository.findUltimasPorProjeto().stream()
+                .collect(Collectors.toMap(e -> e.getProjeto().getId(), e -> e,
+                        BinaryOperator.maxBy(Comparator.comparing(ExecucaoEntity::getId))));
+
         List<ProjetoResponseDTO> projetos = projetoRepository.findAll().stream()
                 .sorted(Comparator.comparing(ProjetoEntity::getNome, String.CASE_INSENSITIVE_ORDER))
-                .map(converterProjeto::converter)
+                .map(p -> converterProjeto.converter(p, converterUltima(ultimas.get(p.getId()))))
                 .toList();
 
         log.info("FIM listar quantidade retornada: {}", projetos.size());
@@ -68,7 +83,7 @@ public class ProjetoService {
     public ProjetoResponseDTO buscar(Long id) {
         log.info("INICIO buscar id: {}", id);
 
-        ProjetoResponseDTO response = converterProjeto.converter(obter(id));
+        ProjetoResponseDTO response = converterComUltimaExecucao(obter(id));
 
         log.info("FIM buscar id: {}, id retornado: {}", id, response.getId());
         return response;
@@ -120,7 +135,7 @@ public class ProjetoService {
         projeto.setInstallMaxsockets(angular ? MAXSOCKETS_PADRAO_ANGULAR : "");
         projeto.setServePort(angular ? SERVE_PORT_PADRAO_ANGULAR : "");
         projeto.setDataCadastro(LocalDateTime.now());
-        ProjetoResponseDTO response = converterProjeto.converter(projetoRepository.save(projeto));
+        ProjetoResponseDTO response = converterProjeto.converter(projetoRepository.save(projeto), null);
 
         log.info("FIM criar nome: {}, tipo: {}, pasta: {}, id retornado: {}",
                 request.getNome(), request.getTipo(), request.getPasta(), response.getId());
@@ -150,11 +165,22 @@ public class ProjetoService {
         projeto.setBuildOpts(validarOpts(request.getBuildOpts(), "opções do build"));
         projeto.setServePort(servePort);
         projeto.setServeOpts(validarOpts(request.getServeOpts(), "opções do serve"));
-        ProjetoResponseDTO response = converterProjeto.converter(projetoRepository.save(projeto));
+        ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
 
         log.info("FIM atualizar id: {}, nome: {}, pasta: {}, id retornado: {}",
                 id, request.getNome(), request.getPasta(), response.getId());
         return response;
+    }
+
+    private ProjetoResponseDTO converterComUltimaExecucao(ProjetoEntity projeto) {
+        ExecucaoEntity ultima = execucaoRepository
+                .findFirstByProjetoIdOrderByInicioDescIdDesc(projeto.getId())
+                .orElse(null);
+        return converterProjeto.converter(projeto, converterUltima(ultima));
+    }
+
+    private ExecucaoResponseDTO converterUltima(ExecucaoEntity execucao) {
+        return execucao == null ? null : converterExecucao.converter(execucao);
     }
 
     /** Nome obrigatório, sem quebras de linha e único sem diferenciar maiúsculas. */

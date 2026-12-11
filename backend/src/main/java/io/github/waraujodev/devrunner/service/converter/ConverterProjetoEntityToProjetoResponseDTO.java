@@ -1,5 +1,6 @@
 package io.github.waraujodev.devrunner.service.converter;
 
+import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import org.springframework.stereotype.Component;
@@ -7,7 +8,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConverterProjetoEntityToProjetoResponseDTO {
 
-    public ProjetoResponseDTO converter(ProjetoEntity entity) {
+    public ProjetoResponseDTO converter(ProjetoEntity entity, ExecucaoResponseDTO ultimaExecucao) {
         return ProjetoResponseDTO.builder()
                 .id(entity.getId())
                 .nome(entity.getNome())
@@ -21,6 +22,7 @@ public class ConverterProjetoEntityToProjetoResponseDTO {
                 .servePort(entity.getServePort())
                 .serveOpts(entity.getServeOpts())
                 .dataCadastro(entity.getDataCadastro())
+                .ultimaExecucao(ultimaExecucao)
                 .build();
     }
 }

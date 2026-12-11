@@ -38,6 +38,16 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+
+  .status {
+    flex-shrink: 0;
+    margin-left: auto;
+    font-size: 14px;
+
+    &.bolinha {
+      font-size: 10px;
+    }
+  }
 }
 
 .aviso {

@@ -91,8 +91,9 @@ export class TerminalComponent {
     this.terminal.write(texto);
   }
 
+  /** Apaga tudo, inclusive a linha corrente, para que um texto reescrito comece em tela limpa. */
   limpar(): void {
-    this.terminal.clear();
+    this.terminal.reset();
   }
 
   /** O fit só é chamado com o elemento visível; escondido ele mediria 0 e quebraria o layout. */

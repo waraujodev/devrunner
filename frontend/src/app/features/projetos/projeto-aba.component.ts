@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  LOCALE_ID,
   OnInit,
   computed,
   inject,
@@ -10,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { ExecucoesService } from '../../core/execucoes.service';
@@ -20,13 +22,13 @@ import { Acao, AcaoProjeto, EventoExecucao, ExecucaoResponse, ExecutarRequest } 
 import { TipoProjeto } from '../../models/projeto.model';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
 import { TerminalComponent } from '../../shared/terminal/terminal.component';
+import { ICONE_STATUS, ROTULO_ACAO, formatarDuracao } from './execucao-visual';
 import { ICONE_TIPO_PROJETO } from './projeto-visual';
 
 type CampoAcao = 'maxsockets' | 'porta';
 
 interface BotaoAcao {
   acao: Acao;
-  rotulo: string;
   icone: string;
   separadorAntes?: boolean;
   campo?: CampoAcao;
@@ -34,19 +36,19 @@ interface BotaoAcao {
 
 const BOTOES_POR_TIPO: Record<TipoProjeto, BotaoAcao[]> = {
   JAVA: [
-    { acao: 'JAVA_RUN', rotulo: 'Run', icone: 'codicon-play' },
-    { acao: 'SPRING_BOOT_RUN', rotulo: 'Spring Boot run', icone: 'codicon-run-all' },
-    { acao: 'CLEAN_PACKAGE', rotulo: 'Clean package', icone: 'codicon-package', separadorAntes: true },
-    { acao: 'CLEAN_PACKAGE_SKIP_TESTS', rotulo: 'Clean package sem testes', icone: 'codicon-package' },
-    { acao: 'CLEAN_INSTALL', rotulo: 'Clean install', icone: 'codicon-tools' },
-    { acao: 'CLEAN_INSTALL_SKIP_TESTS', rotulo: 'Clean install sem testes', icone: 'codicon-tools' },
+    { acao: 'JAVA_RUN', icone: 'codicon-play' },
+    { acao: 'SPRING_BOOT_RUN', icone: 'codicon-run-all' },
+    { acao: 'CLEAN_PACKAGE', icone: 'codicon-package', separadorAntes: true },
+    { acao: 'CLEAN_PACKAGE_SKIP_TESTS', icone: 'codicon-package' },
+    { acao: 'CLEAN_INSTALL', icone: 'codicon-tools' },
+    { acao: 'CLEAN_INSTALL_SKIP_TESTS', icone: 'codicon-tools' },
   ],
   ANGULAR: [
-    { acao: 'NPM_INSTALL', rotulo: 'Install', icone: 'codicon-cloud-download', campo: 'maxsockets' },
-    { acao: 'NPM_BUILD', rotulo: 'Build', icone: 'codicon-tools' },
-    { acao: 'SERVE', rotulo: 'Serve', icone: 'codicon-globe', campo: 'porta' },
-    { acao: 'BUILD_SERVE', rotulo: 'Build + Serve', icone: 'codicon-run-all' },
-    { acao: 'INSTALAR_SERVE', rotulo: 'Instalar serve global', icone: 'codicon-extensions', separadorAntes: true },
+    { acao: 'NPM_INSTALL', icone: 'codicon-cloud-download', campo: 'maxsockets' },
+    { acao: 'NPM_BUILD', icone: 'codicon-tools' },
+    { acao: 'SERVE', icone: 'codicon-globe', campo: 'porta' },
+    { acao: 'BUILD_SERVE', icone: 'codicon-run-all' },
+    { acao: 'INSTALAR_SERVE', icone: 'codicon-extensions', separadorAntes: true },
   ],
 };
 
@@ -57,10 +59,13 @@ const ANSI_AMARELO = '\x1b[33m';
 const ANSI_VERMELHO = '\x1b[31m';
 const ANSI_RESET = '\x1b[0m';
 
-/** Aba de um projeto: barra de ações e terminal com a saída das execuções. */
+/** Limite do texto ao vivo guardado para restaurar o terminal (~2 MB); o início é descartado. */
+const LIMITE_BUFFER_AO_VIVO = 2 * 1024 * 1024;
+
+/** Aba de um projeto: barra de ações, terminal com a saída das execuções e histórico. */
 @Component({
   selector: 'app-projeto-aba',
-  imports: [TerminalComponent],
+  imports: [TerminalComponent, DatePipe],
   templateUrl: './projeto-aba.component.html',
   styleUrl: './projeto-aba.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,12 +77,16 @@ export class ProjetoAbaComponent implements OnInit {
   private readonly webSocket = inject(WebSocketService);
   private readonly dialogo = inject(DialogoService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly datePipe = new DatePipe(inject(LOCALE_ID));
 
   readonly projetoId = input.required<number>();
 
   private readonly terminal = viewChild.required(TerminalComponent);
 
   protected readonly icones = ICONE_TIPO_PROJETO;
+  protected readonly rotulos = ROTULO_ACAO;
+  protected readonly iconesStatus = ICONE_STATUS;
+  protected readonly formatarDuracao = formatarDuracao;
   protected readonly projeto = computed(() => this.projetosService.obter(this.projetoId()));
   protected readonly botoes = computed(() => {
     const projeto = this.projeto();
@@ -102,6 +111,16 @@ export class ProjetoAbaComponent implements OnInit {
 
   protected readonly acoesDesabilitadas = computed(() => !!this.execucaoRodando() || this.iniciando());
 
+  /** Execuções do projeto, da mais recente para a mais antiga. */
+  protected readonly historico = signal<ExecucaoResponse[]>([]);
+  protected readonly historicoVisivel = signal(true);
+
+  /** Execução anterior cujo log está no terminal; `null` é o modo ao vivo. */
+  protected readonly selecionadaId = signal<number | null>(null);
+
+  /** Texto escrito no modo ao vivo, para reescrevê-lo ao sair de um log antigo. */
+  private bufferAoVivo = '';
+
   ngOnInit(): void {
     const projetoId = this.projetoId();
 
@@ -118,6 +137,7 @@ export class ProjetoAbaComponent implements OnInit {
     // Reidratação: a execução mais recente ainda rodando mantém os botões bloqueados.
     this.execucoesService.listar(projetoId).subscribe({
       next: (execucoes) => {
+        this.historico.set(execucoes);
         if (execucoes[0]?.status === 'RODANDO') {
           this.webSocket.registrar(execucoes[0]);
         }
@@ -167,6 +187,43 @@ export class ProjetoAbaComponent implements OnInit {
 
   protected limpar(): void {
     this.terminal().limpar();
+    if (this.selecionadaId() === null) {
+      this.bufferAoVivo = '';
+    }
+  }
+
+  protected alternarHistorico(): void {
+    this.historicoVisivel.update((visivel) => !visivel);
+  }
+
+  /**
+   * Execução RODANDO: volta ao modo ao vivo. Execução já selecionada: idem (desfaz a seleção).
+   * Outra execução: mostra o log dela no terminal; a saída ao vivo segue acumulando no buffer.
+   */
+  protected selecionar(execucao: ExecucaoResponse): void {
+    if (execucao.status === 'RODANDO' || this.selecionadaId() === execucao.id) {
+      this.voltarAoVivo();
+      return;
+    }
+    this.selecionadaId.set(execucao.id);
+    this.execucoesService.log(execucao.id).subscribe({
+      next: (log) => {
+        // Ignora a resposta se, enquanto ela chegava, o usuário trocou de item ou voltou ao vivo.
+        if (this.selecionadaId() !== execucao.id) {
+          return;
+        }
+        const terminal = this.terminal();
+        terminal.limpar();
+        terminal.escrever(`${ANSI_CINZA}Log de ${ROTULO_ACAO[execucao.acao]} em ${this.formatarData(execucao.inicio)}${ANSI_RESET}\n`);
+        terminal.escrever(log);
+      },
+      error: (erro: unknown) => {
+        if (this.selecionadaId() === execucao.id) {
+          this.voltarAoVivo();
+        }
+        void this.dialogo.aviso('Erro', mensagemDeErro(erro));
+      },
+    });
   }
 
   protected abrirConfiguracoes(): void {
@@ -222,21 +279,53 @@ export class ProjetoAbaComponent implements OnInit {
   }
 
   private exibirEvento(evento: EventoExecucao): void {
-    const terminal = this.terminal();
+    let texto: string;
     if (evento.tipo === 'inicio') {
-      terminal.escrever(
-        `${ANSI_CIANO}> ${evento.execucao.comando}${ANSI_RESET}\n${ANSI_CINZA}${evento.execucao.pasta}${ANSI_RESET}\n`,
-      );
+      texto = `${ANSI_CIANO}> ${evento.execucao.comando}${ANSI_RESET}\n${ANSI_CINZA}${evento.execucao.pasta}${ANSI_RESET}\n`;
+      this.atualizarHistorico(evento.execucao);
     } else if (evento.tipo === 'saida') {
-      terminal.escrever(evento.dados);
+      texto = evento.dados;
     } else {
-      terminal.escrever(`\n${this.resumo(evento.execucao)}\n\n`);
+      texto = `\n${this.resumo(evento.execucao)}\n\n`;
+      this.atualizarHistorico(evento.execucao);
+    }
+
+    this.bufferAoVivo += texto;
+    if (this.bufferAoVivo.length > LIMITE_BUFFER_AO_VIVO) {
+      this.bufferAoVivo = this.bufferAoVivo.slice(-LIMITE_BUFFER_AO_VIVO);
+    }
+
+    if (this.selecionadaId() === null) {
+      this.terminal().escrever(texto);
+    } else if (evento.tipo === 'inicio') {
+      // Uma nova execução tira o terminal do log antigo (o buffer já contém o cabeçalho dela).
+      this.voltarAoVivo();
     }
   }
 
+  /** Sai do log antigo: limpa o terminal e reescreve o que foi acumulado ao vivo. */
+  private voltarAoVivo(): void {
+    if (this.selecionadaId() === null) {
+      return;
+    }
+    this.selecionadaId.set(null);
+    const terminal = this.terminal();
+    terminal.limpar();
+    terminal.escrever(this.bufferAoVivo);
+  }
+
+  /** Insere a execução no topo do histórico ou substitui o item existente. */
+  private atualizarHistorico(execucao: ExecucaoResponse): void {
+    this.historico.update((execucoes) =>
+      execucoes.some((item) => item.id === execucao.id)
+        ? execucoes.map((item) => (item.id === execucao.id ? execucao : item))
+        : [execucao, ...execucoes],
+    );
+  }
+
   private resumo(execucao: ExecucaoResponse): string {
-    const rotulo = this.acoes().find((acao) => acao.acao === execucao.acao)?.rotulo ?? execucao.acao;
-    const duracao = this.formatarDuracao(execucao.duracaoSegundos);
+    const rotulo = ROTULO_ACAO[execucao.acao];
+    const duracao = formatarDuracao(execucao.duracaoSegundos);
 
     switch (execucao.status) {
       case 'OK':
@@ -248,10 +337,8 @@ export class ProjetoAbaComponent implements OnInit {
     }
   }
 
-  private formatarDuracao(totalSegundos: number): string {
-    const segundos = Math.max(0, Math.round(totalSegundos));
-    const partes = [Math.floor(segundos / 3600), Math.floor((segundos % 3600) / 60), segundos % 60];
-    return partes.map((parte) => String(parte).padStart(2, '0')).join(':');
+  private formatarData(dataIso: string): string {
+    return this.datePipe.transform(dataIso, 'dd/MM/yyyy HH:mm:ss') ?? dataIso;
   }
 
   private textoDe(valor: number | null | undefined): string {

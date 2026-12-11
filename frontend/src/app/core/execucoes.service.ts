@@ -35,4 +35,9 @@ export class ExecucoesService {
   listar(projetoId: number): Observable<ExecucaoResponse[]> {
     return this.http.get<ExecucaoResponse[]>(`${this.apiUrl}/projetos/${projetoId}/execucoes`);
   }
+
+  /** Log completo (cabeçalho, saída com códigos ANSI e rodapé). */
+  log(execucaoId: number): Observable<string> {
+    return this.http.get(`${this.apiUrl}/execucoes/${execucaoId}/log`, { responseType: 'text' });
+  }
 }

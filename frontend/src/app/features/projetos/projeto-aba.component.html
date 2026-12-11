@@ -14,10 +14,10 @@
         type="button"
         class="acao"
         [disabled]="acoesDesabilitadas()"
-        [title]="comandos().get(botao.acao) ?? botao.rotulo"
+        [title]="comandos().get(botao.acao) ?? rotulos[botao.acao]"
         (click)="executar(botao.acao)">
         <i class="codicon {{ botao.icone }}" aria-hidden="true"></i>
-        <span>{{ botao.rotulo }}</span>
+        <span>{{ rotulos[botao.acao] }}</span>
       </button>
       @if (botao.campo; as campo) {
         <input
@@ -43,6 +43,16 @@
       (click)="parar()">
       <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
     </button>
+    <button
+      type="button"
+      class="acao"
+      title="Histórico"
+      aria-label="Histórico"
+      [class.ativo]="historicoVisivel()"
+      [attr.aria-pressed]="historicoVisivel()"
+      (click)="alternarHistorico()">
+      <i class="codicon codicon-history" aria-hidden="true"></i>
+    </button>
     <button type="button" class="acao" title="Limpar tela" aria-label="Limpar tela" (click)="limpar()">
       <i class="codicon codicon-clear-all" aria-hidden="true"></i>
     </button>
@@ -60,4 +70,36 @@
 }
 
 <!-- Fora do @if para que o terminal (e o seu conteúdo) exista sempre na aba. -->
-<app-terminal class="terminal" [hidden]="!projeto()" />
+<div class="corpo" [hidden]="!projeto()">
+  <app-terminal class="terminal" />
+
+  @if (historicoVisivel()) {
+    <aside class="historico" aria-label="Histórico de execuções">
+      <h2 class="titulo">Histórico</h2>
+      @if (historico().length === 0) {
+        <p class="vazio">Sem execuções.</p>
+      } @else {
+        <ul class="itens">
+          @for (execucao of historico(); track execucao.id) {
+            <li>
+              <button
+                type="button"
+                class="item"
+                [class.selecionado]="selecionadaId() === execucao.id"
+                [title]="execucao.comando"
+                (click)="selecionar(execucao)">
+                <i class="codicon {{ iconesStatus[execucao.status] }} icone" aria-hidden="true"></i>
+                <span class="rotulo">{{ rotulos[execucao.acao] }}</span>
+                <span class="detalhe">
+                  {{ execucao.inicio | date: 'dd/MM HH:mm:ss' }}
+                  ·
+                  {{ execucao.status === 'RODANDO' ? 'em execução' : formatarDuracao(execucao.duracaoSegundos) }}
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+  }
+</div>

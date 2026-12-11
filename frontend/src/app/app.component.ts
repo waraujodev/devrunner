@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { WebSocketService } from './core/websocket.service';
 import { ActivityBarComponent } from './layout/activity-bar/activity-bar.component';
 import { DialogoComponent } from './shared/dialogo/dialogo.component';
 import { SideBarComponent } from './layout/side-bar/side-bar.component';
@@ -51,6 +52,9 @@ import { TabsService } from './layout/tabs/tabs.service';
 export class AppComponent {
 
   private readonly tabs = inject(TabsService);
+
+  /** Criado no início do app para que a lista de projetos receba os eventos desde o começo. */
+  private readonly webSocket = inject(WebSocketService);
 
   protected readonly sideBarVisivel = signal(true);
   protected readonly configuracaoAtiva = computed(() => this.tabs.ativaId() === 'configuracao');

@@ -1,14 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+import { ExecucaoResponse } from '../models/execucao.model';
 import { DeteccaoProjeto, Projeto, ProjetoRequest } from '../models/projeto.model';
 import { AmbienteService } from './ambiente.service';
+import { WebSocketService } from './websocket.service';
 
 /** Acesso HTTP aos projetos e estado da lista exibida na side bar. */
 @Injectable({ providedIn: 'root' })
 export class ProjetosService {
 
   private readonly http = inject(HttpClient);
+  private readonly webSocket = inject(WebSocketService);
   private readonly url = `${inject(AmbienteService).apiUrl}/projetos`;
 
   private readonly _projetos = signal<Projeto[]>([]);
@@ -16,8 +19,24 @@ export class ProjetosService {
   /** Lista ordenada por nome. */
   readonly projetos = this._projetos.asReadonly();
 
+  /** Mantém `ultimaExecucao` de cada projeto em dia com os eventos inicio/fim (serviço root: dura o app inteiro). */
+  private readonly inscricaoEventos = this.webSocket.eventos.subscribe((evento) => {
+    if (evento.tipo !== 'saida') {
+      this.atualizarUltimaExecucao(evento.execucao);
+    }
+  });
+
   carregar(): Observable<Projeto[]> {
-    return this.http.get<Projeto[]>(this.url).pipe(tap((projetos) => this._projetos.set(projetos)));
+    return this.http.get<Projeto[]>(this.url).pipe(
+      tap((projetos) => {
+        this._projetos.set(projetos);
+        for (const { ultimaExecucao } of projetos) {
+          if (ultimaExecucao?.status === 'RODANDO') {
+            this.webSocket.registrar(ultimaExecucao);
+          }
+        }
+      }),
+    );
   }
 
   detectar(pasta: string): Observable<DeteccaoProjeto> {
@@ -33,6 +52,17 @@ export class ProjetosService {
     this._projetos.update((projetos) =>
       [...projetos.filter((p) => p.id !== projeto.id), projeto].sort((a, b) =>
         a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }),
+      ),
+    );
+  }
+
+  /** Troca a última execução do projeto, ignorando eventos de uma execução mais antiga que a atual. */
+  private atualizarUltimaExecucao(execucao: ExecucaoResponse): void {
+    this._projetos.update((projetos) =>
+      projetos.map((projeto) =>
+        projeto.id === execucao.projetoId && (!projeto.ultimaExecucao || projeto.ultimaExecucao.id <= execucao.id)
+          ? { ...projeto, ultimaExecucao: execucao }
+          : projeto,
       ),
     );
   }

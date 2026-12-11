@@ -42,4 +42,7 @@ public class ProjetoResponseDTO {
     private String serveOpts;
 
     private LocalDateTime dataCadastro;
+
+    /** Execução mais recente do projeto, ou null se nunca executou. */
+    private ExecucaoResponseDTO ultimaExecucao;
 }
