@@ -9,7 +9,7 @@
 | SPEC-05 | Projetos: lista e cadastro | SPEC-04 | feita |
 | SPEC-06 | Motor de execução | SPEC-05 | feita |
 | SPEC-07 | Ações Java e Angular no backend | SPEC-06 | feita |
-| SPEC-08 | Aba do projeto: ações e terminal | SPEC-07 | pendente |
+| SPEC-08 | Aba do projeto: ações e terminal | SPEC-07 | feita |
 | SPEC-09 | Histórico na aba e status na lista | SPEC-08 | pendente |
 | SPEC-10 | Configurações do projeto, exclusão e limpeza de logs | SPEC-09 | pendente |
 | SPEC-11 | Ciclo de vida: fechar aba e app | SPEC-10 | pendente |

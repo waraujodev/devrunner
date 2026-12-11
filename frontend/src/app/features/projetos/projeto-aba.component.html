@@ -1,0 +1,63 @@
+@if (projeto(); as projeto) {
+  <header class="cabecalho">
+    <i class="codicon {{ icones[projeto.tipo] }} icone" aria-hidden="true"></i>
+    <span class="nome">{{ projeto.nome }}</span>
+    <span class="pasta" [title]="projeto.pasta">{{ projeto.pasta }}</span>
+  </header>
+
+  <div class="barra" role="toolbar" [attr.aria-label]="'Ações de ' + projeto.nome">
+    @for (botao of botoes(); track botao.acao) {
+      @if (botao.separadorAntes) {
+        <span class="separador" aria-hidden="true"></span>
+      }
+      <button
+        type="button"
+        class="acao"
+        [disabled]="acoesDesabilitadas()"
+        [title]="comandos().get(botao.acao) ?? botao.rotulo"
+        (click)="executar(botao.acao)">
+        <i class="codicon {{ botao.icone }}" aria-hidden="true"></i>
+        <span>{{ botao.rotulo }}</span>
+      </button>
+      @if (botao.campo; as campo) {
+        <input
+          type="text"
+          class="campo"
+          [class.porta]="campo === 'porta'"
+          [placeholder]="campo === 'porta' ? 'porta' : 'sockets'"
+          [attr.aria-label]="campo === 'porta' ? 'Porta do serve' : 'maxsockets do install'"
+          [title]="campo === 'porta' ? 'Porta do serve' : 'maxsockets do install'"
+          [value]="valorDoCampo(campo)"
+          (input)="alterarCampo(campo, $event)" />
+      }
+    }
+
+    <span class="espaco"></span>
+
+    <button
+      type="button"
+      class="acao parar"
+      title="Parar"
+      aria-label="Parar"
+      [disabled]="!execucaoRodando()"
+      (click)="parar()">
+      <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="acao" title="Limpar tela" aria-label="Limpar tela" (click)="limpar()">
+      <i class="codicon codicon-clear-all" aria-hidden="true"></i>
+    </button>
+    <button
+      type="button"
+      class="acao"
+      title="Configurações do projeto"
+      aria-label="Configurações do projeto"
+      (click)="abrirConfiguracoes()">
+      <i class="codicon codicon-gear" aria-hidden="true"></i>
+    </button>
+  </div>
+} @else {
+  <p class="ausente">Projeto não encontrado.</p>
+}
+
+<!-- Fora do @if para que o terminal (e o seu conteúdo) exista sempre na aba. -->
+<app-terminal class="terminal" [hidden]="!projeto()" />
