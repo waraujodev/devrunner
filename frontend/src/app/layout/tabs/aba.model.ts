@@ -6,4 +6,6 @@ export interface Aba {
   icone: string;
   tipo: TipoAba;
   projetoId?: number;
+  /** Tooltip da aba; sem ela, usa o título. */
+  dica?: string;
 }

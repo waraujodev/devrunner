@@ -6,10 +6,21 @@ import { SideBarComponent } from './layout/side-bar/side-bar.component';
 import { StatusBarComponent } from './layout/status-bar/status-bar.component';
 import { TabsComponent } from './layout/tabs/tabs.component';
 import { TabsService } from './layout/tabs/tabs.service';
+import { ToolBarComponent } from './layout/tool-bar/tool-bar.component';
+import { ToolBarService } from './layout/tool-bar/tool-bar.service';
+import { HistoricoPainelComponent } from './features/projetos/historico-painel.component';
 
 @Component({
   selector: 'app-root',
-  imports: [ActivityBarComponent, SideBarComponent, TabsComponent, StatusBarComponent, DialogoComponent],
+  imports: [
+    ActivityBarComponent,
+    SideBarComponent,
+    TabsComponent,
+    HistoricoPainelComponent,
+    ToolBarComponent,
+    StatusBarComponent,
+    DialogoComponent,
+  ],
   template: `
     <div class="principal">
       <app-activity-bar
@@ -23,6 +34,16 @@ import { TabsService } from './layout/tabs/tabs.service';
       }
 
       <app-tabs class="area-abas" />
+
+      @if (projetoAtivo()) {
+        @switch (toolBar.painelAberto()) {
+          @case ('historico') {
+            <app-historico-painel />
+          }
+        }
+      }
+
+      <app-tool-bar />
     </div>
 
     <app-status-bar />
@@ -57,7 +78,10 @@ export class AppComponent {
   private readonly webSocket = inject(WebSocketService);
 
   protected readonly sideBarVisivel = signal(true);
+  protected readonly toolBar = inject(ToolBarService);
+
   protected readonly configuracaoAtiva = computed(() => this.tabs.ativaId() === 'configuracao');
+  protected readonly projetoAtivo = computed(() => this.tabs.ativa()?.tipo === 'projeto');
 
   protected alternarSideBar(): void {
     this.sideBarVisivel.update((visivel) => !visivel);

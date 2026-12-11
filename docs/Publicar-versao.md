@@ -8,7 +8,7 @@ A publicação é automática: ao enviar uma tag `vX.Y.Z` para o GitHub, o workf
 2. O GitHub Actions (windows-latest, Temurin 17, Node 24):
    - aplica a versão da tag ao `package.json` e ao `backend/pom.xml`, só dentro do build (o repositório não é alterado);
    - instala as dependências (`npm ci` na raiz e em `frontend/`);
-   - roda `npm run dist`: build do backend, JRE mínimo (`scripts/jre.ps1`), build do frontend, build do Electron e electron-builder;
+   - roda `npm run dist`: build do backend, JRE mínimo (`scripts/jre.js`), build do frontend, build do Electron e electron-builder;
    - cria a release com `DevRunner-<versão>-setup.exe` e `DevRunner-<versão>-portable.exe` e notas geradas a partir dos commits.
 
 ## Convenção de versão (SemVer)

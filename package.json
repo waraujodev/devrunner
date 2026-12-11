@@ -9,7 +9,7 @@
   "main": "electron/dist/main.js",
   "scripts": {
     "build:backend": "mvn -q -f backend/pom.xml package -DskipTests",
-    "build:jre": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/jre.ps1",
+    "build:jre": "node scripts/jre.js",
     "build:frontend": "npm --prefix frontend run build",
     "build:electron": "tsc -p electron",
     "dev": "npm run build:electron && npm run build:backend && concurrently -k -n angular,electron \"npm --prefix frontend start\" \"wait-on http-get://localhost:4200 && electron .\"",

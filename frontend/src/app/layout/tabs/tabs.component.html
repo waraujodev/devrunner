@@ -9,7 +9,7 @@
         tabindex="0"
         [class.ativa]="aba.id === tabs.ativaId()"
         [attr.aria-selected]="aba.id === tabs.ativaId()"
-        [title]="aba.titulo"
+        [title]="aba.dica ?? aba.titulo"
         (click)="tabs.ativar(aba.id)"
         (keydown.enter)="tabs.ativar(aba.id)"
         (mousedown)="impedirRolagemAutomatica($event)"

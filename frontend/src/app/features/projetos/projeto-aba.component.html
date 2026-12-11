@@ -1,10 +1,4 @@
 @if (projeto(); as projeto) {
-  <header class="cabecalho">
-    <i class="codicon {{ icones[projeto.tipo] }} icone" aria-hidden="true"></i>
-    <span class="nome">{{ projeto.nome }}</span>
-    <span class="pasta" [title]="projeto.pasta">{{ projeto.pasta }}</span>
-  </header>
-
   <div class="barra" role="toolbar" [attr.aria-label]="'Ações de ' + projeto.nome">
     @for (botao of botoes(); track botao.acao) {
       @if (botao.separadorAntes) {
@@ -43,16 +37,6 @@
       (click)="parar()">
       <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
     </button>
-    <button
-      type="button"
-      class="acao"
-      title="Histórico"
-      aria-label="Histórico"
-      [class.ativo]="historicoVisivel()"
-      [attr.aria-pressed]="historicoVisivel()"
-      (click)="alternarHistorico()">
-      <i class="codicon codicon-history" aria-hidden="true"></i>
-    </button>
     <button type="button" class="acao" title="Limpar tela" aria-label="Limpar tela" (click)="limpar()">
       <i class="codicon codicon-clear-all" aria-hidden="true"></i>
     </button>
@@ -82,34 +66,4 @@
 
 <div class="corpo" [hidden]="!projeto() || configuracoesAbertas()">
   <app-terminal class="terminal" />
-
-  @if (historicoVisivel()) {
-    <aside class="historico" aria-label="Histórico de execuções">
-      <h2 class="titulo">Histórico</h2>
-      @if (historico().length === 0) {
-        <p class="vazio">Sem execuções.</p>
-      } @else {
-        <ul class="itens">
-          @for (execucao of historico(); track execucao.id) {
-            <li>
-              <button
-                type="button"
-                class="item"
-                [class.selecionado]="selecionadaId() === execucao.id"
-                [title]="execucao.comando"
-                (click)="selecionar(execucao)">
-                <i class="codicon {{ iconesStatus[execucao.status] }} icone" aria-hidden="true"></i>
-                <span class="rotulo">{{ rotulos[execucao.acao] }}</span>
-                <span class="detalhe">
-                  {{ execucao.inicio | date: 'dd/MM HH:mm:ss' }}
-                  ·
-                  {{ execucao.status === 'RODANDO' ? 'em execução' : formatarDuracao(execucao.duracaoSegundos) }}
-                </span>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </aside>
-  }
 </div>

@@ -1,0 +1,13 @@
+<nav class="tool-bar" aria-label="Barra de ferramentas">
+  <button
+    type="button"
+    class="item"
+    [class.ativo]="historicoAtivo()"
+    title="Histórico"
+    aria-label="Histórico"
+    [attr.aria-pressed]="historicoAtivo()"
+    [disabled]="!projetoAtivo()"
+    (click)="toolBar.alternar('historico')">
+    <i class="codicon codicon-history"></i>
+  </button>
+</nav>

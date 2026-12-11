@@ -43,8 +43,8 @@ export class TabsService {
     }
   }
 
-  /** Troca o título da aba, se estiver aberta. */
-  renomear(id: string, titulo: string): void {
-    this._abas.update((abas) => abas.map((aba) => (aba.id === id ? { ...aba, titulo } : aba)));
+  /** Substitui os dados da aba aberta com o mesmo id (ex.: título e dica após salvar o projeto). */
+  atualizar(aba: Aba): void {
+    this._abas.update((abas) => abas.map((a) => (a.id === aba.id ? aba : a)));
   }
 }

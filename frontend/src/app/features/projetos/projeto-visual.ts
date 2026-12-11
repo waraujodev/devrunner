@@ -19,5 +19,6 @@ export function abaDoProjeto(projeto: Projeto): Aba {
     icone: ICONE_TIPO_PROJETO[projeto.tipo],
     tipo: 'projeto',
     projetoId: projeto.id,
+    dica: projeto.pasta,
   };
 }

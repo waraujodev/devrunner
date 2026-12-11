@@ -1,0 +1,32 @@
+<section class="painel" aria-label="Histórico de execuções">
+  <header class="cabecalho">
+    <span class="titulo">Histórico</span>
+  </header>
+
+  @if (estado(); as estado) {
+    @if (estado.historico().length === 0) {
+      <p class="vazio">Sem execuções.</p>
+    } @else {
+      <ul class="itens">
+        @for (execucao of estado.historico(); track execucao.id) {
+          <li>
+            <button
+              type="button"
+              class="item"
+              [class.selecionado]="estado.selecionadaId() === execucao.id"
+              [title]="execucao.comando"
+              (click)="selecionar(execucao)">
+              <i class="codicon {{ iconesStatus[execucao.status] }} icone" aria-hidden="true"></i>
+              <span class="rotulo">{{ rotulos[execucao.acao] }}</span>
+              <span class="detalhe">
+                {{ execucao.inicio | date: 'dd/MM HH:mm:ss' }}
+                ·
+                {{ execucao.status === 'RODANDO' ? 'em execução' : formatarDuracao(execucao.duracaoSegundos) }}
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

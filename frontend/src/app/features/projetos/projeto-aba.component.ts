@@ -23,9 +23,10 @@ import { Projeto, TipoProjeto } from '../../models/projeto.model';
 import { TabsService } from '../../layout/tabs/tabs.service';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
 import { TerminalComponent } from '../../shared/terminal/terminal.component';
-import { ICONE_STATUS, ROTULO_ACAO, formatarDuracao } from './execucao-visual';
+import { ROTULO_ACAO, formatarDuracao } from './execucao-visual';
+import { EstadoHistorico, HistoricoService } from './historico.service';
 import { ProjetoConfiguracaoComponent } from './projeto-configuracao.component';
-import { ICONE_TIPO_PROJETO, abaDoProjeto } from './projeto-visual';
+import { abaDoProjeto } from './projeto-visual';
 
 type CampoAcao = 'maxsockets' | 'porta';
 
@@ -67,7 +68,7 @@ const LIMITE_BUFFER_AO_VIVO = 2 * 1024 * 1024;
 /** Aba de um projeto: barra de ações, terminal com a saída das execuções e histórico. */
 @Component({
   selector: 'app-projeto-aba',
-  imports: [TerminalComponent, ProjetoConfiguracaoComponent, DatePipe],
+  imports: [TerminalComponent, ProjetoConfiguracaoComponent],
   templateUrl: './projeto-aba.component.html',
   styleUrl: './projeto-aba.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,6 +80,7 @@ export class ProjetoAbaComponent implements OnInit {
   private readonly webSocket = inject(WebSocketService);
   private readonly dialogo = inject(DialogoService);
   private readonly tabs = inject(TabsService);
+  private readonly historicoService = inject(HistoricoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly datePipe = new DatePipe(inject(LOCALE_ID));
 
@@ -86,10 +88,7 @@ export class ProjetoAbaComponent implements OnInit {
 
   private readonly terminal = viewChild.required(TerminalComponent);
 
-  protected readonly icones = ICONE_TIPO_PROJETO;
   protected readonly rotulos = ROTULO_ACAO;
-  protected readonly iconesStatus = ICONE_STATUS;
-  protected readonly formatarDuracao = formatarDuracao;
   protected readonly projeto = computed(() => this.projetosService.obter(this.projetoId()));
   protected readonly botoes = computed(() => {
     const projeto = this.projeto();
@@ -114,21 +113,33 @@ export class ProjetoAbaComponent implements OnInit {
 
   protected readonly acoesDesabilitadas = computed(() => !!this.execucaoRodando() || this.iniciando());
 
-  /** Execuções do projeto, da mais recente para a mais antiga. */
-  protected readonly historico = signal<ExecucaoResponse[]>([]);
-  protected readonly historicoVisivel = signal(true);
-
-  /** Painel de configurações aberto no lugar do terminal e do histórico (o terminal só fica escondido). */
+  /** Painel de configurações aberto no lugar do terminal (o terminal só fica escondido). */
   protected readonly configuracoesAbertas = signal(false);
 
+  /** Histórico e execução selecionada, compartilhados com o painel de histórico; definido no ngOnInit. */
+  private estado!: EstadoHistorico;
+
+  /** Execuções do projeto, da mais recente para a mais antiga. */
+  private get historico(): EstadoHistorico['historico'] {
+    return this.estado.historico;
+  }
+
   /** Execução anterior cujo log está no terminal; `null` é o modo ao vivo. */
-  protected readonly selecionadaId = signal<number | null>(null);
+  private get selecionadaId(): EstadoHistorico['selecionadaId'] {
+    return this.estado.selecionadaId;
+  }
 
   /** Texto escrito no modo ao vivo, para reescrevê-lo ao sair de um log antigo. */
   private bufferAoVivo = '';
 
   ngOnInit(): void {
     const projetoId = this.projetoId();
+
+    this.estado = this.historicoService.estado(projetoId);
+    this.destroyRef.onDestroy(() => this.historicoService.remover(projetoId));
+    this.estado.selecao
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((execucao) => this.selecionar(execucao));
 
     this.webSocket
       .eventosDoProjeto(projetoId)
@@ -192,15 +203,11 @@ export class ProjetoAbaComponent implements OnInit {
     }
   }
 
-  protected alternarHistorico(): void {
-    this.historicoVisivel.update((visivel) => !visivel);
-  }
-
   /**
    * Execução RODANDO: volta ao modo ao vivo. Execução já selecionada: idem (desfaz a seleção).
    * Outra execução: mostra o log dela no terminal; a saída ao vivo segue acumulando no buffer.
    */
-  protected selecionar(execucao: ExecucaoResponse): void {
+  private selecionar(execucao: ExecucaoResponse): void {
     if (execucao.status === 'RODANDO' || this.selecionadaId() === execucao.id) {
       this.voltarAoVivo();
       return;
@@ -236,7 +243,7 @@ export class ProjetoAbaComponent implements OnInit {
 
   /** Os campos maxsockets/porta da barra já voltam ao valor do projeto pelo linkedSignal. */
   protected aoSalvar(projeto: Projeto): void {
-    this.tabs.renomear(abaDoProjeto(projeto).id, projeto.nome);
+    this.tabs.atualizar(abaDoProjeto(projeto));
     this.carregarAcoes();
   }
 
