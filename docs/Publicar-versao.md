@@ -22,16 +22,20 @@ O repositório precisa ser público, para que qualquer pessoa baixe os executáv
 2. Opcional: rode `scripts\gerar-exe.bat` e teste os executáveis da pasta `release\`.
 3. Rode `scripts\publicar.bat`. Ele:
    1. mostra a versão atual e a última publicada;
-   2. pergunta o tipo da mudança e calcula a próxima versão:
+   2. pergunta qual versão publicar:
 
       | Opção | Quando | Exemplo |
       |---|---|---|
+      | 0 — Versão atual | a versão do `package.json` ainda não foi publicada (só aparece nesse caso) | publica `2.0.0` como está |
       | 1 — Correção | conserto de bug, sem mudança de uso | `2.0.0` → `2.0.1` |
       | 2 — Funcionalidade | algo novo e compatível | `2.0.1` → `2.1.0` |
       | 3 — Grande | quebra de compatibilidade (ex.: formato dos dados) | `2.1.0` → `3.0.0` |
+      | 4 — Digitar | qualquer outra versão `X.Y.Z` | `2.5.0` |
 
-   3. pede confirmação e grava a versão no `package.json` e no `backend/pom.xml`;
-   4. faz o commit `Versão X.Y.Z`, cria a tag `vX.Y.Z` e envia os dois ao GitHub;
+      A versão precisa ser maior que a última publicada. O script não precisa ser alterado de uma versão para outra.
+
+   3. pede confirmação e grava a versão no `package.json` e no `backend/pom.xml` (na opção 0 não há o que gravar);
+   4. faz o commit `Versão X.Y.Z` (exceto na opção 0), cria a tag `vX.Y.Z` e envia ao GitHub;
    5. abre a página do **Actions** no navegador.
 4. Aguarde o build, que leva alguns minutos. Ao terminar, a versão aparece em **Releases**, com notas geradas a partir dos commits. Se quiser, edite a release para complementar as notas.
 

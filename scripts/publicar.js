@@ -12,6 +12,16 @@ function proxima(versao, tipo) {
   return `${maior + 1}.0.0`;
 }
 
+/** Compara versões X.Y.Z: negativo se a < b, 0 se iguais, positivo se a > b. */
+function comparar(a, b) {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] !== pb[i]) return pa[i] - pb[i];
+  }
+  return 0;
+}
+
 function gravarVersao(versao) {
   const pacote = path.join(RAIZ, 'package.json');
   const texto = fs.readFileSync(pacote, 'utf8').replace(/("version":\s*")[^"]+(")/, `$1${versao}$2`);
@@ -43,27 +53,51 @@ async function main() {
   }
 
   const atual = versaoAtual();
-  const ultimaTag = git(['tag', '--sort=-v:refname']).split('\n')[0] || '(nenhuma)';
-  console.log(`\nVersão atual: ${atual}    Última publicada: ${ultimaTag}\n`);
+  const ultimaTag = git(['tag', '--sort=-v:refname']).split('\n').find((t) => /^v\d+\.\d+\.\d+$/.test(t)) || '';
+  const ultima = ultimaTag.replace(/^v/, '');
+  const atualPublicada = !!git(['tag', '--list', `v${atual}`]);
+  console.log(`\nVersão atual: ${atual}    Última publicada: ${ultimaTag || '(nenhuma)'}\n`);
+  if (!atualPublicada) {
+    console.log(`  [0] Publicar a versão atual     -> ${atual}`);
+  }
   console.log(`  [1] Correção de bug             -> ${proxima(atual, '1')}`);
   console.log(`  [2] Funcionalidade nova         -> ${proxima(atual, '2')}`);
-  console.log(`  [3] Mudança grande/incompatível -> ${proxima(atual, '3')}\n`);
-  const tipo = await perguntar('Tipo da mudança (1, 2 ou 3): ');
-  if (!['1', '2', '3'].includes(tipo)) {
+  console.log(`  [3] Mudança grande/incompatível -> ${proxima(atual, '3')}`);
+  console.log('  [4] Digitar a versão\n');
+  const opcoes = atualPublicada ? ['1', '2', '3', '4'] : ['0', '1', '2', '3', '4'];
+  const tipo = await perguntar(`Opção (${opcoes.join(', ')}): `);
+  if (!opcoes.includes(tipo)) {
     parar('Opção inválida. Nada foi feito.');
   }
-  const versao = proxima(atual, tipo);
+
+  let versao;
+  if (tipo === '0') {
+    versao = atual;
+  } else if (tipo === '4') {
+    versao = (await perguntar('Nova versão (X.Y.Z): ')).replace(/^v/, '');
+    if (!/^\d+\.\d+\.\d+$/.test(versao)) {
+      parar('Versão inválida (use o formato X.Y.Z, ex.: 2.1.0). Nada foi feito.');
+    }
+  } else {
+    versao = proxima(atual, tipo);
+  }
   const tag = `v${versao}`;
   if (git(['tag', '--list', tag])) {
-    parar(`A tag ${tag} já existe. Para refazer essa versão, use o republicar.bat.`);
+    parar(`A versão ${versao} já foi publicada. Para refazê-la, use o republicar.bat.`);
+  }
+  if (ultima && comparar(versao, ultima) <= 0) {
+    parar(`A nova versão precisa ser maior que a última publicada (${ultima}). Nada foi feito.`);
   }
   if (!(await confirmar(`\nPublicar a versão ${versao}?`))) {
     parar('Cancelado. Nada foi feito.');
   }
 
-  gravarVersao(versao);
-  git(['add', 'package.json', 'backend/pom.xml']);
-  git(['commit', '-m', `Versão ${versao}`]);
+  // A versão atual já está nos arquivos: só cria a tag. Nas demais, grava a versão e faz o commit.
+  if (versao !== atual) {
+    gravarVersao(versao);
+    git(['add', 'package.json', 'backend/pom.xml']);
+    git(['commit', '-m', `Versão ${versao}`]);
+  }
   git(['tag', tag]);
   console.log('\nEnviando para o GitHub...');
   git(['push', 'origin', 'main']);
