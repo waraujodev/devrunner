@@ -8,7 +8,7 @@
 | SPEC-04 | Configuração global e Sobre | SPEC-03 | feita |
 | SPEC-05 | Projetos: lista e cadastro | SPEC-04 | feita |
 | SPEC-06 | Motor de execução | SPEC-05 | feita |
-| SPEC-07 | Ações Java e Angular no backend | SPEC-06 | pendente |
+| SPEC-07 | Ações Java e Angular no backend | SPEC-06 | feita |
 | SPEC-08 | Aba do projeto: ações e terminal | SPEC-07 | pendente |
 | SPEC-09 | Histórico na aba e status na lista | SPEC-08 | pendente |
 | SPEC-10 | Configurações do projeto, exclusão e limpeza de logs | SPEC-09 | pendente |
