@@ -1,9 +1,13 @@
 name: Release
 
+# Reserva: a publicação normal é feita localmente pelo scripts\publicar.bat (o build aqui ficou lento).
+# Rodar manualmente em Actions > Release > Run workflow, informando a versão (ex.: 2.0.1).
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão a publicar (X.Y.Z)"
+        required: true
 
 permissions:
   contents: write
@@ -31,7 +35,7 @@ jobs:
       - name: Aplicar a versão da tag
         shell: bash
         run: |
-          VERSAO="${GITHUB_REF_NAME#v}"
+          VERSAO="${{ inputs.versao }}"
           npm version "$VERSAO" --no-git-tag-version --allow-same-version
           mvn -B -q -f backend/pom.xml versions:set -DnewVersion="$VERSAO" -DgenerateBackupPoms=false
 
@@ -48,4 +52,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         # latest.yml e .blockmap: usados pela atualização automática da versão instalada (electron-updater).
-        run: gh release create "$GITHUB_REF_NAME" release/*.exe release/latest.yml release/*.blockmap --generate-notes
+        run: gh release create "v${{ inputs.versao }}" release/*.exe release/latest.yml release/*.blockmap --target "$GITHUB_SHA" --generate-notes

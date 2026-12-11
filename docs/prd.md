@@ -52,7 +52,7 @@
 - RF-22 — Fechar o app com processos rodando. Critério de aceite: pede confirmação listando os projetos em execução; confirmando, encerra todos os processos e o backend.
 
 ### Distribuição
-- RF-23 — Geração de exe portable e instalador NSIS. Critério de aceite: `scripts\publicar.bat` (sem digitar comandos) grava a versão, cria e envia a tag `vX.Y.Z`; o GitHub Actions gera os dois exe e anexa-os a uma release (com `latest.yml` e `.blockmap`); o app instalado abre numa máquina sem Java. `gerar-exe.bat` gera localmente e `republicar.bat` refaz uma versão que falhou.
+- RF-23 — Geração de exe portable e instalador NSIS. Critério de aceite: `scripts\publicar.bat` (sem digitar comandos) gera os dois exe localmente e, se o build der certo, grava a versão, cria e envia a tag `vX.Y.Z` e cria a release com os exe, `latest.yml` e `.blockmap` (token do GitHub em `.github-token`, fora do git; o workflow do GitHub fica como reserva manual); o app instalado abre numa máquina sem Java. `gerar-exe.bat` gera localmente e `republicar.bat` refaz uma versão que falhou.
 - RF-25 — Atualização do app. Critério de aceite: ao abrir, o app empacotado consulta a última release no GitHub; o instalado baixa a nova versão em segundo plano e oferece "Reiniciar e atualizar" (pedindo para encerrar comandos em execução); o portable avisa e abre a página de download; "Verificar atualizações" em Configurações gerais › Sobre consulta na hora.
 
 ## Requisitos não funcionais

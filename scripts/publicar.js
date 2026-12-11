@@ -1,8 +1,11 @@
-// Publica uma nova versão: atualiza a versão nos arquivos, faz o commit, cria a tag vX.Y.Z e envia ao GitHub.
-// O GitHub Actions (.github/workflows/release.yml) gera os executáveis e cria a release a partir da tag.
+// Publica uma nova versão: gera os executáveis nesta máquina e, se o build der certo, faz o commit da versão,
+// cria e envia a tag vX.Y.Z e cria a release no GitHub com o instalador, o portable, latest.yml e .blockmap.
 const fs = require('fs');
 const path = require('path');
-const { RAIZ, git, perguntar, confirmar, versaoAtual, urlRepositorio, abrirNoNavegador, parar } = require('./comum');
+const {
+  RAIZ, git, perguntar, confirmar, versaoAtual, abrirNoNavegador, parar,
+  gerarExecutaveis, arquivosDaRelease, lerToken, publicarRelease,
+} = require('./comum');
 
 /** Próxima versão conforme o tipo de mudança (SemVer). */
 function proxima(versao, tipo) {
@@ -88,26 +91,36 @@ async function main() {
   if (ultima && comparar(versao, ultima) <= 0) {
     parar(`A nova versão precisa ser maior que a última publicada (${ultima}). Nada foi feito.`);
   }
-  if (!(await confirmar(`\nPublicar a versão ${versao}?`))) {
+  const token = await lerToken();
+  if (!(await confirmar(`\nGerar e publicar a versão ${versao}?`))) {
     parar('Cancelado. Nada foi feito.');
   }
 
-  // A versão atual já está nos arquivos: só cria a tag. Nas demais, grava a versão e faz o commit.
+  // Gera primeiro: se o build falhar, nada vai para o GitHub e a versão gravada é desfeita.
   if (versao !== atual) {
     gravarVersao(versao);
+  }
+  if (!gerarExecutaveis()) {
+    if (versao !== atual) {
+      git(['checkout', '--', 'package.json', 'backend/pom.xml']);
+    }
+    parar('O build falhou (veja a saída acima). Nada foi enviado ao GitHub.');
+  }
+  const arquivos = arquivosDaRelease(versao);
+
+  // A versão atual já está nos arquivos: só cria a tag. Nas demais, faz o commit da versão.
+  if (versao !== atual) {
     git(['add', 'package.json', 'backend/pom.xml']);
     git(['commit', '-m', `Versão ${versao}`]);
   }
   git(['tag', tag]);
-  console.log('\nEnviando para o GitHub...');
+  console.log('\nEnviando o código e a tag para o GitHub...');
   git(['push', 'origin', 'main']);
   git(['push', 'origin', tag]);
 
-  const repositorio = urlRepositorio();
-  console.log(`\nPronto! A versão ${versao} foi enviada.`);
-  console.log(`O GitHub está gerando os executáveis (alguns minutos): ${repositorio}/actions`);
-  console.log(`Ao terminar, ela aparece em ${repositorio}/releases`);
-  abrirNoNavegador(`${repositorio}/actions`);
+  const url = await publicarRelease(token, tag, arquivos);
+  console.log(`\nPronto! A versão ${versao} foi publicada: ${url}`);
+  abrirNoNavegador(url);
 }
 
 main().catch((erro) => parar(`Erro: ${erro.message}`));

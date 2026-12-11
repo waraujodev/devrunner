@@ -76,7 +76,7 @@ Arquitetura: o Electron escolhe uma porta livre e gera um token a cada inicializ
 
 ## Publicar uma versão
 
-Duplo clique em `scripts\publicar.bat`, na `main` atualizada. Ele pergunta o tipo da mudança, grava a versão, cria a tag e envia tudo ao GitHub; o GitHub Actions gera o instalador e o portable e cria a release. Para testar antes, use `scripts\gerar-exe.bat`; se o build falhar, use `scripts\republicar.bat`. A versão instalada do app se atualiza sozinha, e a portable avisa quando há versão nova. Detalhes em [docs/Publicar-versao.md](docs/Publicar-versao.md).
+Duplo clique em `scripts\publicar.bat`, na `main` atualizada. Ele pergunta a versão, gera o instalador e o portable na sua máquina e, se o build der certo, faz o commit e a tag e cria a release no GitHub com os executáveis (usa um token guardado em `.github-token`, fora do git). Para testar antes, use `scripts\gerar-exe.bat`; se o build falhar, use `scripts\republicar.bat`. A versão instalada do app se atualiza sozinha, e a portable avisa quando há versão nova. Detalhes em [docs/Publicar-versao.md](docs/Publicar-versao.md).
 
 ## Licença
 

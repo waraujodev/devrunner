@@ -25,3 +25,6 @@ config/projetos.ini
 # Sistema operacional
 Thumbs.db
 desktop.ini
+
+# Token do GitHub usado pelos scripts de publicação (nunca vai para o repositório)
+.github-token

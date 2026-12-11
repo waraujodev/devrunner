@@ -1,28 +1,35 @@
 # Publicar uma nova versão
 
-A publicação é feita com scripts de duplo clique, sem digitar comandos. O script envia uma tag `vX.Y.Z` ao GitHub, e o workflow `.github/workflows/release.yml` gera os executáveis e cria a release com:
+A publicação é feita com scripts de duplo clique, sem digitar comandos. Os executáveis são gerados **na sua máquina**, e o script cria a release no GitHub e envia estes arquivos:
 
 - `DevRunner-X.Y.Z-setup.exe`: instalador. Essa versão se atualiza sozinha.
 - `DevRunner-X.Y.Z-portable.exe`: um único exe, sem instalar. Essa versão avisa que há versão nova e leva à página de download.
-- `latest.yml` e `*.blockmap`: arquivos que a atualização automática da versão instalada usa.
+- `latest.yml` e `DevRunner-X.Y.Z-setup.exe.blockmap`: arquivos que a atualização automática da versão instalada usa.
 
-O repositório precisa ser público, para que qualquer pessoa baixe os executáveis e o app consiga consultar as novas versões.
+O repositório precisa ser **público** para que outras pessoas baixem os executáveis e para que o app consiga consultar as novas versões. Hoje a API pública do GitHub responde "Not Found" para o repositório, o que indica que ele está privado.
 
 ## Scripts (pasta `scripts\`)
 
 | Script | Para quê |
 |---|---|
-| `gerar-exe.bat` | Gera o instalador e o portable na sua máquina (pasta `release\`), para testar antes de publicar. |
-| `publicar.bat` | Publica uma nova versão. |
-| `republicar.bat` | Refaz uma versão cujo build falhou no GitHub. |
+| `gerar-exe.bat` | Só gera o instalador e o portable em `release\`, para testar. Não envia nada. |
+| `publicar.bat` | Gera e publica uma nova versão. |
+| `republicar.bat` | Gera e publica de novo a versão atual (ex.: a anterior saiu com defeito ou incompleta). |
+
+## Token do GitHub (só na primeira vez)
+
+Na primeira publicação, o script explica como criar o token, abre a página do GitHub, pede o token e o grava no arquivo `.github-token`, na raiz do projeto. Esse arquivo está no `.gitignore` e nunca vai para o repositório. Para trocar o token, edite ou apague o arquivo.
+
+Para criar o token:
+1. Vá em GitHub › Settings › Developer settings › Personal access tokens › Fine-grained tokens › Generate new token.
+2. Em Repository access, marque só este repositório.
+3. Em Permissions › Repository permissions › Contents, escolha "Read and write".
 
 ## Passo a passo para publicar
 
 1. Tenha o trabalho mesclado na `main`, commitado e enviado ao GitHub. O script confere isso e para com uma explicação se faltar algo.
-2. Opcional: rode `scripts\gerar-exe.bat` e teste os executáveis da pasta `release\`.
-3. Rode `scripts\publicar.bat`. Ele:
-   1. mostra a versão atual e a última publicada;
-   2. pergunta qual versão publicar:
+2. Rode `scripts\publicar.bat`. Ele:
+   1. mostra a versão atual e a última publicada e pergunta qual versão publicar:
 
       | Opção | Quando | Exemplo |
       |---|---|---|
@@ -34,21 +41,23 @@ O repositório precisa ser público, para que qualquer pessoa baixe os executáv
 
       A versão precisa ser maior que a última publicada. O script não precisa ser alterado de uma versão para outra.
 
-   3. pede confirmação e grava a versão no `package.json` e no `backend/pom.xml` (na opção 0 não há o que gravar);
-   4. faz o commit `Versão X.Y.Z` (exceto na opção 0), cria a tag `vX.Y.Z` e envia ao GitHub;
-   5. abre a página do **Actions** no navegador.
-4. Aguarde o build, que leva alguns minutos. Ao terminar, a versão aparece em **Releases**, com notas geradas a partir dos commits. Se quiser, edite a release para complementar as notas.
+   2. pede confirmação e grava a versão no `package.json` e no `backend/pom.xml` (na opção 0 não há o que gravar);
+   3. gera os executáveis, o que leva alguns minutos. **Se o build falhar, a versão gravada é desfeita e nada vai para o GitHub**;
+   4. faz o commit `Versão X.Y.Z` (exceto na opção 0), cria a tag `vX.Y.Z` e envia os dois ao GitHub;
+   5. cria a release, com notas geradas a partir dos commits, e envia os 4 arquivos, mostrando o progresso;
+   6. abre a página da release. Se quiser, edite as notas por lá.
 
-## Se o build falhar
+## Se algo der errado
 
-1. Abra o job com erro no **Actions** e veja o motivo.
-2. Corrija na `main`, faça o commit e envie ao GitHub.
-3. Rode `scripts\republicar.bat` e confirme a versão. Ele:
-   - apaga a release com defeito: sozinho, se o GitHub CLI (`gh`) estiver instalado, ou abrindo a página para você apagar;
-   - apaga a tag;
-   - envia a tag de novo no commit atual.
+- **O build falhou:** nada foi enviado. Corrija, faça o commit, envie e rode o `publicar.bat` de novo.
+- **A release saiu com defeito ou o envio parou no meio:**
+  1. corrija na `main`, faça o commit e envie;
+  2. rode `scripts\republicar.bat`. Ele gera a versão do `package.json` de novo, apaga a release e a tag antigas no GitHub e publica outra vez no commit atual.
+- **A versão já está em uso pelas pessoas:** prefira publicar a próxima versão de correção em vez de republicar.
 
-Se a versão publicada tiver defeito e já houver gente usando, não reaproveite o número: publique a próxima versão de correção.
+## Reserva: gerar no GitHub
+
+O workflow `.github/workflows/release.yml` não roda mais sozinho. Se quiser gerar pelo GitHub em vez da sua máquina, vá em Actions › Release › Run workflow e informe a versão. A versão precisa estar na `main` e sem tag ou release existente. Esse build é bem mais lento, por causa da compressão dos executáveis.
 
 ## Como os usuários recebem as atualizações
 
@@ -62,6 +71,6 @@ Se a versão publicada tiver defeito e já houver gente usando, não reaproveite
 
 ## Problemas comuns
 
-- **Erro de permissão ao criar a release:** em Settings › Actions › General › Workflow permissions, marque "Read and write permissions".
+- **Erro 401 ou 403 ao criar a release:** o token expirou ou não tem permissão *Contents: Read and write* neste repositório. Gere outro e substitua o conteúdo de `.github-token`.
 - **Aviso do SmartScreen:** é esperado, porque os executáveis não são assinados. Clique em "Mais informações" e depois em "Executar assim mesmo".
-- **O app não vê a versão nova:** confira se a release não está marcada como *draft* ou *pre-release* e se o repositório é público.
+- **O app não vê a versão nova:** confira se o repositório é público e se a release não está marcada como *draft* ou *pre-release*.
