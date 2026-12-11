@@ -20,7 +20,7 @@
           <span class="nome">{{ projeto.nome }}</span>
           @if (projeto.ultimaExecucao; as execucao) {
             @if (execucao.status === 'RODANDO') {
-              <i class="codicon codicon-loading codicon-modifier-spin status status-rodando" aria-hidden="true"></i>
+              <i class="codicon codicon-debug-start status status-rodando" aria-hidden="true"></i>
             } @else {
               <i
                 class="codicon codicon-circle-filled status bolinha"

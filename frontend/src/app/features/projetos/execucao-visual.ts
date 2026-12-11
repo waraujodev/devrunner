@@ -24,7 +24,7 @@ export const ROTULO_STATUS: Record<StatusExecucao, string> = {
 
 /** Classes do ícone de cada status (a cor vem das classes `status-*` de styles.scss). */
 export const ICONE_STATUS: Record<StatusExecucao, string> = {
-  RODANDO: 'codicon-loading codicon-modifier-spin status-rodando',
+  RODANDO: 'codicon-debug-start status-rodando',
   OK: 'codicon-pass status-ok',
   ERRO: 'codicon-error status-erro',
   INTERROMPIDO: 'codicon-debug-stop status-interrompido',
