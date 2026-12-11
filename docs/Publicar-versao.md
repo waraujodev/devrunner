@@ -1,65 +1,63 @@
 # Publicar uma nova versão
 
-A publicação é automática: ao enviar uma tag `vX.Y.Z` para o GitHub, o workflow `.github/workflows/release.yml` gera os executáveis e cria a release. Nada é publicado a partir da sua máquina.
+A publicação é feita com scripts de duplo clique, sem digitar comandos. O script envia uma tag `vX.Y.Z` ao GitHub, e o workflow `.github/workflows/release.yml` gera os executáveis e cria a release com:
 
-## Como funciona
+- `DevRunner-X.Y.Z-setup.exe`: instalador. Essa versão se atualiza sozinha.
+- `DevRunner-X.Y.Z-portable.exe`: um único exe, sem instalar. Essa versão avisa que há versão nova e leva à página de download.
+- `latest.yml` e `*.blockmap`: arquivos que a atualização automática da versão instalada usa.
 
-1. Push de uma tag que começa com `v` (ex.: `v2.1.0`).
-2. O GitHub Actions (windows-latest, Temurin 17, Node 24):
-   - aplica a versão da tag ao `package.json` e ao `backend/pom.xml`, só dentro do build (o repositório não é alterado);
-   - instala as dependências (`npm ci` na raiz e em `frontend/`);
-   - roda `npm run dist`: build do backend, JRE mínimo (`scripts/jre.js`), build do frontend, build do Electron e electron-builder;
-   - cria a release com `DevRunner-<versão>-setup.exe` e `DevRunner-<versão>-portable.exe` e notas geradas a partir dos commits.
+O repositório precisa ser público, para que qualquer pessoa baixe os executáveis e o app consiga consultar as novas versões.
 
-## Convenção de versão (SemVer)
+## Scripts (pasta `scripts\`)
 
-| Mudança | Exemplo | Nova versão |
-|---|---|---|
-| Correção de bug, sem mudança de uso | Serve não respeitava a porta | `2.0.0` -> `2.0.1` |
-| Funcionalidade nova, compatível | nova ação na barra | `2.0.1` -> `2.1.0` |
-| Quebra de compatibilidade | mudou o local ou o formato dos dados | `2.1.0` -> `3.0.0` |
+| Script | Para quê |
+|---|---|
+| `gerar-exe.bat` | Gera o instalador e o portable na sua máquina (pasta `release\`), para testar antes de publicar. |
+| `publicar.bat` | Publica uma nova versão. |
+| `republicar.bat` | Refaz uma versão cujo build falhou no GitHub. |
 
-## Passo a passo
+## Passo a passo para publicar
 
-1. Esteja na `main` atualizada e sem alterações pendentes:
-   ```
-   git checkout main
-   git pull
-   git status
-   ```
-2. Opcional: gere e teste os executáveis localmente com `npm run dist` (saem em `release\`).
-3. Veja a última versão publicada:
-   ```
-   git tag --sort=-v:refname
-   ```
-4. Crie e envie a tag:
-   ```
-   git tag v2.1.0
-   git push origin v2.1.0
-   ```
-5. Acompanhe em **Actions** no GitHub (alguns minutos). Ao terminar, a versão aparece em **Releases** (https://github.com/waraujodev/devrunner/releases).
-6. Opcional: edite a release para complementar as notas.
-7. Opcional: atualize a versão em `package.json` e `backend/pom.xml` para a publicada, para que builds locais mostrem a versão correta.
+1. Tenha o trabalho mesclado na `main`, commitado e enviado ao GitHub. O script confere isso e para com uma explicação se faltar algo.
+2. Opcional: rode `scripts\gerar-exe.bat` e teste os executáveis da pasta `release\`.
+3. Rode `scripts\publicar.bat`. Ele:
+   1. mostra a versão atual e a última publicada;
+   2. pergunta o tipo da mudança e calcula a próxima versão:
 
-## Solução de problemas
+      | Opção | Quando | Exemplo |
+      |---|---|---|
+      | 1 — Correção | conserto de bug, sem mudança de uso | `2.0.0` → `2.0.1` |
+      | 2 — Funcionalidade | algo novo e compatível | `2.0.1` → `2.1.0` |
+      | 3 — Grande | quebra de compatibilidade (ex.: formato dos dados) | `2.1.0` → `3.0.0` |
 
-**O workflow falhou.** Abra o job em **Actions**, corrija, apague a tag e publique de novo:
-```
-git tag -d v2.1.0
-git push origin :refs/tags/v2.1.0
-git tag v2.1.0
-git push origin v2.1.0
-```
-Se a release chegou a ser criada, apague-a antes em **Releases** (o `gh release create` falha se ela já existir).
+   3. pede confirmação e grava a versão no `package.json` e no `backend/pom.xml`;
+   4. faz o commit `Versão X.Y.Z`, cria a tag `vX.Y.Z` e envia os dois ao GitHub;
+   5. abre a página do **Actions** no navegador.
+4. Aguarde o build, que leva alguns minutos. Ao terminar, a versão aparece em **Releases**, com notas geradas a partir dos commits. Se quiser, edite a release para complementar as notas.
 
-**Publiquei uma versão com defeito.** Não reaproveite o número: corrija e publique a próxima (ex.: `v2.1.1`). Se necessário, marque a release com defeito como *pre-release* ou apague-a.
+## Se o build falhar
 
-**Tag criada no commit errado.** Apague a tag local e remota e recrie no commit certo (`git tag v2.1.0 <hash>`).
+1. Abra o job com erro no **Actions** e veja o motivo.
+2. Corrija na `main`, faça o commit e envie ao GitHub.
+3. Rode `scripts\republicar.bat` e confirme a versão. Ele:
+   - apaga a release com defeito: sozinho, se o GitHub CLI (`gh`) estiver instalado, ou abrindo a página para você apagar;
+   - apaga a tag;
+   - envia a tag de novo no commit atual.
 
-**Erro de permissão ao criar a release.** Em Settings > Actions > General > Workflow permissions, marque "Read and write permissions".
+Se a versão publicada tiver defeito e já houver gente usando, não reaproveite o número: publique a próxima versão de correção.
 
-**Aviso do SmartScreen.** Esperado: os executáveis não são assinados. O README orienta o usuário ("Mais informações" -> "Executar assim mesmo").
+## Como os usuários recebem as atualizações
 
-## Visibilidade
+- **Instalado (setup.exe):**
+  - alguns segundos depois de abrir, o app verifica o GitHub e, se houver versão nova, baixa em segundo plano;
+  - quando o download termina, a barra de status mostra "Versão X disponível — Reiniciar e atualizar";
+  - ao clicar, o app pede para encerrar os comandos em execução, fecha, instala e abre na versão nova;
+  - se a pessoa não clicar, a atualização é instalada na próxima vez que o app for fechado.
+- **Portable:** a barra de status mostra "Versão X disponível — Baixar", que abre a página da release. Basta baixar o novo `portable.exe` e usar no lugar do antigo. Os dados ficam em `%APPDATA%\DevRunner` e não se perdem.
+- **Verificação manual:** em **Configurações gerais › Sobre**, o botão "Verificar atualizações" consulta na hora.
 
-Só repositório público permite que qualquer pessoa baixe a release.
+## Problemas comuns
+
+- **Erro de permissão ao criar a release:** em Settings › Actions › General › Workflow permissions, marque "Read and write permissions".
+- **Aviso do SmartScreen:** é esperado, porque os executáveis não são assinados. Clique em "Mais informações" e depois em "Executar assim mesmo".
+- **O app não vê a versão nova:** confira se a release não está marcada como *draft* ou *pre-release* e se o repositório é público.

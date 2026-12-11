@@ -12,4 +12,11 @@ contextBridge.exposeInMainWorld('devrunner', {
   salvarBackup: (nome: string, conteudo: string): Promise<boolean> =>
     ipcRenderer.invoke('devrunner:salvar-backup', nome, conteudo),
   abrirBackup: (): Promise<string | null> => ipcRenderer.invoke('devrunner:abrir-backup'),
+  atualizacaoAtual: (): Promise<unknown> => ipcRenderer.invoke('devrunner:atualizacao-atual'),
+  verificarAtualizacoes: (): Promise<unknown> => ipcRenderer.invoke('devrunner:verificar-atualizacoes'),
+  instalarAtualizacao: (): Promise<void> => ipcRenderer.invoke('devrunner:instalar-atualizacao'),
+  abrirDownload: (): Promise<void> => ipcRenderer.invoke('devrunner:abrir-download'),
+  onAtualizacao: (callback: (atualizacao: unknown) => void): void => {
+    ipcRenderer.on('devrunner:atualizacao', (_evento, atualizacao) => callback(atualizacao));
+  },
 });

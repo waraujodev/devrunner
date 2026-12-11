@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AmbienteService } from '../../core/ambiente.service';
 import { ApiService } from '../../core/api.service';
+import { AtualizacaoService } from '../../core/atualizacao.service';
 import { BackupService } from '../../core/backup.service';
 import { ConfiguracaoService } from '../../core/configuracao.service';
 import { ExecucoesService } from '../../core/execucoes.service';
@@ -49,6 +50,8 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
   protected readonly status = signal<StatusResponse | null>(null);
   protected readonly limpando = signal(false);
   protected readonly processandoBackup = signal(false);
+  protected readonly verificando = signal(false);
+  protected readonly atualizacao = inject(AtualizacaoService);
 
   /** "3.412 execuções · 1,2 GB" de todos os projetos; null enquanto carrega. */
   protected readonly resumo = signal<string | null>(null);
@@ -134,6 +137,19 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
       next: (resumo) => this.resumo.set(`${textoResumoLogs(resumo)} no total`),
       error: () => this.resumo.set(null),
     });
+  }
+
+  /** Procura versão nova; sem novidade, avisa que já está na última. */
+  protected async verificarAtualizacoes(): Promise<void> {
+    this.verificando.set(true);
+    try {
+      const nova = await this.atualizacao.verificar();
+      if (!nova) {
+        await this.dialogo.aviso('Atualizações', 'Você já está na versão mais recente (ou não foi possível consultar o GitHub).');
+      }
+    } finally {
+      this.verificando.set(false);
+    }
   }
 
   /** Gera o backup no backend e grava no arquivo escolhido no "Salvar como". */

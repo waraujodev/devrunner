@@ -33,6 +33,9 @@
     "directories": {
       "output": "release"
     },
+    "publish": [
+      { "provider": "github", "owner": "waraujodev", "repo": "devrunner" }
+    ],
     "files": [
       "package.json",
       "electron/dist/**",
@@ -40,13 +43,29 @@
       "frontend/dist/frontend/browser/**"
     ],
     "extraResources": [
-      { "from": "build/jre", "to": "jre" },
-      { "from": "backend/target/devrunner-backend.jar", "to": "backend/devrunner-backend.jar" }
+      {
+        "from": "build/jre",
+        "to": "jre"
+      },
+      {
+        "from": "backend/target/devrunner-backend.jar",
+        "to": "backend/devrunner-backend.jar"
+      }
     ],
     "win": {
       "target": [
-        { "target": "portable", "arch": ["x64"] },
-        { "target": "nsis", "arch": ["x64"] }
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "portable": {
@@ -60,5 +79,8 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

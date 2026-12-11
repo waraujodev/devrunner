@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
+import { abrirDownload, atualizacaoAtual, instalarAtualizacao, podeInstalar, verificarAtualizacoes } from './atualizacao';
 
 /** Em desenvolvimento (não empacotado) a interface vem do `ng serve` e o Java do PATH. */
 const DEV = !app.isPackaged;
@@ -62,6 +63,9 @@ async function iniciar(): Promise<void> {
       await janela.loadURL(URL_DEV);
     } else {
       await janela.loadFile(caminhoFrontend());
+      // Só no app empacotado: procura versão nova alguns segundos depois de abrir.
+      const w = janela;
+      setTimeout(() => void verificarAtualizacoes(w), 5000);
     }
   } catch (e) {
     mostrarErro((e as Error).message);
@@ -118,7 +122,8 @@ function criarJanela(): BrowserWindow {
 }
 
 /** Com comandos em execução, pede confirmação, encerra todos e só então fecha a janela. */
-async function confirmarSaida(w: BrowserWindow): Promise<void> {
+/** Pede para encerrar os comandos em execução (se houver) e então executa `aoSair` (padrão: fechar o app). */
+async function confirmarSaida(w: BrowserWindow, aoSair: () => void = () => sair(w)): Promise<void> {
   const rodando = await requisitar<ExecucaoRodando[]>('GET', '/api/execucoes/rodando');
   if (rodando.length > 0) {
     const lista = rodando.map((e) => `• ${e.projetoNome} — ${e.rotulo}`).join('\n');
@@ -135,7 +140,7 @@ async function confirmarSaida(w: BrowserWindow): Promise<void> {
     if (r.response !== 0) return;
     await requisitar('POST', '/api/execucoes/parar-todas');
   }
-  sair(w);
+  aoSair();
 }
 
 function sair(w: BrowserWindow): void {
@@ -171,6 +176,22 @@ function requisitar<T = unknown>(metodo: 'GET' | 'POST', caminho: string): Promi
 function registrarIpc(): void {
   ipcMain.on('devrunner:config', (evento) => {
     evento.returnValue = { porta, token, versao: app.getVersion() };
+  });
+  ipcMain.handle('devrunner:atualizacao-atual', () => atualizacaoAtual());
+  ipcMain.handle('devrunner:verificar-atualizacoes', async () => {
+    if (janela && !DEV) await verificarAtualizacoes(janela);
+    return atualizacaoAtual();
+  });
+  ipcMain.handle('devrunner:abrir-download', () => abrirDownload());
+  ipcMain.handle('devrunner:instalar-atualizacao', async () => {
+    if (!janela || !podeInstalar()) return;
+    const w = janela;
+    // Mesmo fluxo de fechar o app: confirma comandos rodando, encerra o backend e instala.
+    await confirmarSaida(w, () => {
+      saindo = true;
+      encerrarBackend();
+      instalarAtualizacao();
+    });
   });
   ipcMain.handle('devrunner:selecionar-pasta', async () => {
     if (!janela) return null;

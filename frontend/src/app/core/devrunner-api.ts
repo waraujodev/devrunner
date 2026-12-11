@@ -9,6 +9,21 @@ export interface DevRunnerApi {
   salvarBackup(nome: string, conteudo: string): Promise<boolean>;
   /** Abre o seletor de arquivo .json e devolve o texto; null se cancelado. */
   abrirBackup(): Promise<string | null>;
+  /** Atualização já encontrada pelo processo main, ou null. */
+  atualizacaoAtual(): Promise<Atualizacao | null>;
+  /** Procura versão nova agora (só no app empacotado). */
+  verificarAtualizacoes(): Promise<Atualizacao | null>;
+  /** Fecha o app e instala a versão já baixada (versão instalada). */
+  instalarAtualizacao(): Promise<void>;
+  /** Abre a página de download da última release (versão portable). */
+  abrirDownload(): Promise<void>;
+  onAtualizacao(callback: (atualizacao: Atualizacao) => void): void;
+}
+
+/** Versão nova disponível: `pronta` = já baixada e pronta para instalar; senão é só aviso com link (portable). */
+export interface Atualizacao {
+  versao: string;
+  pronta: boolean;
 }
 
 declare global {

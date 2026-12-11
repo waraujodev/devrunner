@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AmbienteService } from '../../core/ambiente.service';
+import { AtualizacaoService } from '../../core/atualizacao.service';
 import { ProjetosService } from '../../core/projetos.service';
 import { WebSocketService } from '../../core/websocket.service';
 import { ROTULO_ACAO, excedeLimite, formatarTamanho, resumoLogs, textoResumoLogs } from '../../features/projetos/execucao-visual';
@@ -32,6 +33,16 @@ import { TabsService } from '../tabs/tabs.service';
           <i class="codicon" [class.codicon-file]="!resumo.excedido" [class.codicon-warning]="resumo.excedido" aria-hidden="true"></i>
           {{ resumo.curto }}
         </span>
+      }
+      @if (atualizacao.disponivel(); as nova) {
+        <button
+          type="button"
+          class="atualizacao"
+          [title]="nova.pronta ? 'A nova versão já foi baixada. Reiniciar instala agora.' : 'Abre a página de download da nova versão.'"
+          (click)="atualizacao.aplicar()">
+          <i class="codicon codicon-cloud-download" aria-hidden="true"></i>
+          Versão {{ nova.versao }} disponível — {{ nova.pronta ? 'Reiniciar e atualizar' : 'Baixar' }}
+        </button>
       }
       <span class="direita">DevRunner {{ versao }}</span>
     </footer>
@@ -124,8 +135,36 @@ import { TabsService } from '../tabs/tabs.service';
       margin-left: auto;
     }
 
-    .logs + .direita {
+    .logs + .direita,
+    .atualizacao + .direita {
       margin-left: 12px;
+    }
+
+    /* Aviso de versão nova: clicável, na cor de destaque. */
+    .atualizacao {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 4px;
+      height: 20px;
+      margin-left: 12px;
+      padding: 0 8px;
+      border: none;
+      border-radius: var(--raio);
+      background: rgba(53, 116, 240, 0.16);
+      color: #8fb3ff;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(53, 116, 240, 0.28);
+      }
+    }
+
+    .atualizacao:first-child,
+    .pasta + .atualizacao {
+      margin-left: auto;
     }
 
     .execucao + .direita {
@@ -143,6 +182,7 @@ export class StatusBarComponent {
   private readonly configuracaoService = inject(ConfiguracaoService);
 
   protected readonly versao = inject(AmbienteService).versao;
+  protected readonly atualizacao = inject(AtualizacaoService);
   protected readonly icones = ICONE_TIPO_PROJETO;
   protected readonly rotulos = ROTULO_ACAO;
 

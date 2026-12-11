@@ -159,6 +159,19 @@
     <div class="campo">
       <span class="rotulo">Versão</span>
       <p class="valor">{{ status()?.versao ?? '-' }}</p>
+      @if (atualizacao.suportado) {
+        <div class="botoes-linha">
+          @if (atualizacao.disponivel(); as nova) {
+            <button type="button" class="botao primario" (click)="atualizacao.aplicar()">
+              {{ nova.pronta ? 'Reiniciar e atualizar para a ' + nova.versao : 'Baixar a versão ' + nova.versao }}
+            </button>
+          } @else {
+            <button type="button" class="botao" [disabled]="verificando()" (click)="verificarAtualizacoes()">
+              Verificar atualizações
+            </button>
+          }
+        </div>
+      }
     </div>
 
     <div class="campo">

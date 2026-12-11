@@ -68,7 +68,7 @@ Estrutura:
 backend\     Spring Boot (REST + WebSocket, SQLite)
 frontend\    Angular (interface)
 electron\    processo main, preload e tela de carregamento
-scripts\     jre.js (gera o JRE mínimo com jlink), dev.js e dev.bat (sobem o modo dev)
+scripts\     jre.js (JRE mínimo), dev.js/dev.bat (modo dev), gerar-exe.bat, publicar.bat e republicar.bat (executáveis e releases)
 docs\        ideia, PRD, SPECs e guia de publicação
 ```
 
@@ -76,7 +76,7 @@ Arquitetura: o Electron escolhe uma porta livre e gera um token a cada inicializ
 
 ## Publicar uma versão
 
-`git tag v2.0.0` e `git push origin v2.0.0`. O GitHub Actions gera os dois executáveis e cria a release. Detalhes em [docs/Publicar-versao.md](docs/Publicar-versao.md).
+Duplo clique em `scripts\publicar.bat`, na `main` atualizada. Ele pergunta o tipo da mudança, grava a versão, cria a tag e envia tudo ao GitHub; o GitHub Actions gera o instalador e o portable e cria a release. Para testar antes, use `scripts\gerar-exe.bat`; se o build falhar, use `scripts\republicar.bat`. A versão instalada do app se atualiza sozinha, e a portable avisa quando há versão nova. Detalhes em [docs/Publicar-versao.md](docs/Publicar-versao.md).
 
 ## Licença
 
