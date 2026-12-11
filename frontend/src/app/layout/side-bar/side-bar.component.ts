@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { CadastroProjetoService } from '../../features/projetos/cadastro-projeto.service';
+import { ColecaoAcoesService } from '../../features/projetos/colecao-acoes.service';
 import { ProjetoListaComponent } from '../../features/projetos/projeto-lista.component';
 
 @Component({
@@ -13,10 +13,10 @@ import { ProjetoListaComponent } from '../../features/projetos/projeto-lista.com
           <button
             type="button"
             class="acao"
-            title="Adicionar projeto"
-            aria-label="Adicionar projeto"
-            (click)="adicionarProjeto()">
-            <i class="codicon codicon-add"></i>
+            title="Nova collection"
+            aria-label="Nova collection"
+            (click)="novaColecao()">
+            <i class="codicon codicon-new-folder"></i>
           </button>
         </div>
       </header>
@@ -100,9 +100,9 @@ import { ProjetoListaComponent } from '../../features/projetos/projeto-lista.com
 })
 export class SideBarComponent {
 
-  private readonly cadastro = inject(CadastroProjetoService);
+  private readonly colecaoAcoes = inject(ColecaoAcoesService);
 
-  protected adicionarProjeto(): void {
-    void this.cadastro.iniciar();
+  protected novaColecao(): void {
+    void this.colecaoAcoes.criar();
   }
 }

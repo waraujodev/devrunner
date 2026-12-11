@@ -15,6 +15,8 @@ public class ConverterProjetoEntityToProjetoResponseDTO {
                 .id(entity.getId())
                 .nome(entity.getNome())
                 .tipo(entity.getTipo())
+                .colecaoId(entity.getColecao() == null ? null : entity.getColecao().getId())
+                .ordem(entity.getOrdem())
                 .pasta(entity.getPasta())
                 .jdk(entity.getJdk())
                 .javaOpts(entity.getJavaOpts())

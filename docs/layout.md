@@ -20,7 +20,7 @@ AE = Barra de atividades     FD = Barra de ferramentas
 | Nome | Posição | Conteúdo | Componente |
 |---|---|---|---|
 | Barra de atividades | borda esquerda | ícones Projetos e Configuração | `app-activity-bar` |
-| Painel esquerdo | ao lado da barra de atividades | lista de projetos | `app-side-bar` |
+| Painel esquerdo | ao lado da barra de atividades | collections com os projetos (arrastar para mover/reordenar) | `app-side-bar` |
 | Faixa de abas | topo do centro | abas abertas | `.faixa` em `app-tabs` |
 | Terminal | centro | saída das execuções (ou a tela de configurações do projeto) | `app-terminal` em `app-projeto-aba` |
 | Painel direito | ao lado da barra de ferramentas | Ações, Maven, npm ou Histórico (um por vez) | `app-acoes-painel`, `app-maven-painel`, `app-npm-painel`, `app-historico-painel` |

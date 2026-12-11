@@ -21,8 +21,8 @@
 - RF-04 — Tela de carregamento enquanto o backend inicia. Critério de aceite: a interface só fica utilizável após o backend responder; se ele não iniciar, mostra mensagem de erro com o motivo.
 
 ### Projetos
-- RF-05 — Lista de projetos na coluna Projetos. Critério de aceite: cada item mostra nome, ícone do tipo (java/angular), indicador animado quando há processo rodando, cor da última execução (OK / erro / interrompido) e tooltip com pasta e última execução.
-- RF-06 — Cadastro pelo botão `+`. Critério de aceite: abre o seletor de pasta do Windows; detecta o tipo por `pom.xml` / `package.json`; se houver os dois, pergunta o tipo; se não houver nenhum, recusa com mensagem; sugere o nome da pasta; ao salvar, o projeto aparece na lista e sua aba é aberta.
+- RF-05 — Projetos agrupados em collections no painel esquerdo (como as collections do Bruno). Critério de aceite: todo projeto pertence a uma collection; o botão do cabeçalho cria collection; cada collection tem Adicionar projeto, Renomear e Excluir (só vazia e nunca a única); recolher/expandir fica salvo; arrastar e soltar move projeto entre collections, reordena projetos dentro da collection e reordena as collections. Cada item de projeto mostra nome, ícone do tipo (java/angular), indicador animado quando há processo rodando, cor da última execução (OK / erro / interrompido) e tooltip com pasta e última execução.
+- RF-06 — Cadastro pelo "Adicionar projeto" da collection (o projeto entra no fim dela). Critério de aceite: abre o seletor de pasta do Windows; detecta o tipo por `pom.xml` / `package.json`; se houver os dois, pergunta o tipo; se não houver nenhum, recusa com mensagem; sugere o nome da pasta; ao salvar, o projeto aparece na lista e sua aba é aberta.
 - RF-07 — Configurações do projeto (painel Ações > Configurações do projeto). Critério de aceite: formulário com nome e pasta (todos); JDK, opções da JVM, pasta do Maven e settings.xml (Java; vazios = os das Configurações gerais); opções do npm install, do npm run build e do serve (Angular); salvar aplica as validações da RN-05 e atualiza lista e aba. Valores ajustados durante o uso (passos/objetivos marcados, maxsockets, portas, script) não ficam neste formulário: são gravados pelos próprios painéis (RF-09, RF-10).
 - RF-08 — Excluir projeto (no formulário do projeto e no menu de contexto da lista). Critério de aceite: pede confirmação; pergunta se apaga histórico e logs; remove da lista e fecha a aba; a pasta do projeto não é tocada.
 
@@ -77,9 +77,10 @@
 
 ## Modelo de dados (entidades e relacionamentos)
 - **ConfiguracaoGlobal** (registro único): pastaMaven, settingsXml, jdkPadrao, javaOptsPadrao.
-- **Projeto**: id, nome, tipo (JAVA | ANGULAR), pasta, jdk, javaOpts, pastaMaven, settingsXml, mavenObjetivos, mavenPularTestes, installMaxsockets, installOpts, buildOpts, servePort, serveOpts, npmPassos, npmScript, npmScriptPorta, dataCadastro.
+- **Colecao**: id, nome (único), ordem, recolhida. Na primeira inicialização com collections é criada a "Geral" com os projetos existentes.
+- **Projeto**: id, nome, tipo (JAVA | ANGULAR), colecao, ordem, pasta, jdk, javaOpts, pastaMaven, settingsXml, mavenObjetivos, mavenPularTestes, installMaxsockets, installOpts, buildOpts, servePort, serveOpts, npmPassos, npmScript, npmScriptPorta, dataCadastro.
 - **Execucao**: id, projeto, acao, comando, pasta, inicio, fim, codigoSaida, status (RODANDO | OK | ERRO | INTERROMPIDO), caminhoLog.
-- Projeto 1:N Execucao.
+- Colecao 1:N Projeto; Projeto 1:N Execucao.
 
 ## Fora de escopo
 - Migração dos dados da v1.

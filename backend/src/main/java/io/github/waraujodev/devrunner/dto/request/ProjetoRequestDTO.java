@@ -27,4 +27,7 @@ public class ProjetoRequestDTO {
 
     @Size(max = 1000, message = "A pasta do projeto deve ter no máximo 1000 caracteres")
     private String pasta;
+
+    @NotNull(message = "A collection do projeto é obrigatória")
+    private Long colecaoId;
 }

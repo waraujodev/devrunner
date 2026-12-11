@@ -2,10 +2,97 @@
   display: block;
 }
 
+.arvore,
 .lista {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Linha da collection: chevron + nome; o + aparece ao passar o mouse. */
+.colecao {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px 0 4px;
+  color: var(--cor-texto-cabecalho);
+  font-weight: bold;
+  font-size: 11px;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cor-hover-lista);
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--cor-destaque);
+    outline-offset: -1px;
+  }
+
+  .chevron {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  .nome {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .acao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: auto;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    visibility: hidden;
+
+    &:hover {
+      background: rgba(90, 93, 94, 0.31);
+    }
+
+    &:focus-visible {
+      visibility: visible;
+    }
+  }
+
+  &:hover .acao {
+    visibility: visible;
+  }
+}
+
+.vazio {
+  padding: 2px 8px 4px 24px;
+  color: var(--cor-texto-inativo);
+  font-size: 12px;
+
+  .link {
+    margin-left: 4px;
+    font-size: 12px;
+  }
+}
+
+/* Indicadores de onde o item arrastado vai cair. */
+.alvo-antes {
+  box-shadow: inset 0 2px 0 var(--cor-destaque);
+}
+
+.alvo-depois {
+  box-shadow: inset 0 -2px 0 var(--cor-destaque);
+}
+
+.alvo-dentro {
+  outline: 1px solid var(--cor-destaque);
+  outline-offset: -1px;
 }
 
 .item {
@@ -14,7 +101,7 @@
   gap: 6px;
   width: 100%;
   height: 22px;
-  padding: 0 8px 0 20px;
+  padding: 0 8px 0 24px;
   border: none;
   background: transparent;
   text-align: left;

@@ -27,6 +27,7 @@ import io.github.waraujodev.devrunner.model.MavenObjetivo;
 import io.github.waraujodev.devrunner.model.NpmPasso;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.TipoProjeto;
+import io.github.waraujodev.devrunner.repository.ColecaoRepository;
 import io.github.waraujodev.devrunner.repository.ExecucaoRepository;
 import io.github.waraujodev.devrunner.repository.ProjetoRepository;
 import io.github.waraujodev.devrunner.service.converter.ConverterExecucaoEntityToExecucaoResponseDTO;
@@ -47,6 +48,7 @@ public class ProjetoService {
     private static final String SERVE_PORT_PADRAO_ANGULAR = "4201";
 
     private final ProjetoRepository projetoRepository;
+    private final ColecaoRepository colecaoRepository;
     private final ExecucaoRepository execucaoRepository;
     private final ConverterProjetoEntityToProjetoResponseDTO converterProjeto;
     private final ConverterExecucaoEntityToExecucaoResponseDTO converterExecucao;
@@ -140,6 +142,10 @@ public class ProjetoService {
         projeto.setPasta(pasta);
         projeto.setInstallMaxsockets(angular ? MAXSOCKETS_PADRAO_ANGULAR : "");
         projeto.setServePort(angular ? SERVE_PORT_PADRAO_ANGULAR : "");
+        projeto.setColecao(colecaoRepository.findById(request.getColecaoId())
+                .orElseThrow(() -> new NaoEncontradoException("Collection não encontrada.")));
+        projeto.setOrdem(projetoRepository.findByColecaoId(request.getColecaoId()).stream()
+                .mapToInt(ProjetoEntity::getOrdem).max().orElse(-1) + 1);
         projeto.setDataCadastro(LocalDateTime.now());
         ProjetoResponseDTO response = converterProjeto.converter(projetoRepository.save(projeto), null);
 

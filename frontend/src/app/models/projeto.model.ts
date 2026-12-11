@@ -37,6 +37,9 @@ export interface Projeto {
   id: number;
   nome: string;
   tipo: TipoProjeto;
+  colecaoId: number;
+  /** Posição dentro da collection. */
+  ordem: number;
   pasta: string;
   jdk: string;
   javaOpts: string;
@@ -67,6 +70,7 @@ export interface ProjetoRequest {
   nome: string;
   tipo: TipoProjeto;
   pasta: string;
+  colecaoId: number;
 }
 
 /** Resposta de POST /api/projetos/detectar. */

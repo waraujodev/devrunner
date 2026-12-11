@@ -19,7 +19,8 @@ export class CadastroProjetoService {
   private readonly dialogo = inject(DialogoService);
   private readonly tabs = inject(TabsService);
 
-  async iniciar(): Promise<void> {
+  /** Cadastra um projeto dentro da collection informada. */
+  async iniciar(colecaoId: number): Promise<void> {
     const pasta = await this.ambiente.selecionarPasta();
     if (!pasta) {
       return;
@@ -38,7 +39,7 @@ export class CadastroProjetoService {
       return;
     }
 
-    const projeto = await this.criarComNome(deteccao, tipo);
+    const projeto = await this.criarComNome(deteccao, tipo, colecaoId);
     if (projeto) {
       this.tabs.abrir(abaDoProjeto(projeto));
     }
@@ -59,7 +60,7 @@ export class CadastroProjetoService {
   }
 
   /** Pede o nome e cria o projeto; um erro do backend fica no próprio diálogo para correção. */
-  private async criarComNome(deteccao: DeteccaoProjeto, tipo: TipoProjeto): Promise<Projeto | null> {
+  private async criarComNome(deteccao: DeteccaoProjeto, tipo: TipoProjeto, colecaoId: number): Promise<Projeto | null> {
     const resultado: { projeto: Projeto | null } = { projeto: null };
 
     const nome = await this.dialogo.entrada(
@@ -73,7 +74,7 @@ export class CadastroProjetoService {
         }
         try {
           resultado.projeto = await firstValueFrom(
-            this.projetosService.criar({ nome: nomeInformado, tipo, pasta: deteccao.pasta }),
+            this.projetosService.criar({ nome: nomeInformado, tipo, pasta: deteccao.pasta, colecaoId }),
           );
           return null;
         } catch (erro) {

@@ -26,6 +26,11 @@ public class ProjetoResponseDTO {
 
     private TipoProjeto tipo;
 
+    private Long colecaoId;
+
+    /** Posição dentro da collection. */
+    private int ordem;
+
     private String pasta;
 
     private String jdk;

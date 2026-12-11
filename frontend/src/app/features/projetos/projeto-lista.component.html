@@ -1,44 +1,91 @@
 @if (erro()) {
   <p class="aviso erro">{{ erro() }}</p>
-} @else if (carregado() && projetos().length === 0) {
-  <div class="aviso">
-    <p>Nenhum projeto cadastrado.</p>
-    <button type="button" class="link" (click)="adicionar()">Adicionar projeto</button>
-  </div>
-} @else {
-  <ul class="lista">
-    @for (projeto of projetos(); track projeto.id) {
+} @else if (carregado()) {
+  <ul class="arvore" (drop)="soltar($event)">
+    @for (grupo of grupos(); track grupo.colecao.id) {
       <li>
-        <button
-          type="button"
-          class="item"
-          [class.ativo]="'projeto-' + projeto.id === ativaId()"
-          [title]="tooltip(projeto)"
-          (click)="abrir(projeto)"
-          (contextmenu)="abrirMenu($event, projeto)">
-          <i class="codicon {{ icones[projeto.tipo] }} icone" aria-hidden="true"></i>
-          <span class="nome">{{ projeto.nome }}</span>
-          @if (projeto.ultimaExecucao; as execucao) {
-            @if (execucao.status === 'RODANDO') {
-              <i class="codicon codicon-debug-start status status-rodando" aria-hidden="true"></i>
-            } @else {
-              <i
-                class="codicon codicon-circle-filled status bolinha"
-                [class.status-ok]="execucao.status === 'OK'"
-                [class.status-erro]="execucao.status === 'ERRO'"
-                [class.status-interrompido]="execucao.status === 'INTERROMPIDO'"
-                aria-hidden="true"></i>
+        <div
+          class="colecao {{ classeAlvo('colecao', grupo.colecao.id) }}"
+          role="button"
+          tabindex="0"
+          draggable="true"
+          [attr.aria-expanded]="!grupo.colecao.recolhida"
+          [title]="grupo.colecao.nome"
+          (click)="alternar(grupo.colecao)"
+          (keydown.enter)="alternar(grupo.colecao)"
+          (contextmenu)="abrirMenuColecao($event, grupo.colecao)"
+          (dragstart)="iniciarArrasto($event, { tipo: 'colecao', id: grupo.colecao.id })"
+          (dragend)="terminarArrasto()"
+          (dragover)="sobreColecao($event, grupo.colecao)">
+          <i
+            class="codicon chevron"
+            [class.codicon-chevron-right]="grupo.colecao.recolhida"
+            [class.codicon-chevron-down]="!grupo.colecao.recolhida"
+            aria-hidden="true"></i>
+          <span class="nome">{{ grupo.colecao.nome }}</span>
+          <button
+            type="button"
+            class="acao"
+            title="Adicionar projeto"
+            [attr.aria-label]="'Adicionar projeto em ' + grupo.colecao.nome"
+            (click)="adicionar(grupo.colecao, $event)">
+            <i class="codicon codicon-add"></i>
+          </button>
+        </div>
+
+        @if (!grupo.colecao.recolhida) {
+          <ul class="lista">
+            @for (projeto of grupo.projetos; track projeto.id) {
+              <li>
+                <button
+                  type="button"
+                  class="item {{ classeAlvo('projeto', projeto.id) }}"
+                  draggable="true"
+                  [class.ativo]="'projeto-' + projeto.id === ativaId()"
+                  [title]="tooltip(projeto)"
+                  (click)="abrir(projeto)"
+                  (contextmenu)="abrirMenuProjeto($event, projeto)"
+                  (dragstart)="iniciarArrasto($event, { tipo: 'projeto', id: projeto.id })"
+                  (dragend)="terminarArrasto()"
+                  (dragover)="sobreProjeto($event, projeto)">
+                  <i class="codicon {{ icones[projeto.tipo] }} icone" aria-hidden="true"></i>
+                  <span class="nome">{{ projeto.nome }}</span>
+                  @if (projeto.ultimaExecucao; as execucao) {
+                    @if (execucao.status === 'RODANDO') {
+                      <i class="codicon codicon-debug-start status status-rodando" aria-hidden="true"></i>
+                    } @else {
+                      <i
+                        class="codicon codicon-circle-filled status bolinha"
+                        [class.status-ok]="execucao.status === 'OK'"
+                        [class.status-erro]="execucao.status === 'ERRO'"
+                        [class.status-interrompido]="execucao.status === 'INTERROMPIDO'"
+                        aria-hidden="true"></i>
+                    }
+                  }
+                </button>
+              </li>
+            } @empty {
+              <li class="vazio">
+                Nenhum projeto.
+                <button type="button" class="link" (click)="adicionar(grupo.colecao)">Adicionar projeto</button>
+              </li>
             }
-          }
-        </button>
+          </ul>
+        }
       </li>
     }
   </ul>
 }
 
 @if (menu(); as aberto) {
-  <div class="menu" role="menu" [attr.aria-label]="'Ações de ' + aberto.projeto.nome" [style.left.px]="aberto.x" [style.top.px]="aberto.y">
-    <button type="button" class="opcao" role="menuitem" (click)="abrirDoMenu(aberto.projeto)">Abrir</button>
-    <button type="button" class="opcao" role="menuitem" (click)="excluirDoMenu(aberto.projeto)">Excluir projeto</button>
+  <div class="menu" role="menu" [style.left.px]="aberto.x" [style.top.px]="aberto.y">
+    @if (aberto.tipo === 'projeto') {
+      <button type="button" class="opcao" role="menuitem" (click)="abrirDoMenu(aberto.projeto)">Abrir</button>
+      <button type="button" class="opcao" role="menuitem" (click)="excluirDoMenu(aberto.projeto)">Excluir projeto</button>
+    } @else {
+      <button type="button" class="opcao" role="menuitem" (click)="adicionarDoMenu(aberto.colecao)">Adicionar projeto</button>
+      <button type="button" class="opcao" role="menuitem" (click)="renomearDoMenu(aberto.colecao)">Renomear</button>
+      <button type="button" class="opcao" role="menuitem" (click)="excluirColecaoDoMenu(aberto.colecao)">Excluir collection</button>
+    }
   </div>
 }
