@@ -82,9 +82,12 @@ public class ComandoService {
         return opts.isEmpty() ? limpo(config.getJavaOptsPadrao()) : opts;
     }
 
+    /** Maven configurado ou, se vazio, o mvn do PATH; -s só quando há settings.xml configurado. */
     private String maven(ConfiguracaoGlobalEntity config, String goals) {
-        return juntar(aspas(limpo(config.getPastaMaven()) + "\\bin\\mvn.cmd"), "-s",
-                aspas(limpo(config.getSettingsXml())), goals);
+        String pasta = limpo(config.getPastaMaven());
+        String settings = limpo(config.getSettingsXml());
+        String executavel = pasta.isEmpty() ? "mvn" : aspas(pasta + "\\bin\\mvn.cmd");
+        return juntar(executavel, settings.isEmpty() ? "" : "-s " + aspas(settings), goals);
     }
 
     private String serve(ProjetoEntity projeto, String dist, String porta) {

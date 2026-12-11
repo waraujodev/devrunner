@@ -228,11 +228,15 @@ public class AcaoService {
         }
     }
 
+    /**
+     * Pasta do Maven e settings.xml são opcionais: vazios, usa o mvn do PATH e o settings padrão do Maven.
+     * Preenchidos, precisam ser válidos.
+     */
     private void validarConfiguracaoMaven(ConfiguracaoGlobalEntity config) {
         String orientacao = " Configure na aba Configuração.";
-        if (limpo(config.getPastaMaven()).isEmpty() || limpo(config.getSettingsXml()).isEmpty()) {
-            throw new NegocioException("A pasta do Maven e o settings.xml precisam estar configurados."
-                    + orientacao);
+        if (limpo(config.getPastaMaven()).isEmpty() && !existeNoPath("mvn")) {
+            throw new NegocioException("Maven não encontrado no PATH. Configure a pasta do Maven na aba "
+                    + "Configuração ou adicione o Maven ao PATH.");
         }
         try {
             CaminhoUtil.validarMaven(config.getPastaMaven());
@@ -307,9 +311,16 @@ public class AcaoService {
     }
 
     private void validarServeInstalado() {
+        if (!existeNoPath("serve")) {
+            throw new NegocioException("O serve não está instalado. Use a ação Instalar serve global.");
+        }
+    }
+
+    /** Verifica com "where" se o programa é encontrado no PATH do ambiente. */
+    private boolean existeNoPath(String programa) {
         boolean instalado;
         try {
-            Process processo = new ProcessBuilder("cmd", "/c", "where", "serve")
+            Process processo = new ProcessBuilder("cmd", "/c", "where", programa)
                     .redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                     .start();
@@ -326,9 +337,7 @@ public class AcaoService {
             Thread.currentThread().interrupt();
             instalado = false;
         }
-        if (!instalado) {
-            throw new NegocioException("O serve não está instalado. Use a ação Instalar serve global.");
-        }
+        return instalado;
     }
 
     private String limpo(String valor) {

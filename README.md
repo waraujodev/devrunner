@@ -27,6 +27,7 @@ A versão de terminal (v1) continua disponível na release `v1.0.0`.
   - Engrenagem: configurações do projeto (nome, pasta, JDK, java.opts, install.maxsockets, install.opts, build.opts, serve.port, serve.opts), limpar logs do projeto e excluir o projeto.
   - Só um comando por vez em cada projeto; projetos diferentes rodam em paralelo.
 - **Configuração** (ícone de engrenagem na base da barra): pasta do Maven, settings.xml, JDK padrão, java.opts padrão, limpar logs de todos os projetos e a versão do app.
+  - Campos vazios usam o ambiente: sem pasta do Maven, o `mvn` do PATH; sem settings.xml, o settings padrão do Maven; sem JDK (no projeto e no padrão), o `JAVA_HOME`/PATH do Windows.
 - Fechar uma aba ou o app com comando em execução pede confirmação e encerra os processos.
 
 ## Dados

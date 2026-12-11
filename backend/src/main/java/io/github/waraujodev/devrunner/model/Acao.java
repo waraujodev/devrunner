@@ -25,7 +25,7 @@ public enum Acao {
     private final String rotulo;
     private final TipoProjeto tipo;
 
-    /** Ações que rodam o Maven e exigem pastaMaven e settingsXml configurados. */
+    /** Ações que rodam o Maven (configurado na aba Configuração ou o do PATH). */
     public boolean isMaven() {
         return tipo == TipoProjeto.JAVA && this != JAVA_RUN;
     }
