@@ -38,7 +38,7 @@ xcopy /E /I <pasta-do-repositorio>\config %USERPROFILE%\.devrunner\config
 xcopy /E /I <pasta-do-repositorio>\logs   %USERPROFILE%\.devrunner\logs
 ```
 
-Depois apague `config\config.properties`, `config\projetos.ini` e `logs\` do repositorio: eles nao sao mais ignorados pelo `.gitignore` e poderiam ser versionados por engano.
+Depois, se quiser, apague `config\config.properties`, `config\projetos.ini` e `logs\` do repositorio (o `.gitignore` continua ignorando esses arquivos).
 
 ## config.properties
 

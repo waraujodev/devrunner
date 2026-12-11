@@ -1,6 +1,11 @@
 # Build Maven
 target/
 
+# Dados locais do DevRunner (versoes antigas ou DEVRUNNER_HOME apontando para o repositorio)
+logs/
+config/config.properties
+config/projetos.ini
+
 # Backups
 *.bak
 
