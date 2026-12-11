@@ -157,12 +157,14 @@ public class ProjetoService {
         String nome = validarNome(request.getNome(), id);
         String pasta = validarPasta(request.getPasta(), projeto.getTipo(), id);
         String jdk = CaminhoUtil.validarJdk(request.getJdk());
+        String pastaMaven = CaminhoUtil.validarMaven(request.getPastaMaven());
         String settingsXml = CaminhoUtil.validarSettingsXml(request.getSettingsXml());
 
         projeto.setNome(nome);
         projeto.setPasta(pasta);
         projeto.setJdk(jdk);
         projeto.setJavaOpts(validarOpts(request.getJavaOpts(), "opções da JVM"));
+        projeto.setPastaMaven(pastaMaven);
         projeto.setSettingsXml(settingsXml);
         projeto.setInstallOpts(validarOpts(request.getInstallOpts(), "opções do npm install"));
         projeto.setBuildOpts(validarOpts(request.getBuildOpts(), "opções do npm run build"));

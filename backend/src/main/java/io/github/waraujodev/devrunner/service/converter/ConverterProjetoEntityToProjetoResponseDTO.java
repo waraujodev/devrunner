@@ -18,6 +18,7 @@ public class ConverterProjetoEntityToProjetoResponseDTO {
                 .pasta(entity.getPasta())
                 .jdk(entity.getJdk())
                 .javaOpts(entity.getJavaOpts())
+                .pastaMaven(entity.getPastaMaven())
                 .settingsXml(entity.getSettingsXml())
                 .installMaxsockets(entity.getInstallMaxsockets())
                 .installOpts(entity.getInstallOpts())

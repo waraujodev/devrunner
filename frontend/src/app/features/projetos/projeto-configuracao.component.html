@@ -100,6 +100,31 @@
         <h2 class="titulo-secao">Maven</h2>
 
         <div class="campo">
+          <label class="rotulo" for="pastaMaven">Pasta do Maven</label>
+          <p class="descricao" id="pastaMaven-descricao">
+            Maven usado só por este projeto (a pasta que contém bin\mvn.cmd). Vazio = o das Configurações gerais.
+          </p>
+          <div class="linha-input">
+            <input
+              id="pastaMaven"
+              class="input"
+              type="text"
+              formControlName="pastaMaven"
+              spellcheck="false"
+              [placeholder]="placeholderPastaMaven()"
+              aria-describedby="pastaMaven-descricao" />
+            <button
+              type="button"
+              class="botao-icone"
+              title="Selecionar pasta"
+              aria-label="Selecionar pasta do Maven"
+              (click)="selecionarPasta('pastaMaven')">
+              <i class="codicon codicon-folder-opened"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="campo">
           <label class="rotulo" for="settingsXml">settings.xml</label>
           <p class="descricao" id="settingsXml-descricao">
             settings.xml usado só por este projeto (painel Maven e Spring Boot run). Vazio = o das Configurações gerais.

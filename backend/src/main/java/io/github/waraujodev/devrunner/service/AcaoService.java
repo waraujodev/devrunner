@@ -277,12 +277,13 @@ public class AcaoService {
      */
     private void validarConfiguracaoMaven(ProjetoEntity projeto, ConfiguracaoGlobalEntity config) {
         String orientacao = " Confira as Configurações gerais ou as do projeto.";
-        if (limpo(config.getPastaMaven()).isEmpty() && !existeNoPath("mvn")) {
-            throw new NegocioException("Maven não encontrado no PATH. Configure a pasta do Maven na aba "
-                    + "Configuração ou adicione o Maven ao PATH.");
+        String pastaMaven = comandoService.pastaMavenEfetiva(projeto, config);
+        if (pastaMaven.isEmpty() && !existeNoPath("mvn")) {
+            throw new NegocioException("Maven não encontrado no PATH. Configure a pasta do Maven nas "
+                    + "Configurações gerais ou nas do projeto, ou adicione o Maven ao PATH.");
         }
         try {
-            CaminhoUtil.validarMaven(config.getPastaMaven());
+            CaminhoUtil.validarMaven(pastaMaven);
             CaminhoUtil.validarSettingsXml(comandoService.settingsXmlEfetivo(projeto, config));
         } catch (NegocioException ex) {
             throw new NegocioException(ex.getMessage() + orientacao);

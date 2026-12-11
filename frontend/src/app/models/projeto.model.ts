@@ -40,6 +40,8 @@ export interface Projeto {
   pasta: string;
   jdk: string;
   javaOpts: string;
+  /** Pasta do Maven só deste projeto; "" = a das Configurações gerais. */
+  pastaMaven: string;
   /** settings.xml do Maven só deste projeto; "" = o das Configurações gerais. */
   settingsXml: string;
   installMaxsockets: string;
@@ -83,6 +85,7 @@ export interface ProjetoAtualizarRequest {
   pasta: string;
   jdk: string;
   javaOpts: string;
+  pastaMaven: string;
   settingsXml: string;
   installOpts: string;
   buildOpts: string;

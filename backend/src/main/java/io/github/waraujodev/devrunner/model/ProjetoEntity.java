@@ -42,6 +42,10 @@ public class ProjetoEntity {
     @Column(nullable = false)
     private String javaOpts = "";
 
+    /** Pasta do Maven só deste projeto; "" = a das Configurações gerais. */
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String pastaMaven = "";
+
     /** settings.xml do Maven só deste projeto; "" = o das Configurações gerais. */
     @Column(nullable = false, columnDefinition = "varchar(255) default ''")
     private String settingsXml = "";

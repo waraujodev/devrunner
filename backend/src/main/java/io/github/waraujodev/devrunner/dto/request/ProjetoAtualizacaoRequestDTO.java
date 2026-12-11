@@ -30,6 +30,10 @@ public class ProjetoAtualizacaoRequestDTO {
     @Size(max = 2000, message = "As opções da JVM devem ter no máximo 2000 caracteres")
     private String javaOpts;
 
+    /** Pasta do Maven só deste projeto (Java); vazio = a das Configurações gerais. */
+    @Size(max = 1000, message = "A pasta do Maven deve ter no máximo 1000 caracteres")
+    private String pastaMaven;
+
     /** settings.xml do Maven só deste projeto (Java); vazio = o das Configurações gerais. */
     @Size(max = 1000, message = "O caminho do settings.xml deve ter no máximo 1000 caracteres")
     private String settingsXml;

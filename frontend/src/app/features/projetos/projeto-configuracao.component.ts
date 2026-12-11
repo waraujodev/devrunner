@@ -24,7 +24,7 @@ import { textoLimpezaLogs } from './execucao-visual';
 import { ExclusaoProjetoService } from './exclusao-projeto.service';
 import { ICONE_TIPO_PROJETO } from './projeto-visual';
 
-type CampoPasta = 'pasta' | 'jdk';
+type CampoPasta = 'pasta' | 'jdk' | 'pastaMaven';
 
 const TEMPO_MENSAGEM_SUCESSO_MS = 3000;
 
@@ -59,13 +59,14 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
     pasta: [''],
     jdk: [''],
     javaOpts: [''],
+    pastaMaven: [''],
     settingsXml: [''],
     installOpts: [''],
     buildOpts: [''],
     serveOpts: [''],
   });
 
-  /** Configurações gerais, para os placeholders de JDK, opções da JVM e settings.xml. */
+  /** Configurações gerais, para os placeholders de JDK, opções da JVM, pasta do Maven e settings.xml. */
   protected readonly global = signal<ConfiguracaoGlobal | null>(null);
 
   protected readonly salvando = signal(false);
@@ -129,6 +130,7 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
       pasta: valores.pasta.trim(),
       jdk: valores.jdk.trim(),
       javaOpts: valores.javaOpts.trim(),
+      pastaMaven: valores.pastaMaven.trim(),
       settingsXml: valores.settingsXml.trim(),
       installOpts: valores.installOpts.trim(),
       buildOpts: valores.buildOpts.trim(),
@@ -182,6 +184,10 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
     return this.global()?.javaOptsPadrao ?? '';
   }
 
+  protected placeholderPastaMaven(): string {
+    return this.global()?.pastaMaven || 'mvn do PATH';
+  }
+
   protected placeholderSettingsXml(): string {
     return this.global()?.settingsXml || 'settings padrão do Maven';
   }
@@ -192,6 +198,7 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
       pasta: projeto.pasta,
       jdk: projeto.jdk,
       javaOpts: projeto.javaOpts,
+      pastaMaven: projeto.pastaMaven,
       settingsXml: projeto.settingsXml,
       installOpts: projeto.installOpts,
       buildOpts: projeto.buildOpts,

@@ -96,9 +96,15 @@ public class ComandoService {
         return doProjeto.isEmpty() ? limpo(config.getSettingsXml()) : doProjeto;
     }
 
-    /** Maven configurado ou, se vazio, o mvn do PATH; -s só quando há settings.xml efetivo. */
+    /** Pasta do Maven efetiva: a do projeto, senão a das Configurações gerais, senão "" (mvn do PATH). */
+    public String pastaMavenEfetiva(ProjetoEntity projeto, ConfiguracaoGlobalEntity config) {
+        String doProjeto = limpo(projeto.getPastaMaven());
+        return doProjeto.isEmpty() ? limpo(config.getPastaMaven()) : doProjeto;
+    }
+
+    /** Maven efetivo ou, se vazio, o mvn do PATH; -s só quando há settings.xml efetivo. */
     private String maven(ProjetoEntity projeto, ConfiguracaoGlobalEntity config, String goals) {
-        String pasta = limpo(config.getPastaMaven());
+        String pasta = pastaMavenEfetiva(projeto, config);
         String settings = settingsXmlEfetivo(projeto, config);
         String executavel = pasta.isEmpty() ? "mvn" : aspas(pasta + "\\bin\\mvn.cmd");
         return juntar(executavel, settings.isEmpty() ? "" : "-s " + aspas(settings), goals);
