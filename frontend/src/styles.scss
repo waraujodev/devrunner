@@ -1,0 +1,61 @@
+/* Tema global inspirado no VS Code Dark+. Os ícones (codicons) vêm do angular.json. */
+
+:root {
+  --cor-fundo-editor: #1e1e1e;
+  --cor-side-bar: #252526;
+  --cor-activity-bar: #333333;
+  --cor-aba: #2d2d2d;
+  --cor-aba-ativa: #1e1e1e;
+  --cor-borda: #3c3c3c;
+  --cor-texto: #cccccc;
+  --cor-texto-inativo: #858585;
+  --cor-texto-cabecalho: #bbbbbb;
+  --cor-destaque: #007acc;
+  --cor-hover-lista: #2a2d2e;
+  --cor-selecao: #37373d;
+  --cor-erro: #f14c4c;
+  --cor-sucesso: #89d185;
+  --cor-aviso: #cca700;
+  --cor-input: #3c3c3c;
+  --cor-botao: #0e639c;
+  --cor-botao-hover: #1177bb;
+
+  --fonte: 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono: Consolas, 'Courier New', monospace;
+  --tamanho-fonte: 13px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--cor-fundo-editor);
+  color: var(--cor-texto);
+  font-family: var(--fonte);
+  font-size: var(--tamanho-fonte);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 1px solid var(--cor-destaque);
+  outline-offset: -1px;
+}
+
+/* Garante que [hidden] esconda mesmo elementos com display definido no componente. */
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,45 @@
+@if (tabs.abas().length === 0) {
+  <div class="vazio">Selecione um projeto</div>
+} @else {
+  <div class="faixa" role="tablist">
+    @for (aba of tabs.abas(); track aba.id) {
+      <div
+        class="aba"
+        role="tab"
+        tabindex="0"
+        [class.ativa]="aba.id === tabs.ativaId()"
+        [attr.aria-selected]="aba.id === tabs.ativaId()"
+        [title]="aba.titulo"
+        (click)="tabs.ativar(aba.id)"
+        (keydown.enter)="tabs.ativar(aba.id)">
+        <i class="codicon {{ aba.icone }} icone"></i>
+        <span class="titulo">{{ aba.titulo }}</span>
+        <button
+          type="button"
+          class="fechar"
+          title="Fechar"
+          [attr.aria-label]="'Fechar ' + aba.titulo"
+          (click)="fechar($event, aba.id)">
+          <i class="codicon codicon-close"></i>
+        </button>
+      </div>
+    }
+  </div>
+}
+
+<!-- Todas as abas ficam renderizadas; as inativas só são escondidas, para preservar o estado (ex.: terminal). -->
+<div class="conteudo" [hidden]="tabs.abas().length === 0">
+  @for (aba of tabs.abas(); track aba.id) {
+    <div class="painel" role="tabpanel" [hidden]="aba.id !== tabs.ativaId()">
+      @switch (aba.tipo) {
+        @case ('configuracao') {
+          <app-configuracao />
+        }
+        @case ('projeto') {
+          <!-- O componente do projeto entra nas próximas SPECs. -->
+          <div class="vazio">{{ aba.titulo }}</div>
+        }
+      }
+    </div>
+  }
+</div>

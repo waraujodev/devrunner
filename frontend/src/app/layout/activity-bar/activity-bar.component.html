@@ -1,0 +1,23 @@
+<nav class="activity-bar" aria-label="Barra de atividades">
+  <button
+    type="button"
+    class="item"
+    [class.ativo]="projetosAtivo()"
+    title="Projetos"
+    aria-label="Projetos"
+    [attr.aria-pressed]="projetosAtivo()"
+    (click)="projetosClicado.emit()">
+    <i class="codicon codicon-files"></i>
+  </button>
+
+  <button
+    type="button"
+    class="item base"
+    [class.ativo]="configuracaoAtivo()"
+    title="Configuração"
+    aria-label="Configuração"
+    [attr.aria-pressed]="configuracaoAtivo()"
+    (click)="configuracaoClicado.emit()">
+    <i class="codicon codicon-settings-gear"></i>
+  </button>
+</nav>

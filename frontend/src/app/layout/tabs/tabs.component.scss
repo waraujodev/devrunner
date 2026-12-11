@@ -1,0 +1,105 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--cor-fundo-editor);
+}
+
+.vazio {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--cor-texto-inativo);
+}
+
+.faixa {
+  display: flex;
+  flex-shrink: 0;
+  height: 35px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--cor-side-bar);
+
+  &::-webkit-scrollbar {
+    height: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(121, 121, 121, 0.4);
+  }
+}
+
+.aba {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 0 6px 0 10px;
+  border-top: 1px solid transparent;
+  border-right: 1px solid var(--cor-side-bar);
+  background: var(--cor-aba);
+  color: var(--cor-texto-inativo);
+  cursor: pointer;
+  user-select: none;
+
+  &.ativa {
+    border-top-color: var(--cor-destaque);
+    background: var(--cor-aba-ativa);
+    color: #ffffff;
+  }
+
+  .icone {
+    font-size: 16px;
+  }
+
+  .titulo {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &:hover .fechar,
+  &.ativa .fechar {
+    visibility: visible;
+  }
+}
+
+.fechar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  visibility: hidden;
+
+  &:hover {
+    background: rgba(90, 93, 94, 0.31);
+  }
+
+  &:focus-visible {
+    visibility: visible;
+  }
+
+  .codicon {
+    font-size: 16px;
+  }
+}
+
+.conteudo {
+  flex: 1;
+  min-height: 0;
+}
+
+.painel {
+  height: 100%;
+  overflow: auto;
+}

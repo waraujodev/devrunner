@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  width: 48px;
+  height: 100%;
+}
+
+.activity-bar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--cor-activity-bar);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--cor-texto-inativo);
+  cursor: pointer;
+
+  .codicon {
+    font-size: 24px;
+  }
+
+  &:hover,
+  &.ativo {
+    color: #ffffff;
+  }
+
+  &.ativo::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #ffffff;
+  }
+
+  &.base {
+    margin-top: auto;
+  }
+}

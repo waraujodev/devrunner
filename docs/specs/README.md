@@ -4,7 +4,7 @@
 |------|--------|------------|--------|
 | SPEC-01 | Backend base | - | feita |
 | SPEC-02 | Shell Electron | SPEC-01 | feita |
-| SPEC-03 | Frontend base e layout | SPEC-02 | pendente |
+| SPEC-03 | Frontend base e layout | SPEC-02 | feita |
 | SPEC-04 | Configuração global e Sobre | SPEC-03 | pendente |
 | SPEC-05 | Projetos: lista e cadastro | SPEC-04 | pendente |
 | SPEC-06 | Motor de execução | SPEC-05 | pendente |
