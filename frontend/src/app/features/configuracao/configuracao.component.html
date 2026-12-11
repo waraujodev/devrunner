@@ -1,0 +1,108 @@
+<div class="pagina">
+  <h1 class="titulo">Configuração</h1>
+
+  <form [formGroup]="form" (ngSubmit)="salvar()">
+    <section class="secao">
+      <h2 class="titulo-secao">Maven</h2>
+
+      <div class="campo">
+        <label class="rotulo" for="pastaMaven">Pasta do Maven</label>
+        <p class="descricao" id="pastaMaven-descricao">Pasta principal do Maven, a que contém bin\mvn.cmd.</p>
+        <div class="linha-input">
+          <input
+            id="pastaMaven"
+            class="input"
+            type="text"
+            formControlName="pastaMaven"
+            spellcheck="false"
+            aria-describedby="pastaMaven-descricao" />
+          <button
+            type="button"
+            class="botao-icone"
+            title="Selecionar pasta"
+            aria-label="Selecionar pasta do Maven"
+            (click)="selecionarPasta('pastaMaven')">
+            <i class="codicon codicon-folder-opened"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="rotulo" for="settingsXml">settings.xml</label>
+        <p class="descricao" id="settingsXml-descricao">Caminho completo do settings.xml usado nas ações Maven.</p>
+        <input
+          id="settingsXml"
+          class="input"
+          type="text"
+          formControlName="settingsXml"
+          spellcheck="false"
+          aria-describedby="settingsXml-descricao" />
+      </div>
+    </section>
+
+    <section class="secao">
+      <h2 class="titulo-secao">Java</h2>
+
+      <div class="campo">
+        <label class="rotulo" for="jdkPadrao">JDK padrão</label>
+        <p class="descricao" id="jdkPadrao-descricao">
+          Pasta do JDK (a que contém bin\java.exe). Vazio = JAVA_HOME/PATH do sistema.
+        </p>
+        <div class="linha-input">
+          <input
+            id="jdkPadrao"
+            class="input"
+            type="text"
+            formControlName="jdkPadrao"
+            spellcheck="false"
+            aria-describedby="jdkPadrao-descricao" />
+          <button
+            type="button"
+            class="botao-icone"
+            title="Selecionar pasta"
+            aria-label="Selecionar pasta do JDK"
+            (click)="selecionarPasta('jdkPadrao')">
+            <i class="codicon codicon-folder-opened"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label class="rotulo" for="javaOptsPadrao">java.opts padrão</label>
+        <p class="descricao" id="javaOptsPadrao-descricao">Opções da JVM para o Run (java -jar). Ex.: -Xmx512m.</p>
+        <input
+          id="javaOptsPadrao"
+          class="input"
+          type="text"
+          formControlName="javaOptsPadrao"
+          spellcheck="false"
+          aria-describedby="javaOptsPadrao-descricao" />
+      </div>
+    </section>
+
+    @if (erro(); as mensagem) {
+      <div class="erro" role="alert">{{ mensagem }}</div>
+    }
+
+    <div class="acoes">
+      <button type="submit" class="botao-primario" [disabled]="salvando()">Salvar</button>
+      @if (sucesso()) {
+        <span class="sucesso" role="status">Configuração salva.</span>
+      }
+    </div>
+  </form>
+
+  <section class="secao">
+    <h2 class="titulo-secao">Sobre</h2>
+
+    <div class="campo">
+      <span class="rotulo">Versão</span>
+      <p class="valor">{{ status()?.versao ?? '-' }}</p>
+    </div>
+
+    <div class="campo">
+      <span class="rotulo">Pasta de dados</span>
+      <p class="valor mono">{{ status()?.pastaDados ?? '-' }}</p>
+    </div>
+  </section>
+</div>
