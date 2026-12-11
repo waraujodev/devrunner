@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ProjetosService } from '../../core/projetos.service';
+import { TipoProjeto } from '../../models/projeto.model';
 import { TabsService } from '../tabs/tabs.service';
 import { PainelFerramenta, ToolBarService } from './tool-bar.service';
 
@@ -6,10 +8,13 @@ interface BotaoFerramenta {
   painel: PainelFerramenta;
   icone: string;
   titulo: string;
+  /** Só habilitado para projetos deste tipo; sem ele, para qualquer projeto. */
+  tipo?: TipoProjeto;
 }
 
 const BOTOES: BotaoFerramenta[] = [
   { painel: 'acoes', icone: 'codicon-play', titulo: 'Ações' },
+  { painel: 'maven', icone: 'codicon-checklist', titulo: 'Maven', tipo: 'JAVA' },
   { painel: 'historico', icone: 'codicon-history', titulo: 'Histórico' },
 ];
 
@@ -23,12 +28,23 @@ const BOTOES: BotaoFerramenta[] = [
 export class ToolBarComponent {
 
   private readonly tabs = inject(TabsService);
+  private readonly projetosService = inject(ProjetosService);
   protected readonly toolBar = inject(ToolBarService);
 
   protected readonly botoes = BOTOES;
-  protected readonly projetoAtivo = computed(() => this.tabs.ativa()?.tipo === 'projeto');
 
-  protected ativo(painel: PainelFerramenta): boolean {
-    return this.projetoAtivo() && this.toolBar.painelAberto() === painel;
+  /** Tipo do projeto da aba ativa; null quando a aba ativa não é de projeto. */
+  private readonly tipoAtivo = computed(() => {
+    const id = this.tabs.ativa()?.projetoId;
+    return id ? (this.projetosService.obter(id)?.tipo ?? null) : null;
+  });
+
+  protected habilitado(botao: BotaoFerramenta): boolean {
+    const tipo = this.tipoAtivo();
+    return tipo !== null && (!botao.tipo || botao.tipo === tipo);
+  }
+
+  protected ativo(botao: BotaoFerramenta): boolean {
+    return this.habilitado(botao) && this.toolBar.painelAberto() === botao.painel;
   }
 }

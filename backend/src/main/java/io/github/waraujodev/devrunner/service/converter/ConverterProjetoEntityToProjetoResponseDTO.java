@@ -2,6 +2,7 @@ package io.github.waraujodev.devrunner.service.converter;
 
 import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
+import io.github.waraujodev.devrunner.model.MavenObjetivo;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,10 @@ public class ConverterProjetoEntityToProjetoResponseDTO {
                 .buildOpts(entity.getBuildOpts())
                 .servePort(entity.getServePort())
                 .serveOpts(entity.getServeOpts())
+                .mavenObjetivos(MavenObjetivo.deTexto(entity.getMavenObjetivos()).stream()
+                        .map(MavenObjetivo::name)
+                        .toList())
+                .mavenPularTestes(entity.isMavenPularTestes())
                 .dataCadastro(entity.getDataCadastro())
                 .ultimaExecucao(ultimaExecucao)
                 .build();

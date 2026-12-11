@@ -3,11 +3,11 @@
     <button
       type="button"
       class="item"
-      [class.ativo]="ativo(botao.painel)"
+      [class.ativo]="ativo(botao)"
       [title]="botao.titulo"
       [attr.aria-label]="botao.titulo"
-      [attr.aria-pressed]="ativo(botao.painel)"
-      [disabled]="!projetoAtivo()"
+      [attr.aria-pressed]="ativo(botao)"
+      [disabled]="!habilitado(botao)"
       (click)="toolBar.alternar(botao.painel)">
       <i class="codicon {{ botao.icone }}"></i>
     </button>

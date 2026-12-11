@@ -21,14 +21,8 @@ interface BotaoAcao {
 }
 
 const BOTOES_POR_TIPO: Record<TipoProjeto, BotaoAcao[]> = {
-  JAVA: [
-    { acao: 'JAVA_RUN', icone: 'codicon-play' },
-    { acao: 'SPRING_BOOT_RUN', icone: 'codicon-run-all' },
-    { acao: 'CLEAN_PACKAGE', icone: 'codicon-package', separadorAntes: true },
-    { acao: 'CLEAN_PACKAGE_SKIP_TESTS', icone: 'codicon-package' },
-    { acao: 'CLEAN_INSTALL', icone: 'codicon-tools' },
-    { acao: 'CLEAN_INSTALL_SKIP_TESTS', icone: 'codicon-tools' },
-  ],
+  // Os comandos Maven ficam no painel Maven.
+  JAVA: [{ acao: 'JAVA_RUN', icone: 'codicon-play' }],
   ANGULAR: [
     { acao: 'NPM_INSTALL', icone: 'codicon-cloud-download', campo: 'maxsockets' },
     { acao: 'NPM_BUILD', icone: 'codicon-tools' },

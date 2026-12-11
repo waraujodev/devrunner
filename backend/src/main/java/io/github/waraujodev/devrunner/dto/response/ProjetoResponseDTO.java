@@ -1,6 +1,7 @@
 package io.github.waraujodev.devrunner.dto.response;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import io.github.waraujodev.devrunner.model.TipoProjeto;
 import lombok.AllArgsConstructor;
@@ -40,6 +41,11 @@ public class ProjetoResponseDTO {
     private String servePort;
 
     private String serveOpts;
+
+    /** name() dos MavenObjetivo marcados, na ordem de execução. */
+    private List<String> mavenObjetivos;
+
+    private boolean mavenPularTestes;
 
     private LocalDateTime dataCadastro;
 

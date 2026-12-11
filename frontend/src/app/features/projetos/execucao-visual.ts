@@ -3,11 +3,14 @@ import { Acao, LimpezaLogsResponse, StatusExecucao } from '../../models/execucao
 /** Rótulo exibido de cada ação (botões, histórico, tooltips). */
 export const ROTULO_ACAO: Record<Acao, string> = {
   JAVA_RUN: 'Run',
+  MAVEN: 'Maven',
+  // Legadas: só em execuções antigas do histórico.
   SPRING_BOOT_RUN: 'Spring Boot run',
   CLEAN_PACKAGE: 'Clean package',
   CLEAN_PACKAGE_SKIP_TESTS: 'Clean package sem testes',
   CLEAN_INSTALL: 'Clean install',
   CLEAN_INSTALL_SKIP_TESTS: 'Clean install sem testes',
+  // Angular.
   NPM_INSTALL: 'Install',
   NPM_BUILD: 'Build',
   SERVE: 'Serve',

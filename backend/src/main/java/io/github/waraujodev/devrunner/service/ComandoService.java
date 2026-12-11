@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import io.github.waraujodev.devrunner.model.Acao;
 import io.github.waraujodev.devrunner.model.ConfiguracaoGlobalEntity;
+import io.github.waraujodev.devrunner.model.MavenObjetivo;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,11 +34,7 @@ public class ComandoService {
         String comando = switch (acao) {
             case JAVA_RUN -> juntar("java", javaOptsEfetivo(projeto, config), "-jar",
                     aspas("target\\" + limpo(jar)));
-            case SPRING_BOOT_RUN -> maven(config, "spring-boot:run");
-            case CLEAN_PACKAGE -> maven(config, "clean package");
-            case CLEAN_PACKAGE_SKIP_TESTS -> maven(config, "clean package -DskipTests");
-            case CLEAN_INSTALL -> maven(config, "clean install");
-            case CLEAN_INSTALL_SKIP_TESTS -> maven(config, "clean install -DskipTests");
+            case MAVEN -> maven(config, juntar(goalsMaven(projeto), projeto.isMavenPularTestes() ? "-DskipTests" : ""));
             case NPM_INSTALL -> juntar("npm install",
                     limpo(maxsockets).isEmpty() ? "" : "--maxsockets " + limpo(maxsockets),
                     limpo(projeto.getInstallOpts()));
@@ -88,6 +85,13 @@ public class ComandoService {
         String settings = limpo(config.getSettingsXml());
         String executavel = pasta.isEmpty() ? "mvn" : aspas(pasta + "\\bin\\mvn.cmd");
         return juntar(executavel, settings.isEmpty() ? "" : "-s " + aspas(settings), goals);
+    }
+
+    /** Goals marcados no painel Maven do projeto, na ordem de execução (ex.: "clean install"). */
+    private String goalsMaven(ProjetoEntity projeto) {
+        return MavenObjetivo.deTexto(projeto.getMavenObjetivos()).stream()
+                .map(MavenObjetivo::getGoal)
+                .collect(Collectors.joining(" "));
     }
 
     private String serve(ProjetoEntity projeto, String dist, String porta) {

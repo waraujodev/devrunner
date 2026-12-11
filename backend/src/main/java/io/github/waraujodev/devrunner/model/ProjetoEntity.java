@@ -57,6 +57,13 @@ public class ProjetoEntity {
     @Column(nullable = false)
     private String serveOpts = "";
 
+    /** Objetivos marcados no painel Maven (name() de MavenObjetivo separados por vírgula). */
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String mavenObjetivos = "";
+
+    @Column(nullable = false, columnDefinition = "boolean default 0")
+    private boolean mavenPularTestes;
+
     @Column(nullable = false)
     private LocalDateTime dataCadastro;
 }

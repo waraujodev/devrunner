@@ -12,6 +12,7 @@ import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 
 import io.github.waraujodev.devrunner.dto.request.DeteccaoProjetoRequestDTO;
+import io.github.waraujodev.devrunner.dto.request.MavenRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoAtualizacaoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoRequestDTO;
 import io.github.waraujodev.devrunner.dto.response.DeteccaoProjetoResponseDTO;
@@ -20,6 +21,7 @@ import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
 import io.github.waraujodev.devrunner.exception.NaoEncontradoException;
 import io.github.waraujodev.devrunner.exception.NegocioException;
 import io.github.waraujodev.devrunner.model.ExecucaoEntity;
+import io.github.waraujodev.devrunner.model.MavenObjetivo;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.TipoProjeto;
 import io.github.waraujodev.devrunner.repository.ExecucaoRepository;
@@ -170,6 +172,38 @@ public class ProjetoService {
         log.info("FIM atualizar id: {}, nome: {}, pasta: {}, id retornado: {}",
                 id, request.getNome(), request.getPasta(), response.getId());
         return response;
+    }
+
+    /** Grava as marcações do painel Maven (só projetos Java), na ordem de execução e sem repetidos. */
+    @Transactional
+    public ProjetoResponseDTO salvarMaven(Long id, MavenRequestDTO request) {
+        log.info("INICIO salvarMaven id: {}, objetivos: {}, pularTestes: {}",
+                id, request.getObjetivos(), request.isPularTestes());
+
+        ProjetoEntity projeto = obter(id);
+        if (projeto.getTipo() != TipoProjeto.JAVA) {
+            throw new NegocioException("O painel Maven só se aplica a projetos Java.");
+        }
+        List<MavenObjetivo> objetivos = request.getObjetivos().stream()
+                .map(this::converterObjetivo)
+                .distinct()
+                .sorted()
+                .toList();
+
+        projeto.setMavenObjetivos(objetivos.stream().map(MavenObjetivo::name).collect(Collectors.joining(",")));
+        projeto.setMavenPularTestes(request.isPularTestes());
+        ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
+
+        log.info("FIM salvarMaven id: {}, objetivos gravados: {}", id, projeto.getMavenObjetivos());
+        return response;
+    }
+
+    private MavenObjetivo converterObjetivo(String nome) {
+        try {
+            return MavenObjetivo.valueOf(nome == null ? "" : nome.trim());
+        } catch (IllegalArgumentException ex) {
+            throw new NegocioException("Objetivo do Maven inválido: " + nome);
+        }
     }
 
     private ProjetoResponseDTO converterComUltimaExecucao(ProjetoEntity projeto) {

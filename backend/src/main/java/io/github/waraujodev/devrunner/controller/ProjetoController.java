@@ -3,6 +3,7 @@ package io.github.waraujodev.devrunner.controller;
 import java.util.List;
 
 import io.github.waraujodev.devrunner.dto.request.DeteccaoProjetoRequestDTO;
+import io.github.waraujodev.devrunner.dto.request.MavenRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoAtualizacaoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoRequestDTO;
 import io.github.waraujodev.devrunner.dto.response.DeteccaoProjetoResponseDTO;
@@ -56,6 +57,11 @@ public class ProjetoController {
     public ProjetoResponseDTO atualizar(@PathVariable Long id,
                                         @Valid @RequestBody ProjetoAtualizacaoRequestDTO request) {
         return projetoService.atualizar(id, request);
+    }
+
+    @PutMapping("/{id}/maven")
+    public ProjetoResponseDTO salvarMaven(@PathVariable Long id, @Valid @RequestBody MavenRequestDTO request) {
+        return projetoService.salvarMaven(id, request);
     }
 
     @DeleteMapping("/{id}")

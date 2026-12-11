@@ -1,16 +1,21 @@
 /** Nome do enum de ação do backend. */
 export type Acao =
   | 'JAVA_RUN'
-  | 'SPRING_BOOT_RUN'
-  | 'CLEAN_PACKAGE'
-  | 'CLEAN_PACKAGE_SKIP_TESTS'
-  | 'CLEAN_INSTALL'
-  | 'CLEAN_INSTALL_SKIP_TESTS'
+  | 'MAVEN'
   | 'NPM_INSTALL'
   | 'NPM_BUILD'
   | 'SERVE'
   | 'BUILD_SERVE'
-  | 'INSTALAR_SERVE';
+  | 'INSTALAR_SERVE'
+  | AcaoLegada;
+
+/** Ações Maven fixas que não existem mais; só aparecem em execuções antigas do histórico. */
+export type AcaoLegada =
+  | 'SPRING_BOOT_RUN'
+  | 'CLEAN_PACKAGE'
+  | 'CLEAN_PACKAGE_SKIP_TESTS'
+  | 'CLEAN_INSTALL'
+  | 'CLEAN_INSTALL_SKIP_TESTS';
 
 export type StatusExecucao = 'RODANDO' | 'OK' | 'ERRO' | 'INTERROMPIDO';
 

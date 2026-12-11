@@ -2,6 +2,25 @@ import { ExecucaoResponse } from './execucao.model';
 
 export type TipoProjeto = 'JAVA' | 'ANGULAR';
 
+/** Nome do enum MavenObjetivo do backend, na ordem de execução. */
+export type MavenObjetivo =
+  | 'CLEAN'
+  | 'VALIDATE'
+  | 'COMPILE'
+  | 'TEST'
+  | 'PACKAGE'
+  | 'VERIFY'
+  | 'INSTALL'
+  | 'SITE'
+  | 'DEPLOY'
+  | 'SPRING_BOOT_RUN';
+
+/** Corpo de PUT /api/projetos/{id}/maven. */
+export interface MavenRequest {
+  objetivos: MavenObjetivo[];
+  pularTestes: boolean;
+}
+
 /** Resposta de GET /api/projetos e GET /api/projetos/{id}. Campos opcionais chegam como "". */
 export interface Projeto {
   id: number;
@@ -15,6 +34,9 @@ export interface Projeto {
   buildOpts: string;
   servePort: string;
   serveOpts: string;
+  /** Objetivos marcados no painel Maven, na ordem de execução. */
+  mavenObjetivos: MavenObjetivo[];
+  mavenPularTestes: boolean;
   dataCadastro: string;
   ultimaExecucao: ExecucaoResponse | null;
 }

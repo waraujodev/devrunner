@@ -17,6 +17,7 @@ import io.github.waraujodev.devrunner.exception.NegocioException;
 import io.github.waraujodev.devrunner.model.Acao;
 import io.github.waraujodev.devrunner.model.ConfiguracaoGlobalEntity;
 import io.github.waraujodev.devrunner.model.ExecucaoEntity;
+import io.github.waraujodev.devrunner.model.MavenObjetivo;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.TipoProjeto;
 import io.github.waraujodev.devrunner.service.converter.ConverterExecucaoEntityToExecucaoResponseDTO;
@@ -125,6 +126,9 @@ public class AcaoService {
     private ExecucaoEntity executarJava(Acao acao, ProjetoEntity projeto, ConfiguracaoGlobalEntity config,
                                         ExecutarAcaoRequestDTO request) {
         if (acao.isMaven()) {
+            if (MavenObjetivo.deTexto(projeto.getMavenObjetivos()).isEmpty()) {
+                throw new NegocioException("Marque ao menos uma opção no painel Maven.");
+            }
             validarConfiguracaoMaven(config);
         }
         String jdk = CaminhoUtil.validarJdk(comandoService.jdkEfetivo(projeto, config));

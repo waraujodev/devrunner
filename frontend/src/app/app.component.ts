@@ -10,6 +10,8 @@ import { ToolBarComponent } from './layout/tool-bar/tool-bar.component';
 import { ToolBarService } from './layout/tool-bar/tool-bar.service';
 import { AcoesPainelComponent } from './features/projetos/acoes-painel.component';
 import { HistoricoPainelComponent } from './features/projetos/historico-painel.component';
+import { MavenPainelComponent } from './features/projetos/maven-painel.component';
+import { ProjetosService } from './core/projetos.service';
 
 @Component({
   selector: 'app-root',
@@ -18,6 +20,7 @@ import { HistoricoPainelComponent } from './features/projetos/historico-painel.c
     SideBarComponent,
     TabsComponent,
     AcoesPainelComponent,
+    MavenPainelComponent,
     HistoricoPainelComponent,
     ToolBarComponent,
     StatusBarComponent,
@@ -41,6 +44,11 @@ import { HistoricoPainelComponent } from './features/projetos/historico-painel.c
         @switch (toolBar.painelAberto()) {
           @case ('acoes') {
             <app-acoes-painel />
+          }
+          @case ('maven') {
+            @if (projetoJavaAtivo()) {
+              <app-maven-painel />
+            }
           }
           @case ('historico') {
             <app-historico-painel />
@@ -78,6 +86,7 @@ import { HistoricoPainelComponent } from './features/projetos/historico-painel.c
 export class AppComponent {
 
   private readonly tabs = inject(TabsService);
+  private readonly projetosService = inject(ProjetosService);
 
   /** Criado no início do app para que a lista de projetos receba os eventos desde o começo. */
   private readonly webSocket = inject(WebSocketService);
@@ -87,6 +96,10 @@ export class AppComponent {
 
   protected readonly configuracaoAtiva = computed(() => this.tabs.ativaId() === 'configuracao');
   protected readonly projetoAtivo = computed(() => this.tabs.ativa()?.tipo === 'projeto');
+  protected readonly projetoJavaAtivo = computed(() => {
+    const id = this.tabs.ativa()?.projetoId;
+    return !!id && this.projetosService.obter(id)?.tipo === 'JAVA';
+  });
 
   protected alternarSideBar(): void {
     this.sideBarVisivel.update((visivel) => !visivel);
