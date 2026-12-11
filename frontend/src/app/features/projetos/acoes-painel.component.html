@@ -56,14 +56,15 @@
         </li>
       }
 
-      <li class="separador" aria-hidden="true"></li>
-
       <li class="linha">
         <button type="button" class="item parar" [disabled]="!execucaoRodando()" (click)="parar()">
           <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
           <span class="rotulo">Parar</span>
         </button>
       </li>
+
+      <li class="separador" aria-hidden="true"></li>
+
       <li class="linha">
         <button type="button" class="item" (click)="limpar()">
           <i class="codicon codicon-clear-all" aria-hidden="true"></i>

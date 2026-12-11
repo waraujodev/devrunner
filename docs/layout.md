@@ -31,7 +31,7 @@ AE = Barra de atividades     FD = Barra de ferramentas
 
 A barra de ferramentas abre um painel por vez, em altura total (como no IntelliJ), sempre do projeto da aba ativa. Em todos os painéis o cabeçalho tem só o título; os botões ficam como linhas da lista, abaixo dele (estilo comum em `shared/estilos/_painel.scss`).
 
-- **Ações**: ações avulsas (Java: Run e Spring Boot run; Angular: "npm run" com o seletor dos scripts do package.json, escolha gravada no projeto), depois Parar, Limpar tela e Configurações do projeto.
+- **Ações**: ações avulsas (Java: Run e Spring Boot run; Angular: "npm run" com o seletor dos scripts do package.json, escolha gravada no projeto) e Parar; depois do separador, Limpar tela e Configurações do projeto. Em todos os painéis o primeiro grupo é "o que executa + Parar".
 - **Maven** (projetos Java): Executar e Parar, depois "Pular testes" e as fases do lifecycle com checkbox; o Executar roda os marcados num único comando, na ordem da lista (ex.: `mvn clean install -DskipTests`). As marcações ficam gravadas no projeto.
 - **npm** (projetos Angular): Executar e Parar, depois install (com maxsockets), build e serve (com porta) com checkbox, e no fim "Instalar serve global" com campo de versão (vazio = latest); o Executar roda os marcados em sequência, um processo por passo, e cada passo só inicia se o anterior terminar com sucesso. As marcações ficam gravadas no projeto.
 - **Histórico**: execuções do projeto; clicar num item mostra o log dele no terminal.
