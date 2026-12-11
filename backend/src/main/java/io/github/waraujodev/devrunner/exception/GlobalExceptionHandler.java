@@ -4,6 +4,7 @@ import io.github.waraujodev.devrunner.dto.response.ErroResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -32,6 +33,12 @@ public class GlobalExceptionHandler {
                 .map(erro -> erro.getDefaultMessage())
                 .orElse("Requisição inválida.");
         return resposta(HttpStatus.BAD_REQUEST, mensagem);
+    }
+
+    /** Corpo ilegível (JSON malformado, enum inválido etc.). */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErroResponseDTO> tratarCorpoInvalido(HttpMessageNotReadableException ex) {
+        return resposta(HttpStatus.BAD_REQUEST, "Requisição inválida.");
     }
 
     @ExceptionHandler(Exception.class)
