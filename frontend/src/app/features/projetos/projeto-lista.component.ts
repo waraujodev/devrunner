@@ -4,11 +4,22 @@ import { ProjetosService } from '../../core/projetos.service';
 import { TabsService } from '../../layout/tabs/tabs.service';
 import { Projeto } from '../../models/projeto.model';
 import { CadastroProjetoService } from './cadastro-projeto.service';
+import { ExclusaoProjetoService } from './exclusao-projeto.service';
 import { ROTULO_ACAO, ROTULO_STATUS, tempoRelativo } from './execucao-visual';
 import { ICONE_TIPO_PROJETO, abaDoProjeto } from './projeto-visual';
 
 /** Intervalo de atualização do tempo relativo dos tooltips. */
 const INTERVALO_RELOGIO_MS = 30_000;
+
+/** Tamanho aproximado do menu de contexto, para mantê-lo dentro da janela. */
+const LARGURA_MENU = 200;
+const ALTURA_MENU = 64;
+
+interface MenuContexto {
+  projeto: Projeto;
+  x: number;
+  y: number;
+}
 
 /** Lista de projetos da side bar, no visual da lista do Explorer do VS Code. */
 @Component({
@@ -16,11 +27,19 @@ const INTERVALO_RELOGIO_MS = 30_000;
   templateUrl: './projeto-lista.component.html',
   styleUrl: './projeto-lista.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'fecharMenu()',
+    '(document:contextmenu)': 'fecharMenu()',
+    '(document:keydown.escape)': 'fecharMenu()',
+    '(window:blur)': 'fecharMenu()',
+    '(window:resize)': 'fecharMenu()',
+  },
 })
 export class ProjetoListaComponent implements OnInit {
 
   private readonly projetosService = inject(ProjetosService);
   private readonly cadastro = inject(CadastroProjetoService);
+  private readonly exclusao = inject(ExclusaoProjetoService);
   private readonly tabs = inject(TabsService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -30,6 +49,9 @@ export class ProjetoListaComponent implements OnInit {
 
   protected readonly carregado = signal(false);
   protected readonly erro = signal<string | null>(null);
+
+  /** Menu de contexto aberto (botão direito num item), ou `null`. */
+  protected readonly menu = signal<MenuContexto | null>(null);
 
   /** Relógio dos tooltips ("há 5 min"). */
   private readonly agora = signal(Date.now());
@@ -58,6 +80,33 @@ export class ProjetoListaComponent implements OnInit {
 
   protected abrir(projeto: Projeto): void {
     this.tabs.abrir(abaDoProjeto(projeto));
+  }
+
+  /** Abre o menu na posição do clique; o stopPropagation evita que o document:contextmenu o feche. */
+  protected abrirMenu(evento: MouseEvent, projeto: Projeto): void {
+    evento.preventDefault();
+    evento.stopPropagation();
+    this.menu.set({
+      projeto,
+      x: Math.max(0, Math.min(evento.clientX, window.innerWidth - LARGURA_MENU)),
+      y: Math.max(0, Math.min(evento.clientY, window.innerHeight - ALTURA_MENU)),
+    });
+  }
+
+  protected fecharMenu(): void {
+    if (this.menu()) {
+      this.menu.set(null);
+    }
+  }
+
+  protected abrirDoMenu(projeto: Projeto): void {
+    this.fecharMenu();
+    this.abrir(projeto);
+  }
+
+  protected excluirDoMenu(projeto: Projeto): void {
+    this.fecharMenu();
+    void this.exclusao.excluir(projeto);
   }
 
   protected adicionar(): void {

@@ -61,6 +61,8 @@
       class="acao"
       title="Configurações do projeto"
       aria-label="Configurações do projeto"
+      [class.ativo]="configuracoesAbertas()"
+      [attr.aria-pressed]="configuracoesAbertas()"
       (click)="abrirConfiguracoes()">
       <i class="codicon codicon-gear" aria-hidden="true"></i>
     </button>
@@ -69,8 +71,16 @@
   <p class="ausente">Projeto não encontrado.</p>
 }
 
-<!-- Fora do @if para que o terminal (e o seu conteúdo) exista sempre na aba. -->
-<div class="corpo" [hidden]="!projeto()">
+<!-- Fora do @if para que o terminal (e o seu conteúdo) exista sempre na aba; as configurações só o escondem. -->
+@if (configuracoesAbertas() && projeto(); as projeto) {
+  <app-projeto-configuracao
+    class="configuracoes"
+    [projeto]="projeto"
+    (fechar)="fecharConfiguracoes()"
+    (salvo)="aoSalvar($event)" />
+}
+
+<div class="corpo" [hidden]="!projeto() || configuracoesAbertas()">
   <app-terminal class="terminal" />
 
   @if (historicoVisivel()) {

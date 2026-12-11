@@ -42,4 +42,9 @@ export class TabsService {
       this._ativaId.set(vizinha?.id ?? null);
     }
   }
+
+  /** Troca o título da aba, se estiver aberta. */
+  renomear(id: string, titulo: string): void {
+    this._abas.update((abas) => abas.map((aba) => (aba.id === id ? { ...aba, titulo } : aba)));
+  }
 }

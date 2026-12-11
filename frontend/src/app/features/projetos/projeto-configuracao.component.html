@@ -1,0 +1,193 @@
+<div class="topo">
+  <i class="codicon codicon-gear" aria-hidden="true"></i>
+  <span class="titulo-topo">Configurações do projeto</span>
+  <button
+    type="button"
+    class="botao-icone"
+    title="Voltar (Esc)"
+    aria-label="Voltar ao terminal"
+    (click)="fechar.emit()">
+    <i class="codicon codicon-close"></i>
+  </button>
+</div>
+
+<div class="rolagem">
+<div class="pagina">
+  <form [formGroup]="form" (ngSubmit)="salvar()">
+    <section class="secao">
+      <h2 class="titulo-secao">Projeto</h2>
+
+      <div class="campo">
+        <label class="rotulo" for="nome">Nome</label>
+        <input id="nome" class="input" type="text" formControlName="nome" spellcheck="false" />
+      </div>
+
+      <div class="campo">
+        <label class="rotulo" for="pasta">Pasta</label>
+        <p class="descricao" id="pasta-descricao">
+          @if (projeto().tipo === 'JAVA') {
+            Pasta do projeto, a que contém o pom.xml.
+          } @else {
+            Pasta do projeto, a que contém o package.json.
+          }
+        </p>
+        <div class="linha-input">
+          <input
+            id="pasta"
+            class="input"
+            type="text"
+            formControlName="pasta"
+            spellcheck="false"
+            aria-describedby="pasta-descricao" />
+          <button
+            type="button"
+            class="botao-icone"
+            title="Selecionar pasta"
+            aria-label="Selecionar pasta do projeto"
+            (click)="selecionarPasta('pasta')">
+            <i class="codicon codicon-folder-opened"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    @if (projeto().tipo === 'JAVA') {
+      <section class="secao">
+        <h2 class="titulo-secao">Java</h2>
+
+        <div class="campo">
+          <label class="rotulo" for="jdk">JDK</label>
+          <p class="descricao" id="jdk-descricao">Vazio = JDK padrão da Configuração.</p>
+          <div class="linha-input">
+            <input
+              id="jdk"
+              class="input"
+              type="text"
+              formControlName="jdk"
+              spellcheck="false"
+              [placeholder]="placeholderJdk()"
+              aria-describedby="jdk-descricao" />
+            <button
+              type="button"
+              class="botao-icone"
+              title="Selecionar pasta"
+              aria-label="Selecionar pasta do JDK"
+              (click)="selecionarPasta('jdk')">
+              <i class="codicon codicon-folder-opened"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="rotulo" for="javaOpts">java.opts</label>
+          <p class="descricao" id="javaOpts-descricao">Vazio = padrão da Configuração.</p>
+          <input
+            id="javaOpts"
+            class="input"
+            type="text"
+            formControlName="javaOpts"
+            spellcheck="false"
+            [placeholder]="placeholderJavaOpts()"
+            aria-describedby="javaOpts-descricao" />
+        </div>
+      </section>
+    } @else {
+      <section class="secao">
+        <h2 class="titulo-secao">Angular</h2>
+
+        <div class="campo">
+          <label class="rotulo" for="installMaxsockets">install.maxsockets</label>
+          <p class="descricao" id="installMaxsockets-descricao">Valor sugerido no Install. Vazio = sem --maxsockets.</p>
+          <input
+            id="installMaxsockets"
+            class="input curto"
+            type="text"
+            inputmode="numeric"
+            formControlName="installMaxsockets"
+            aria-describedby="installMaxsockets-descricao" />
+        </div>
+
+        <div class="campo">
+          <label class="rotulo" for="installOpts">install.opts</label>
+          <p class="descricao" id="installOpts-descricao">Opções extras do npm install. Ex.: --legacy-peer-deps</p>
+          <input
+            id="installOpts"
+            class="input"
+            type="text"
+            formControlName="installOpts"
+            spellcheck="false"
+            placeholder="--legacy-peer-deps"
+            aria-describedby="installOpts-descricao" />
+        </div>
+
+        <div class="campo">
+          <label class="rotulo" for="buildOpts">build.opts</label>
+          <p class="descricao" id="buildOpts-descricao">Opções extras do npm run build. Ex.: -- --configuration=production</p>
+          <input
+            id="buildOpts"
+            class="input"
+            type="text"
+            formControlName="buildOpts"
+            spellcheck="false"
+            placeholder="-- --configuration=production"
+            aria-describedby="buildOpts-descricao" />
+        </div>
+
+        <div class="campo">
+          <label class="rotulo" for="servePort">serve.port</label>
+          <p class="descricao" id="servePort-descricao">Porta sugerida no Serve. Vazio = sem -l.</p>
+          <input
+            id="servePort"
+            class="input curto"
+            type="text"
+            inputmode="numeric"
+            formControlName="servePort"
+            aria-describedby="servePort-descricao" />
+        </div>
+
+        <div class="campo">
+          <label class="rotulo" for="serveOpts">serve.opts</label>
+          <p class="descricao" id="serveOpts-descricao">Opções extras do serve. Ex.: --no-clipboard</p>
+          <input
+            id="serveOpts"
+            class="input"
+            type="text"
+            formControlName="serveOpts"
+            spellcheck="false"
+            placeholder="--no-clipboard"
+            aria-describedby="serveOpts-descricao" />
+        </div>
+      </section>
+    }
+
+    @if (erro(); as mensagem) {
+      <div class="erro" role="alert">{{ mensagem }}</div>
+    }
+
+    <div class="acoes">
+      <button type="submit" class="botao-primario" [disabled]="salvando()">Salvar</button>
+      @if (sucesso()) {
+        <span class="sucesso" role="status">Projeto salvo.</span>
+      }
+    </div>
+  </form>
+
+  <section class="secao">
+    <h2 class="titulo-secao">Manutenção</h2>
+    <div class="campo">
+      <p class="descricao">Apaga o histórico de execuções e os arquivos de log deste projeto.</p>
+      <button type="button" class="botao-secundario" [disabled]="limpando()" (click)="limparLogs()">
+        Limpar logs do projeto
+      </button>
+    </div>
+  </section>
+
+  <section class="secao zona-perigo">
+    <h2 class="titulo-secao">Zona de perigo</h2>
+    <div class="campo">
+      <p class="descricao">Remove o projeto do DevRunner. A pasta do projeto não é apagada.</p>
+      <button type="button" class="botao-perigo" (click)="excluir()">Excluir projeto</button>
+    </div>
+  </section>
+</div>
+</div>

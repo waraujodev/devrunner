@@ -10,10 +10,10 @@ export interface Projeto {
   pasta: string;
   jdk: string;
   javaOpts: string;
-  installMaxsockets: number | null;
+  installMaxsockets: string;
   installOpts: string;
   buildOpts: string;
-  servePort: number | null;
+  servePort: string;
   serveOpts: string;
   dataCadastro: string;
   ultimaExecucao: ExecucaoResponse | null;
@@ -31,4 +31,17 @@ export interface DeteccaoProjeto {
   pasta: string;
   nomeSugerido: string;
   tipos: TipoProjeto[];
+}
+
+/** Corpo de PUT /api/projetos/{id}. Texto vazio significa "não informado". */
+export interface ProjetoAtualizarRequest {
+  nome: string;
+  pasta: string;
+  jdk: string;
+  javaOpts: string;
+  installMaxsockets: string;
+  installOpts: string;
+  buildOpts: string;
+  servePort: string;
+  serveOpts: string;
 }

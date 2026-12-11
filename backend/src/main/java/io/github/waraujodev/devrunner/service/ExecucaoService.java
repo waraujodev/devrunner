@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -158,6 +159,16 @@ public class ExecucaoService {
         log.info("FIM emExecucao projetoId: {}, id retornado: {}",
                 projetoId, execucao.map(ExecucaoResponseDTO::getId).orElse(null));
         return execucao;
+    }
+
+    /** Projetos com comando em andamento (inclui o que ainda está subindo). */
+    public Set<Long> projetosEmAndamento() {
+        log.info("INICIO projetosEmAndamento");
+
+        Set<Long> projetos = Set.copyOf(emAndamento.keySet());
+
+        log.info("FIM projetosEmAndamento quantidade retornada: {}", projetos.size());
+        return projetos;
     }
 
     /** Conteúdo do arquivo de log; 404 se a execução ou o arquivo não existir. */

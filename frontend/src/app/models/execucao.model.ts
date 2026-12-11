@@ -52,3 +52,10 @@ export type EventoExecucao =
   | { tipo: 'inicio'; execucao: ExecucaoResponse }
   | { tipo: 'saida'; execucaoId: number; projetoId: number; dados: string }
   | { tipo: 'fim'; execucao: ExecucaoResponse };
+
+/** Resposta de DELETE /api/projetos/{id}/execucoes e DELETE /api/execucoes. */
+export interface LimpezaLogsResponse {
+  apagados: number;
+  /** Execuções em andamento, que não são apagadas. */
+  mantidos: number;
+}

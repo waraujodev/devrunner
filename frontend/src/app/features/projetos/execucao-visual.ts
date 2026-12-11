@@ -1,4 +1,4 @@
-import { Acao, StatusExecucao } from '../../models/execucao.model';
+import { Acao, LimpezaLogsResponse, StatusExecucao } from '../../models/execucao.model';
 
 /** Rótulo exibido de cada ação (botões, histórico, tooltips). */
 export const ROTULO_ACAO: Record<Acao, string> = {
@@ -52,4 +52,10 @@ export function tempoRelativo(dataIso: string, agora: number): string {
   }
   const dias = Math.floor(horas / 24);
   return dias === 1 ? 'há 1 dia' : `há ${dias} dias`;
+}
+
+/** Resultado de uma limpeza de logs: "N log(s) apagado(s)." e, se houver, " M mantido(s) (em uso).". */
+export function textoLimpezaLogs({ apagados, mantidos }: LimpezaLogsResponse): string {
+  const texto = `${apagados} log(s) apagado(s).`;
+  return mantidos > 0 ? `${texto} ${mantidos} mantido(s) (em uso).` : texto;
 }

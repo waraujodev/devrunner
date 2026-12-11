@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
-import { AcaoProjeto, ExecucaoResponse, ExecutarRequest } from '../models/execucao.model';
+import { Observable, Subject, tap } from 'rxjs';
+import { AcaoProjeto, ExecucaoResponse, ExecutarRequest, LimpezaLogsResponse } from '../models/execucao.model';
 import { AmbienteService } from './ambiente.service';
 
 /** Acesso HTTP às ações e execuções dos projetos. */
@@ -10,6 +10,11 @@ export class ExecucoesService {
 
   private readonly http = inject(HttpClient);
   private readonly apiUrl = inject(AmbienteService).apiUrl;
+
+  private readonly _logsLimpos = new Subject<number | null>();
+
+  /** Emite após uma limpeza de logs: o id do projeto, ou `null` quando foram todos os projetos. */
+  readonly logsLimpos: Observable<number | null> = this._logsLimpos.asObservable();
 
   acoes(projetoId: number): Observable<AcaoProjeto[]> {
     return this.http.get<AcaoProjeto[]>(`${this.apiUrl}/projetos/${projetoId}/acoes`);
@@ -39,5 +44,19 @@ export class ExecucoesService {
   /** Log completo (cabeçalho, saída com códigos ANSI e rodapé). */
   log(execucaoId: number): Observable<string> {
     return this.http.get(`${this.apiUrl}/execucoes/${execucaoId}/log`, { responseType: 'text' });
+  }
+
+  /** Apaga o histórico e os logs do projeto, mantendo a execução em andamento. */
+  limparDoProjeto(projetoId: number): Observable<LimpezaLogsResponse> {
+    return this.http
+      .delete<LimpezaLogsResponse>(`${this.apiUrl}/projetos/${projetoId}/execucoes`)
+      .pipe(tap(() => this._logsLimpos.next(projetoId)));
+  }
+
+  /** Apaga o histórico e os logs de todos os projetos, mantendo as execuções em andamento. */
+  limparTodos(): Observable<LimpezaLogsResponse> {
+    return this.http
+      .delete<LimpezaLogsResponse>(`${this.apiUrl}/execucoes`)
+      .pipe(tap(() => this._logsLimpos.next(null)));
   }
 }

@@ -1,11 +1,15 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { AmbienteService } from '../../core/ambiente.service';
 import { ApiService } from '../../core/api.service';
 import { ConfiguracaoService } from '../../core/configuracao.service';
+import { ExecucoesService } from '../../core/execucoes.service';
+import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ConfiguracaoGlobal } from '../../models/configuracao-global.model';
 import { StatusResponse } from '../../models/status-response.model';
+import { DialogoService } from '../../shared/dialogo/dialogo.service';
+import { textoLimpezaLogs } from '../projetos/execucao-visual';
 
 type CampoPasta = 'pastaMaven' | 'jdkPadrao';
 
@@ -24,6 +28,8 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
   private readonly configuracaoService = inject(ConfiguracaoService);
   private readonly apiService = inject(ApiService);
   private readonly ambiente = inject(AmbienteService);
+  private readonly execucoesService = inject(ExecucoesService);
+  private readonly dialogo = inject(DialogoService);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     pastaMaven: [''],
@@ -36,13 +42,14 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
   protected readonly erro = signal<string | null>(null);
   protected readonly sucesso = signal(false);
   protected readonly status = signal<StatusResponse | null>(null);
+  protected readonly limpando = signal(false);
 
   private temporizadorSucesso: ReturnType<typeof setTimeout> | undefined;
 
   ngOnInit(): void {
     this.configuracaoService.buscar().subscribe({
       next: (configuracao) => this.form.patchValue(configuracao),
-      error: (resposta: HttpErrorResponse) => this.erro.set(this.mensagemDeErro(resposta)),
+      error: (erro: unknown) => this.erro.set(mensagemDeErro(erro)),
     });
 
     this.apiService.buscarStatus().subscribe({
@@ -73,23 +80,37 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
         this.salvando.set(false);
         this.exibirSucesso();
       },
-      error: (resposta: HttpErrorResponse) => {
-        this.erro.set(this.mensagemDeErro(resposta));
+      error: (erro: unknown) => {
+        this.erro.set(mensagemDeErro(erro));
         this.salvando.set(false);
       },
     });
+  }
+
+  /** Os históricos das abas abertas e a lista de projetos se atualizam pelo `logsLimpos`. */
+  protected async limparTodosOsLogs(): Promise<void> {
+    const confirmado = await this.dialogo.confirmar(
+      'Limpar logs',
+      'Apagar o histórico e os logs de todos os projetos? As execuções em andamento são mantidas.',
+    );
+    if (!confirmado) {
+      return;
+    }
+
+    this.limpando.set(true);
+    try {
+      const resultado = await firstValueFrom(this.execucoesService.limparTodos());
+      await this.dialogo.aviso('Limpar logs', textoLimpezaLogs(resultado));
+    } catch (erro) {
+      await this.dialogo.aviso('Limpar logs', mensagemDeErro(erro));
+    } finally {
+      this.limpando.set(false);
+    }
   }
 
   private exibirSucesso(): void {
     clearTimeout(this.temporizadorSucesso);
     this.sucesso.set(true);
     this.temporizadorSucesso = setTimeout(() => this.sucesso.set(false), TEMPO_MENSAGEM_SUCESSO_MS);
-  }
-
-  private mensagemDeErro(resposta: HttpErrorResponse): string {
-    const mensagem: unknown = resposta.error?.mensagem;
-    return typeof mensagem === 'string' && mensagem
-      ? mensagem
-      : 'Não foi possível comunicar com o backend.';
   }
 }

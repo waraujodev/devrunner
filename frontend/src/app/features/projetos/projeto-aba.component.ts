@@ -13,17 +13,19 @@ import {
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import { ExecucoesService } from '../../core/execucoes.service';
 import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ProjetosService } from '../../core/projetos.service';
 import { WebSocketService } from '../../core/websocket.service';
 import { Acao, AcaoProjeto, EventoExecucao, ExecucaoResponse, ExecutarRequest } from '../../models/execucao.model';
-import { TipoProjeto } from '../../models/projeto.model';
+import { Projeto, TipoProjeto } from '../../models/projeto.model';
+import { TabsService } from '../../layout/tabs/tabs.service';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
 import { TerminalComponent } from '../../shared/terminal/terminal.component';
 import { ICONE_STATUS, ROTULO_ACAO, formatarDuracao } from './execucao-visual';
-import { ICONE_TIPO_PROJETO } from './projeto-visual';
+import { ProjetoConfiguracaoComponent } from './projeto-configuracao.component';
+import { ICONE_TIPO_PROJETO, abaDoProjeto } from './projeto-visual';
 
 type CampoAcao = 'maxsockets' | 'porta';
 
@@ -65,7 +67,7 @@ const LIMITE_BUFFER_AO_VIVO = 2 * 1024 * 1024;
 /** Aba de um projeto: barra de ações, terminal com a saída das execuções e histórico. */
 @Component({
   selector: 'app-projeto-aba',
-  imports: [TerminalComponent, DatePipe],
+  imports: [TerminalComponent, ProjetoConfiguracaoComponent, DatePipe],
   templateUrl: './projeto-aba.component.html',
   styleUrl: './projeto-aba.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,6 +78,7 @@ export class ProjetoAbaComponent implements OnInit {
   private readonly execucoesService = inject(ExecucoesService);
   private readonly webSocket = inject(WebSocketService);
   private readonly dialogo = inject(DialogoService);
+  private readonly tabs = inject(TabsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly datePipe = new DatePipe(inject(LOCALE_ID));
 
@@ -115,6 +118,9 @@ export class ProjetoAbaComponent implements OnInit {
   protected readonly historico = signal<ExecucaoResponse[]>([]);
   protected readonly historicoVisivel = signal(true);
 
+  /** Painel de configurações aberto no lugar do terminal e do histórico (o terminal só fica escondido). */
+  protected readonly configuracoesAbertas = signal(false);
+
   /** Execução anterior cujo log está no terminal; `null` é o modo ao vivo. */
   protected readonly selecionadaId = signal<number | null>(null);
 
@@ -129,21 +135,15 @@ export class ProjetoAbaComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((evento) => this.exibirEvento(evento));
 
-    this.execucoesService.acoes(projetoId).subscribe({
-      next: (acoes) => this.acoes.set(acoes),
-      error: (erro: unknown) => void this.dialogo.aviso('Erro', mensagemDeErro(erro)),
-    });
+    this.execucoesService.logsLimpos
+      .pipe(
+        filter((id) => id === null || id === projetoId),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.carregarHistorico());
 
-    // Reidratação: a execução mais recente ainda rodando mantém os botões bloqueados.
-    this.execucoesService.listar(projetoId).subscribe({
-      next: (execucoes) => {
-        this.historico.set(execucoes);
-        if (execucoes[0]?.status === 'RODANDO') {
-          this.webSocket.registrar(execucoes[0]);
-        }
-      },
-      error: (erro: unknown) => void this.dialogo.aviso('Erro', mensagemDeErro(erro)),
-    });
+    this.carregarAcoes();
+    this.carregarHistorico();
   }
 
   protected valorDoCampo(campo: CampoAcao): string {
@@ -227,7 +227,43 @@ export class ProjetoAbaComponent implements OnInit {
   }
 
   protected abrirConfiguracoes(): void {
-    // SPEC-10: abrir as configurações do projeto.
+    this.configuracoesAbertas.set(true);
+  }
+
+  protected fecharConfiguracoes(): void {
+    this.configuracoesAbertas.set(false);
+  }
+
+  /** Os campos maxsockets/porta da barra já voltam ao valor do projeto pelo linkedSignal. */
+  protected aoSalvar(projeto: Projeto): void {
+    this.tabs.renomear(abaDoProjeto(projeto).id, projeto.nome);
+    this.carregarAcoes();
+  }
+
+  /** Prévia dos comandos de cada ação, para os tooltips. */
+  private carregarAcoes(): void {
+    this.execucoesService.acoes(this.projetoId()).subscribe({
+      next: (acoes) => this.acoes.set(acoes),
+      error: (erro: unknown) => void this.dialogo.aviso('Erro', mensagemDeErro(erro)),
+    });
+  }
+
+  /** Recarrega o histórico; se o log exibido foi apagado, volta ao modo ao vivo. */
+  private carregarHistorico(): void {
+    // Reidratação: a execução mais recente ainda rodando mantém os botões bloqueados.
+    this.execucoesService.listar(this.projetoId()).subscribe({
+      next: (execucoes) => {
+        this.historico.set(execucoes);
+        if (execucoes[0]?.status === 'RODANDO') {
+          this.webSocket.registrar(execucoes[0]);
+        }
+        const selecionada = this.selecionadaId();
+        if (selecionada !== null && !execucoes.some((execucao) => execucao.id === selecionada)) {
+          this.voltarAoVivo();
+        }
+      },
+      error: (erro: unknown) => void this.dialogo.aviso('Erro', mensagemDeErro(erro)),
+    });
   }
 
   /** Monta o corpo do executar; `null` quando o usuário cancela ou falta o artefato necessário. */
@@ -341,7 +377,7 @@ export class ProjetoAbaComponent implements OnInit {
     return this.datePipe.transform(dataIso, 'dd/MM/yyyy HH:mm:ss') ?? dataIso;
   }
 
-  private textoDe(valor: number | null | undefined): string {
-    return valor === null || valor === undefined ? '' : String(valor);
+  private textoDe(valor: string | null | undefined): string {
+    return valor ?? '';
   }
 }
