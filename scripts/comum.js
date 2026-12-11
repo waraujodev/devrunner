@@ -171,20 +171,53 @@ function erroDaApi(status, acao, texto) {
   return new Error(`Falha ao ${acao}: ${motivo ?? `GitHub respondeu ${status}`}.\nDetalhe: ${texto}`);
 }
 
-/** Chamada à API REST do GitHub; lança erro com a mensagem da API. */
-async function apiGithub(token, metodo, caminho, corpo) {
-  const resposta = await fetch(`https://api.github.com/repos/${repositorio()}${caminho}`, {
-    method: metodo,
-    headers: { ...cabecalhos(token), ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
-    body: corpo ? JSON.stringify(corpo) : undefined,
-  });
-  if (resposta.status === 404 && metodo === 'GET') {
-    return null;
+const TENTATIVAS = 3;
+
+/**
+ * fetch que tenta de novo em falha de rede (ex.: conexão que ficou parada durante o build e foi fechada
+ * pelo GitHub). Antes de cada nova tentativa roda `antesDeRepetir`, que pode devolver um resultado já
+ * existente (para não duplicar o que a tentativa anterior talvez tenha criado). Erros HTTP não repetem.
+ */
+async function comRepeticao(descricao, chamada, antesDeRepetir) {
+  for (let tentativa = 1; ; tentativa++) {
+    try {
+      return await chamada();
+    } catch (erro) {
+      const rede = erro instanceof TypeError && /fetch failed/i.test(erro.message);
+      if (!rede) {
+        throw erro;
+      }
+      const causa = erro.cause?.code || erro.cause?.message || 'sem detalhe';
+      if (tentativa >= TENTATIVAS) {
+        throw new Error(`Falha de rede ao ${descricao} (${causa}), mesmo após ${TENTATIVAS} tentativas. `
+          + 'Confira a internet (ou proxy/antivírus que bloqueie o Node) e rode o republicar.bat.');
+      }
+      console.log(`\n  falha de rede ao ${descricao} (${causa}); tentando de novo...`);
+      await new Promise((resolve) => setTimeout(resolve, 2000 * tentativa));
+      const existente = antesDeRepetir ? await antesDeRepetir() : undefined;
+      if (existente !== undefined && existente !== null) {
+        return existente;
+      }
+    }
   }
-  if (!resposta.ok) {
-    throw erroDaApi(resposta.status, `${metodo} ${caminho}`, await resposta.text());
-  }
-  return resposta.status === 204 ? null : resposta.json();
+}
+
+/** Chamada à API REST do GitHub (com repetição em falha de rede); lança erro com a mensagem da API. */
+async function apiGithub(token, metodo, caminho, corpo, antesDeRepetir) {
+  return comRepeticao(`${metodo} ${caminho}`, async () => {
+    const resposta = await fetch(`https://api.github.com/repos/${repositorio()}${caminho}`, {
+      method: metodo,
+      headers: { ...cabecalhos(token), ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+    if (resposta.status === 404 && metodo === 'GET') {
+      return null;
+    }
+    if (!resposta.ok) {
+      throw erroDaApi(resposta.status, `${metodo} ${caminho}`, await resposta.text());
+    }
+    return resposta.status === 204 ? null : resposta.json();
+  }, antesDeRepetir);
 }
 
 /** Apaga a release da tag, se existir (a tag não é apagada aqui). */
@@ -199,25 +232,38 @@ async function apagarRelease(token, tag) {
 /** Cria a release da tag (já enviada) com notas geradas e envia os arquivos. Devolve a URL da release. */
 async function publicarRelease(token, tag, arquivos) {
   console.log(`\nCriando a release ${tag}...`);
+  // Se a tentativa anterior chegou a criar a release, reaproveita em vez de criar outra.
+  const buscarExistente = () => apiGithub(token, 'GET', `/releases/tags/${tag}`);
   const release = await apiGithub(token, 'POST', '/releases', {
     tag_name: tag,
     name: tag,
     generate_release_notes: true,
-  });
+  }, buscarExistente);
+
   for (const arquivo of arquivos) {
     const nome = path.basename(arquivo);
     const tamanho = (fs.statSync(arquivo).size / 1024 / 1024).toFixed(1);
     process.stdout.write(`Enviando ${nome} (${tamanho} MB)... `);
-    const corpo = await fs.openAsBlob(arquivo);
     const url = `https://uploads.github.com/repos/${repositorio()}/releases/${release.id}/assets?name=${encodeURIComponent(nome)}`;
-    const resposta = await fetch(url, {
-      method: 'POST',
-      headers: { ...cabecalhos(token), 'Content-Type': 'application/octet-stream' },
-      body: corpo,
-    });
-    if (!resposta.ok) {
-      throw erroDaApi(resposta.status, `enviar ${nome}`, await resposta.text());
-    }
+    // Antes de repetir, remove um envio parcial com o mesmo nome (senão o GitHub recusa o nome repetido).
+    const limparParcial = async () => {
+      const anexos = (await apiGithub(token, 'GET', `/releases/${release.id}/assets`)) ?? [];
+      const parcial = anexos.find((anexo) => anexo.name === nome);
+      if (parcial) {
+        await apiGithub(token, 'DELETE', `/releases/assets/${parcial.id}`);
+      }
+      return null;
+    };
+    await comRepeticao(`enviar ${nome}`, async () => {
+      const resposta = await fetch(url, {
+        method: 'POST',
+        headers: { ...cabecalhos(token), 'Content-Type': 'application/octet-stream' },
+        body: await fs.openAsBlob(arquivo),
+      });
+      if (!resposta.ok) {
+        throw erroDaApi(resposta.status, `enviar ${nome}`, await resposta.text());
+      }
+    }, limparParcial);
     console.log('ok');
   }
   return release.html_url;
