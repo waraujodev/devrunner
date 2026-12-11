@@ -16,6 +16,7 @@ import { ProjetosService } from './core/projetos.service';
 import { LayoutService } from './layout/layout.service';
 import { ConfiguracaoService } from './core/configuracao.service';
 import { DivisorComponent } from './shared/divisor/divisor.component';
+import { TitleBarComponent } from './layout/title-bar/title-bar.component';
 
 @Component({
   selector: 'app-root',
@@ -31,8 +32,11 @@ import { DivisorComponent } from './shared/divisor/divisor.component';
     StatusBarComponent,
     DialogoComponent,
     DivisorComponent,
+    TitleBarComponent,
   ],
   template: `
+    <app-title-bar />
+
     <div class="principal">
       <app-activity-bar
         [projetosAtivo]="sideBarVisivel()"
@@ -87,7 +91,7 @@ import { DivisorComponent } from './shared/divisor/divisor.component';
       display: flex;
       flex: 1;
       min-height: 0;
-      padding: var(--gap-ilhas) 0;
+      padding: 0 0 var(--gap-ilhas);
       background: var(--cor-janela);
     }
 

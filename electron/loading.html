@@ -44,12 +44,16 @@
     .dica { text-align: center; }
     [hidden] { display: none !important; }
 
+    /* Faixa da barra de título: arrasta a janela durante a abertura (os botões do Windows ficam por cima). */
+    .titulo-janela { position: fixed; top: 0; right: 0; left: 0; height: 34px; -webkit-app-region: drag; }
+
     @media (prefers-reduced-motion: reduce) {
       *, html { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
+  <div class="titulo-janela"></div>
   <div class="caixa">
     <svg class="icone" viewBox="0 0 64 64" aria-hidden="true">
       <g class="fundo">

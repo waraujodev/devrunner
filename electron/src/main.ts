@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme } from 'electron';
 import { ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -42,6 +42,8 @@ if (!app.requestSingleInstanceLock()) {
 
 async function iniciar(): Promise<void> {
   Menu.setApplicationMenu(null);
+  // O app é sempre escuro, mesmo com o Windows no tema claro (menus e diálogos nativos incluídos).
+  nativeTheme.themeSource = 'dark';
   registrarIpc();
   porta = await portaLivre();
   janela = criarJanela();
@@ -84,6 +86,9 @@ function criarJanela(): BrowserWindow {
     minHeight: 500,
     title: 'DevRunner',
     backgroundColor: '#191a1c',
+    // Barra de título integrada: o app desenha a faixa (title-bar.component) e o Windows só os botões, no tema.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#191a1c', symbolColor: '#dfe1e5', height: 34 },
     // No app empacotado o Windows usa o ícone do exe (build/icon.ico, via electron-builder).
     ...(DEV ? { icon: path.join(__dirname, '..', '..', 'build', 'icon.ico') } : {}),
     webPreferences: {

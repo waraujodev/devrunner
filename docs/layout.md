@@ -3,6 +3,7 @@
 Nomes usados para cada área da janela, com o componente correspondente no frontend.
 
 ```
++-- Barra de título (DevRunner — projeto) ---------------------------[_][□][X]+
 +----+-----------+-----------------------------------+-----------+----+
 |    |           | Faixa de abas                     |           |    |
 |    |           +-----------------------------------+           |    |
@@ -19,6 +20,7 @@ AE = Barra de atividades     FD = Barra de ferramentas
 
 | Nome | Posição | Conteúdo | Componente |
 |---|---|---|---|
+| Barra de título | topo da janela | ícone, "DevRunner — projeto ativo" e os botões do Windows (arrasta a janela) | `app-title-bar` |
 | Barra de atividades | borda esquerda | ícones Projetos e Configuração | `app-activity-bar` |
 | Painel esquerdo | ao lado da barra de atividades | collections com os projetos (arrastar para mover/reordenar) | `app-side-bar` |
 | Faixa de abas | topo do centro | abas abertas | `.faixa` em `app-tabs` |
