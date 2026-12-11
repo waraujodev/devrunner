@@ -44,6 +44,7 @@
 
 ### Configuração global
 - RF-19 — Aba Configurações gerais com pasta do Maven, settings.xml (com seletor de arquivo), JDK padrão e opções da JVM padrão, e a opção de mostrar na barra de status a quantidade e o tamanho dos logs do projeto aberto. Critério de aceite: salvar valida os caminhos (RN-04) e persiste no banco; os valores passam a valer nas próximas execuções dos projetos que não têm valor próprio.
+- RF-24 — Backup e restauração (seção Backup das Configurações gerais). Critério de aceite: "Fazer backup" grava num .json escolhido pelo usuário as Configurações gerais, as collections e os projetos (configurações e marcações), sem histórico nem logs; "Restaurar backup" lê o arquivo, valida tudo antes de alterar, pede confirmação, é recusado com comando em execução, substitui Configurações gerais, collections e projetos, apaga o histórico e os logs atuais e lista os projetos cuja pasta não existe na máquina.
 - RF-20 — Seção "Sobre" nas Configurações gerais. Critério de aceite: mostra a versão do app e a pasta de dados.
 
 ### Ciclo de vida
@@ -58,7 +59,7 @@
 - RNF-02 — JRE mínimo (jlink) embutido no app; não exige Java instalado.
 - RNF-03 — Backend escuta só em `127.0.0.1`, em porta aleatória livre.
 - RNF-04 — Token aleatório gerado pelo Electron a cada inicialização e exigido em todas as chamadas REST e WebSocket; chamadas sem token válido recebem 401 / conexão recusada.
-- RNF-05 — Renderer com `contextIsolation: true` e `nodeIntegration: false`; o preload expõe apenas porta, token, seletor de pasta, seletor de arquivo .xml e confirmação de fechamento.
+- RNF-05 — Renderer com `contextIsolation: true` e `nodeIntegration: false`; o preload expõe apenas porta, token, seletor de pasta, seletor de arquivo .xml, salvar/abrir o arquivo de backup e confirmação de fechamento.
 - RNF-06 — Valores que entram na linha de comando são validados (números, caminhos existentes); `*.opts` são texto livre do próprio usuário.
 - RNF-07 — Saída do terminal enviada em lotes pelo WebSocket; terminal com limite de linhas em memória; o arquivo de log guarda a saída completa.
 - RNF-08 — Banco SQLite e logs em `%APPDATA%\DevRunner`, tanto no portable quanto no instalado.

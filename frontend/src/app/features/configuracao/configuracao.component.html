@@ -137,6 +137,23 @@
   </section>
 
   <section class="secao">
+    <h2 class="titulo-secao">Backup</h2>
+
+    <div class="campo">
+      <p class="descricao">
+        Guarda num arquivo .json as Configurações gerais, as collections e os projetos com as suas configurações.
+        O histórico e os logs não entram. Restaurar substitui tudo pelo conteúdo do arquivo.
+      </p>
+      <div class="botoes-linha">
+        <button type="button" class="botao" [disabled]="processandoBackup()" (click)="fazerBackup()">Fazer backup</button>
+        <button type="button" class="botao" [disabled]="processandoBackup()" (click)="restaurarBackup()">
+          Restaurar backup…
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
     <h2 class="titulo-secao">Sobre</h2>
 
     <div class="campo">

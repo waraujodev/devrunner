@@ -159,6 +159,28 @@ function registrarIpc(): void {
     const r = await dialog.showOpenDialog(janela, { properties: ['openDirectory'] });
     return r.canceled || r.filePaths.length === 0 ? null : r.filePaths[0];
   });
+  // Backup: o main lê/grava o arquivo; o renderer só envia e recebe o texto.
+  ipcMain.handle('devrunner:salvar-backup', async (_evento, nome: string, conteudo: string) => {
+    if (!janela) return false;
+    const r = await dialog.showSaveDialog(janela, {
+      title: 'Salvar backup',
+      defaultPath: path.basename(String(nome)),
+      filters: [{ name: 'Backup do DevRunner', extensions: ['json'] }],
+    });
+    if (r.canceled || !r.filePath) return false;
+    await fs.promises.writeFile(r.filePath, String(conteudo), 'utf8');
+    return true;
+  });
+  ipcMain.handle('devrunner:abrir-backup', async () => {
+    if (!janela) return null;
+    const r = await dialog.showOpenDialog(janela, {
+      title: 'Restaurar backup',
+      properties: ['openFile'],
+      filters: [{ name: 'Backup do DevRunner', extensions: ['json'] }],
+    });
+    if (r.canceled || r.filePaths.length === 0) return null;
+    return fs.promises.readFile(r.filePaths[0], 'utf8');
+  });
   ipcMain.handle('devrunner:selecionar-arquivo-xml', async () => {
     if (!janela) return null;
     const r = await dialog.showOpenDialog(janela, {

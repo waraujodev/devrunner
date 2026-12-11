@@ -21,6 +21,16 @@ export class AmbienteService {
     return this.devrunner ? this.devrunner.selecionarPasta() : Promise.resolve(null);
   }
 
+  /** "Salvar como" do backup; false se cancelado ou fora do Electron. */
+  salvarBackup(nome: string, conteudo: string): Promise<boolean> {
+    return this.devrunner ? this.devrunner.salvarBackup(nome, conteudo) : Promise.resolve(false);
+  }
+
+  /** Abre um arquivo de backup e devolve o texto; null se cancelado ou fora do Electron. */
+  abrirBackup(): Promise<string | null> {
+    return this.devrunner ? this.devrunner.abrirBackup() : Promise.resolve(null);
+  }
+
   /** Seletor de arquivo .xml (ex.: settings.xml); null se cancelado ou fora do Electron. */
   selecionarArquivoXml(): Promise<string | null> {
     return this.devrunner ? this.devrunner.selecionarArquivoXml() : Promise.resolve(null);

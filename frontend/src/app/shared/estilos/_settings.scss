@@ -93,3 +93,11 @@
 .valor + .botao {
   margin-top: 8px;
 }
+
+/* Botões lado a lado dentro de um campo. */
+.botoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

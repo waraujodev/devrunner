@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AmbienteService } from '../../core/ambiente.service';
 import { ApiService } from '../../core/api.service';
+import { BackupService } from '../../core/backup.service';
 import { ConfiguracaoService } from '../../core/configuracao.service';
 import { ExecucoesService } from '../../core/execucoes.service';
 import { mensagemDeErro } from '../../core/mensagem-erro';
@@ -31,6 +32,7 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
   private readonly ambiente = inject(AmbienteService);
   private readonly execucoesService = inject(ExecucoesService);
   private readonly dialogo = inject(DialogoService);
+  private readonly backupService = inject(BackupService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -46,6 +48,7 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
   protected readonly sucesso = signal(false);
   protected readonly status = signal<StatusResponse | null>(null);
   protected readonly limpando = signal(false);
+  protected readonly processandoBackup = signal(false);
 
   /** "3.412 execuções · 1,2 GB" de todos os projetos; null enquanto carrega. */
   protected readonly resumo = signal<string | null>(null);
@@ -131,6 +134,63 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
       next: (resumo) => this.resumo.set(`${textoResumoLogs(resumo)} no total`),
       error: () => this.resumo.set(null),
     });
+  }
+
+  /** Gera o backup no backend e grava no arquivo escolhido no "Salvar como". */
+  protected async fazerBackup(): Promise<void> {
+    this.processandoBackup.set(true);
+    try {
+      const backup = await firstValueFrom(this.backupService.exportar());
+      const nome = `devrunner-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const salvo = await this.ambiente.salvarBackup(nome, JSON.stringify(backup, null, 2));
+      if (salvo) {
+        await this.dialogo.aviso('Backup', 'Backup salvo.');
+      }
+    } catch (erro) {
+      await this.dialogo.aviso('Backup', mensagemDeErro(erro));
+    } finally {
+      this.processandoBackup.set(false);
+    }
+  }
+
+  /** Abre um backup, confirma e substitui tudo; depois recarrega a interface (os ids mudam). */
+  protected async restaurarBackup(): Promise<void> {
+    const texto = await this.ambiente.abrirBackup();
+    if (texto === null) {
+      return;
+    }
+    let backup: unknown;
+    try {
+      backup = JSON.parse(texto);
+    } catch {
+      await this.dialogo.aviso('Restaurar backup', 'O arquivo escolhido não é um backup válido do DevRunner.');
+      return;
+    }
+    const confirmado = await this.dialogo.confirmar(
+      'Restaurar backup',
+      'As Configurações gerais, as collections e os projetos atuais serão substituídos pelos do arquivo. '
+        + 'O histórico de execuções e os logs atuais serão apagados.',
+      'Restaurar',
+    );
+    if (!confirmado) {
+      return;
+    }
+
+    this.processandoBackup.set(true);
+    try {
+      const resultado = await firstValueFrom(this.backupService.restaurar(backup));
+      let mensagem = `Restaurado: ${resultado.colecoes} collection(s) e ${resultado.projetos} projeto(s).`;
+      if (resultado.pastasInexistentes.length) {
+        mensagem += `\n\nPastas que não existem nesta máquina (corrija nas Configurações do projeto):\n- `
+          + resultado.pastasInexistentes.join('\n- ');
+      }
+      await this.dialogo.aviso('Restaurar backup', mensagem);
+      location.reload();
+    } catch (erro) {
+      await this.dialogo.aviso('Restaurar backup', mensagemDeErro(erro));
+    } finally {
+      this.processandoBackup.set(false);
+    }
   }
 
   private exibirSucesso(): void {
