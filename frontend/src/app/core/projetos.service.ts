@@ -68,6 +68,11 @@ export class ProjetosService {
     return this.http.put<Projeto>(`${this.url}/${id}/npm`, request).pipe(tap((projeto) => this.atualizarNaLista(projeto)));
   }
 
+  /** Grava o script do package.json escolhido no painel Ações. */
+  salvarScript(id: number, script: string): Observable<Projeto> {
+    return this.http.put<Projeto>(`${this.url}/${id}/script`, { script }).pipe(tap((projeto) => this.atualizarNaLista(projeto)));
+  }
+
   /** Remove o projeto (a pasta dele não é apagada) e o tira da lista. */
   excluir(id: number, apagarHistorico: boolean): Observable<void> {
     const params = new HttpParams().set('apagarHistorico', apagarHistorico);

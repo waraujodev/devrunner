@@ -20,6 +20,11 @@ export class ExecucoesService {
     return this.http.get<AcaoProjeto[]>(`${this.apiUrl}/projetos/${projetoId}/acoes`);
   }
 
+  /** Scripts do package.json, na ordem do arquivo. */
+  scripts(projetoId: number): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/projetos/${projetoId}/scripts`);
+  }
+
   jars(projetoId: number): Observable<string[]> {
     return this.http.get<string[]>(`${this.apiUrl}/projetos/${projetoId}/jars`);
   }

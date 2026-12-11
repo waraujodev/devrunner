@@ -1,41 +1,39 @@
 <section class="painel" aria-label="npm">
   <header class="cabecalho">
     <span class="titulo">npm</span>
-    @if (projeto()) {
-      <div class="icones">
-        <button
-          type="button"
-          class="icone executar"
-          [title]="comando()"
-          aria-label="Executar os passos marcados"
-          [disabled]="execucaoDesabilitada()"
-          (click)="executar()">
-          <i class="codicon codicon-play" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="icone parar"
-          title="Parar"
-          aria-label="Parar"
-          [disabled]="!execucaoRodando()"
-          (click)="parar()">
-          <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
-        </button>
-      </div>
-    }
   </header>
 
   @if (projeto(); as projeto) {
     @if (estado(); as estado) {
-      <div class="corpo">
+      <ul class="itens">
+        <li class="linha">
+          <button
+            type="button"
+            class="item executar"
+            [title]="comando()"
+            [disabled]="execucaoDesabilitada()"
+            (click)="executar()">
+            <i class="codicon codicon-play" aria-hidden="true"></i>
+            <span class="rotulo">Executar</span>
+          </button>
+        </li>
+        <li class="linha">
+          <button type="button" class="item parar" [disabled]="!execucaoRodando()" (click)="parar()">
+            <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
+            <span class="rotulo">Parar</span>
+          </button>
+        </li>
+
+        <li class="separador" aria-hidden="true"></li>
+
         @for (item of itens; track item.passo) {
-          <div class="opcao">
-            <label class="marcacao">
+          <li class="linha">
+            <label class="item">
               <input
                 type="checkbox"
                 [checked]="marcado(projeto, item.passo)"
                 (change)="alternarPasso(projeto, item.passo)" />
-              <span>{{ item.rotulo }}</span>
+              <span class="rotulo">{{ item.rotulo }}</span>
             </label>
             @if (item.campo; as campo) {
               <input
@@ -47,9 +45,31 @@
                 [value]="valorDoCampo(estado, campo)"
                 (input)="alterarCampo(estado, campo, $event)" />
             }
-          </div>
+          </li>
         }
-      </div>
+
+        <li class="separador" aria-hidden="true"></li>
+
+        <li class="linha">
+          <button
+            type="button"
+            class="item"
+            [title]="'npm install -g serve@' + (estado.versaoServe().trim() || 'latest')"
+            [disabled]="instalacaoDesabilitada()"
+            (click)="instalarServe()">
+            <i class="codicon codicon-extensions" aria-hidden="true"></i>
+            <span class="rotulo">Instalar serve global</span>
+          </button>
+          <input
+            type="text"
+            class="campo"
+            placeholder="latest"
+            aria-label="Versão do serve"
+            title="Versão do serve (vazio = latest)"
+            [value]="estado.versaoServe()"
+            (input)="estado.versaoServe.set($any($event.target).value)" />
+        </li>
+      </ul>
     }
   }
 </section>

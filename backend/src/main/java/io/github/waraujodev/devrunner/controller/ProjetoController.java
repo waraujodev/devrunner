@@ -7,6 +7,7 @@ import io.github.waraujodev.devrunner.dto.request.MavenRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.NpmRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoAtualizacaoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoRequestDTO;
+import io.github.waraujodev.devrunner.dto.request.ScriptRequestDTO;
 import io.github.waraujodev.devrunner.dto.response.DeteccaoProjetoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
 import io.github.waraujodev.devrunner.service.LimpezaExecucaoService;
@@ -68,6 +69,11 @@ public class ProjetoController {
     @PutMapping("/{id}/npm")
     public ProjetoResponseDTO salvarNpm(@PathVariable Long id, @Valid @RequestBody NpmRequestDTO request) {
         return projetoService.salvarNpm(id, request);
+    }
+
+    @PutMapping("/{id}/script")
+    public ProjetoResponseDTO salvarScript(@PathVariable Long id, @Valid @RequestBody ScriptRequestDTO request) {
+        return projetoService.salvarScript(id, request);
     }
 
     @DeleteMapping("/{id}")

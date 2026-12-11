@@ -9,34 +9,20 @@ import { MavenObjetivo, Projeto } from '../../models/projeto.model';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
 import { ProjetoEstadoService } from './projeto-estado.service';
 
-interface GrupoMaven {
-  titulo: string;
-  objetivos: { objetivo: MavenObjetivo; goal: string }[];
-}
-
-/** Mesma ordem do enum MavenObjetivo do backend (ordem de execução). */
-const GRUPOS: GrupoMaven[] = [
-  {
-    titulo: 'Lifecycle',
-    objetivos: [
-      { objetivo: 'CLEAN', goal: 'clean' },
-      { objetivo: 'VALIDATE', goal: 'validate' },
-      { objetivo: 'COMPILE', goal: 'compile' },
-      { objetivo: 'TEST', goal: 'test' },
-      { objetivo: 'PACKAGE', goal: 'package' },
-      { objetivo: 'VERIFY', goal: 'verify' },
-      { objetivo: 'INSTALL', goal: 'install' },
-      { objetivo: 'SITE', goal: 'site' },
-      { objetivo: 'DEPLOY', goal: 'deploy' },
-    ],
-  },
-  {
-    titulo: 'Plugins',
-    objetivos: [{ objetivo: 'SPRING_BOOT_RUN', goal: 'spring-boot:run' }],
-  },
+/** Fases do lifecycle, na mesma ordem do enum MavenObjetivo do backend (ordem de execução). */
+const OBJETIVOS: { objetivo: MavenObjetivo; goal: string }[] = [
+  { objetivo: 'CLEAN', goal: 'clean' },
+  { objetivo: 'VALIDATE', goal: 'validate' },
+  { objetivo: 'COMPILE', goal: 'compile' },
+  { objetivo: 'TEST', goal: 'test' },
+  { objetivo: 'PACKAGE', goal: 'package' },
+  { objetivo: 'VERIFY', goal: 'verify' },
+  { objetivo: 'INSTALL', goal: 'install' },
+  { objetivo: 'SITE', goal: 'site' },
+  { objetivo: 'DEPLOY', goal: 'deploy' },
 ];
 
-const ORDEM: MavenObjetivo[] = GRUPOS.flatMap((grupo) => grupo.objetivos.map((item) => item.objetivo));
+const ORDEM: MavenObjetivo[] = OBJETIVOS.map((item) => item.objetivo);
 
 /**
  * Painel lateral direito com os objetivos Maven do projeto Java da aba ativa: marca os desejados
@@ -57,7 +43,7 @@ export class MavenPainelComponent {
   private readonly dialogo = inject(DialogoService);
   private readonly estadoService = inject(ProjetoEstadoService);
 
-  protected readonly grupos = GRUPOS;
+  protected readonly objetivos = OBJETIVOS;
 
   private readonly projetoId = computed(() => this.tabs.ativa()?.projetoId ?? null);
 

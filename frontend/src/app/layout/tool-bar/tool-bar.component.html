@@ -1,15 +1,17 @@
 <nav class="tool-bar" aria-label="Barra de ferramentas">
   @for (botao of botoes; track botao.painel) {
-    <button
-      type="button"
-      class="item"
-      [class.ativo]="ativo(botao)"
-      [title]="botao.titulo"
-      [attr.aria-label]="botao.titulo"
-      [attr.aria-pressed]="ativo(botao)"
-      [disabled]="!habilitado(botao)"
-      (click)="toolBar.alternar(botao.painel)">
-      <i class="codicon {{ botao.icone }}"></i>
-    </button>
+    @if (visivel(botao)) {
+      <button
+        type="button"
+        class="item"
+        [class.ativo]="ativo(botao)"
+        [title]="botao.titulo"
+        [attr.aria-label]="botao.titulo"
+        [attr.aria-pressed]="ativo(botao)"
+        [disabled]="!habilitado(botao)"
+        (click)="toolBar.alternar(botao.painel)">
+        <i class="codicon {{ botao.icone }}"></i>
+      </button>
+    }
   }
 </nav>

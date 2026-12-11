@@ -33,4 +33,11 @@ public class ExecutarAcaoRequestDTO {
 
     @Size(max = 10, message = "A porta deve ter no máximo 10 caracteres")
     private String porta;
+
+    @Size(max = 100, message = "O script deve ter no máximo 100 caracteres")
+    private String script;
+
+    /** Versão do serve global; vazia = latest. */
+    @Size(max = 50, message = "A versão do serve deve ter no máximo 50 caracteres")
+    private String versao;
 }

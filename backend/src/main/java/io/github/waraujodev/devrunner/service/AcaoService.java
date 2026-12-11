@@ -22,6 +22,7 @@ import io.github.waraujodev.devrunner.model.MavenObjetivo;
 import io.github.waraujodev.devrunner.model.NpmPasso;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.TipoProjeto;
+import io.github.waraujodev.devrunner.repository.ProjetoRepository;
 import io.github.waraujodev.devrunner.service.converter.ConverterExecucaoEntityToExecucaoResponseDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +49,8 @@ public class AcaoService {
     private final ComandoService comandoService;
     private final ExecucaoService execucaoService;
     private final ConverterExecucaoEntityToExecucaoResponseDTO converterExecucao;
+    private final PackageJsonService packageJsonService;
+    private final ProjetoRepository projetoRepository;
 
     /** Ações do tipo do projeto com a prévia do comando montada com os valores atuais. */
     public List<AcaoResponseDTO> listarAcoes(Long projetoId) {
@@ -61,12 +64,23 @@ public class AcaoService {
                         .acao(a.name())
                         .rotulo(a.getRotulo())
                         .comando(comandoService.montar(a, projeto, config, PLACEHOLDER_JAR, PLACEHOLDER_DIST,
-                                projeto.getInstallMaxsockets(), projeto.getServePort()))
+                                projeto.getInstallMaxsockets(),
+                                a == Acao.NPM_SCRIPT ? projeto.getNpmScriptPorta() : projeto.getServePort()))
                         .build())
                 .toList();
 
         log.info("FIM listarAcoes projetoId: {}, quantidade retornada: {}", projetoId, acoes.size());
         return acoes;
+    }
+
+    /** Scripts do package.json do projeto Angular, na ordem do arquivo. */
+    public List<String> listarScripts(Long projetoId) {
+        log.info("INICIO listarScripts projetoId: {}", projetoId);
+
+        List<String> scripts = packageJsonService.listarScripts(projetoService.obter(projetoId));
+
+        log.info("FIM listarScripts projetoId: {}, quantidade retornada: {}", projetoId, scripts.size());
+        return scripts;
     }
 
     /** Nomes dos .jar em target\, ordenados; vazio se a pasta não existir. */
@@ -127,10 +141,10 @@ public class AcaoService {
 
     private ExecucaoEntity executarJava(Acao acao, ProjetoEntity projeto, ConfiguracaoGlobalEntity config,
                                         ExecutarAcaoRequestDTO request) {
+        if (acao == Acao.MAVEN && MavenObjetivo.deTexto(projeto.getMavenObjetivos()).isEmpty()) {
+            throw new NegocioException("Marque ao menos uma opção no painel Maven.");
+        }
         if (acao.isMaven()) {
-            if (MavenObjetivo.deTexto(projeto.getMavenObjetivos()).isEmpty()) {
-                throw new NegocioException("Marque ao menos uma opção no painel Maven.");
-            }
             validarConfiguracaoMaven(config);
         }
         String jdk = CaminhoUtil.validarJdk(comandoService.jdkEfetivo(projeto, config));
@@ -142,7 +156,15 @@ public class AcaoService {
     private ExecucaoEntity executarAngular(Acao acao, ProjetoEntity projeto, ConfiguracaoGlobalEntity config,
                                            ExecutarAcaoRequestDTO request) {
         if (acao == Acao.INSTALAR_SERVE) {
-            String comando = comandoService.montar(acao, projeto, config, "", "", "", "");
+            String comando = comandoService.instalarServe(validarVersao(request.getVersao()));
+            return execucaoService.iniciar(projeto, acao.name(), comando, null, null);
+        }
+        if (acao == Acao.NPM_SCRIPT) {
+            String porta = validarInteiro(efetivo(request.getPorta(), projeto.getNpmScriptPorta()),
+                    65535, "A porta deve ser um número inteiro entre 1 e 65535.");
+            projeto.setNpmScript(packageJsonService.validarScript(projeto, request.getScript()));
+            projetoRepository.save(projeto);
+            String comando = comandoService.montar(acao, projeto, config, "", "", "", porta);
             return execucaoService.iniciar(projeto, acao.name(), comando, null, null);
         }
         if (acao != Acao.NPM) {
@@ -329,6 +351,15 @@ public class AcaoService {
             throw new NegocioException(mensagem);
         }
         return String.valueOf(numero);
+    }
+
+    /** Vazia (latest) ou versão/tag do npm, sem caracteres especiais do cmd. */
+    private String validarVersao(String versao) {
+        String limpo = limpo(versao);
+        if (!limpo.isEmpty() && !limpo.matches("[0-9A-Za-z.~-]+")) {
+            throw new NegocioException("Versão do serve inválida: " + limpo);
+        }
+        return limpo;
     }
 
     private void validarServeInstalado() {

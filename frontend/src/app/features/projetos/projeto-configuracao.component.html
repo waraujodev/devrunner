@@ -146,6 +146,20 @@
         </div>
 
         <div class="campo">
+          <label class="rotulo" for="npmScriptPorta">npm.run.port</label>
+          <p class="descricao" id="npmScriptPorta-descricao">
+            Porta passada ao npm run do painel Ações (-- --port), ex.: ng serve. Vazio = a do angular.json.
+          </p>
+          <input
+            id="npmScriptPorta"
+            class="input curto"
+            type="text"
+            inputmode="numeric"
+            formControlName="npmScriptPorta"
+            aria-describedby="npmScriptPorta-descricao" />
+        </div>
+
+        <div class="campo">
           <label class="rotulo" for="serveOpts">serve.opts</label>
           <p class="descricao" id="serveOpts-descricao">Opções extras do serve. Ex.: --no-clipboard</p>
           <input

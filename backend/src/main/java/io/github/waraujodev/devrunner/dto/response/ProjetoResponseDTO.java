@@ -50,6 +50,10 @@ public class ProjetoResponseDTO {
     /** name() dos NpmPasso marcados, na ordem de execução. */
     private List<String> npmPassos;
 
+    private String npmScript;
+
+    private String npmScriptPorta;
+
     private LocalDateTime dataCadastro;
 
     /** Execução mais recente do projeto, ou null se nunca executou. */

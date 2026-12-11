@@ -1,36 +1,46 @@
 <section class="painel" aria-label="Ações do projeto">
   <header class="cabecalho">
     <span class="titulo">Ações</span>
-    @if (estado(); as estado) {
-      <div class="icones">
-        <button
-          type="button"
-          class="icone parar"
-          title="Parar"
-          aria-label="Parar"
-          [disabled]="!execucaoRodando()"
-          (click)="parar()">
-          <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="icone" title="Limpar tela" aria-label="Limpar tela" (click)="limpar()">
-          <i class="codicon codicon-clear-all" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="icone"
-          title="Configurações do projeto"
-          aria-label="Configurações do projeto"
-          [class.ativo]="estado.configuracoesAbertas()"
-          [attr.aria-pressed]="estado.configuracoesAbertas()"
-          (click)="abrirConfiguracoes()">
-          <i class="codicon codicon-gear" aria-hidden="true"></i>
-        </button>
-      </div>
-    }
   </header>
 
-  @if (estado()) {
+  @if (estado(); as estado) {
     <ul class="itens">
+      @if (projeto(); as projeto) {
+        @if (projeto.tipo === 'ANGULAR') {
+          <li class="linha">
+            <button
+              type="button"
+              class="item executar compacto"
+              [title]="comandoScript()"
+              [disabled]="acoesDesabilitadas() || !scriptSelecionado()"
+              (click)="executar('NPM_SCRIPT')">
+              <i class="codicon codicon-play" aria-hidden="true"></i>
+              <span class="rotulo">npm run</span>
+            </button>
+            @if (scripts().length) {
+              <select
+                class="selecao"
+                aria-label="Script do package.json"
+                [value]="scriptSelecionado()"
+                (change)="escolherScript(projeto, $event)">
+                @for (script of scripts(); track script) {
+                  <option [value]="script" [selected]="script === scriptSelecionado()">{{ script }}</option>
+                }
+              </select>
+              <input
+                type="text"
+                class="campo porta"
+                placeholder="porta"
+                aria-label="Porta do npm run"
+                title="Porta passada ao npm run (-- --port); vazio = a do angular.json"
+                [value]="estado.portaScript()"
+                (input)="estado.portaScript.set($any($event.target).value)" />
+            } @else {
+              <span class="detalhe">Sem scripts no package.json</span>
+            }
+          </li>
+        }
+      }
       @for (botao of botoes(); track botao.acao) {
         <li class="linha">
           <button
@@ -44,6 +54,32 @@
           </button>
         </li>
       }
+
+      <li class="separador" aria-hidden="true"></li>
+
+      <li class="linha">
+        <button type="button" class="item parar" [disabled]="!execucaoRodando()" (click)="parar()">
+          <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
+          <span class="rotulo">Parar</span>
+        </button>
+      </li>
+      <li class="linha">
+        <button type="button" class="item" (click)="limpar()">
+          <i class="codicon codicon-clear-all" aria-hidden="true"></i>
+          <span class="rotulo">Limpar tela</span>
+        </button>
+      </li>
+      <li class="linha">
+        <button
+          type="button"
+          class="item"
+          [class.ativo]="estado.configuracoesAbertas()"
+          [attr.aria-pressed]="estado.configuracoesAbertas()"
+          (click)="abrirConfiguracoes()">
+          <i class="codicon codicon-gear" aria-hidden="true"></i>
+          <span class="rotulo">Configurações do projeto</span>
+        </button>
+      </li>
     </ul>
   }
 </section>

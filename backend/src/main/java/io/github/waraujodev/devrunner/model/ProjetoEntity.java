@@ -68,6 +68,14 @@ public class ProjetoEntity {
     @Column(nullable = false, columnDefinition = "varchar(255) default ''")
     private String npmPassos = "";
 
+    /** Script do package.json escolhido no painel Ações (npm run). */
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String npmScript = "";
+
+    /** Porta passada ao npm run (-- --port), ex.: ng serve; "" = sem --port. */
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String npmScriptPorta = "";
+
     @Column(nullable = false)
     private LocalDateTime dataCadastro;
 }

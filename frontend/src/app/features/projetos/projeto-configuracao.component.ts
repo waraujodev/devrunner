@@ -65,6 +65,7 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
     buildOpts: [''],
     servePort: [''],
     serveOpts: [''],
+    npmScriptPorta: [''],
   });
 
   /** Configuração global, para os placeholders de JDK e java.opts. */
@@ -114,7 +115,7 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
     this.sucesso.set(false);
 
     const valores = this.form.getRawValue();
-    const invalido = this.validar(valores.nome, valores.installMaxsockets, valores.servePort);
+    const invalido = this.validar(valores.nome, valores.installMaxsockets, valores.servePort, valores.npmScriptPorta);
     if (invalido) {
       this.erro.set(invalido);
       return;
@@ -130,6 +131,7 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
       buildOpts: valores.buildOpts.trim(),
       servePort: valores.servePort.trim(),
       serveOpts: valores.serveOpts.trim(),
+      npmScriptPorta: valores.npmScriptPorta.trim(),
     };
 
     this.salvando.set(true);
@@ -180,7 +182,7 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
   }
 
   /** Espelha a validação do backend para evitar a ida ao servidor; quem garante a regra é o backend. */
-  private validar(nome: string, maxsockets: string, porta: string): string | null {
+  private validar(nome: string, maxsockets: string, porta: string, portaScript: string): string | null {
     if (!nome.trim()) {
       return 'Informe o nome do projeto.';
     }
@@ -189,6 +191,9 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
     }
     if (!this.inteiroNaFaixa(porta, 1, 65535)) {
       return 'serve.port deve ser um número entre 1 e 65535, ou vazio.';
+    }
+    if (!this.inteiroNaFaixa(portaScript, 1, 65535)) {
+      return 'npm.run.port deve ser um número entre 1 e 65535, ou vazio.';
     }
     return null;
   }
@@ -213,6 +218,7 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
       buildOpts: projeto.buildOpts,
       servePort: projeto.servePort,
       serveOpts: projeto.serveOpts,
+      npmScriptPorta: projeto.npmScriptPorta,
     });
   }
 

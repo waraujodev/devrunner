@@ -43,4 +43,7 @@ public class ProjetoAtualizacaoRequestDTO {
 
     @Size(max = 2000, message = "As opções do serve devem ter no máximo 2000 caracteres")
     private String serveOpts;
+
+    @Size(max = 10, message = "A porta do npm run deve ter no máximo 10 caracteres")
+    private String npmScriptPorta;
 }

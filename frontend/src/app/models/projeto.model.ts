@@ -12,8 +12,7 @@ export type MavenObjetivo =
   | 'VERIFY'
   | 'INSTALL'
   | 'SITE'
-  | 'DEPLOY'
-  | 'SPRING_BOOT_RUN';
+  | 'DEPLOY';
 
 /** Nome do enum NpmPasso do backend, na ordem de execução. */
 export type NpmPasso = 'INSTALL' | 'BUILD' | 'SERVE';
@@ -47,6 +46,10 @@ export interface Projeto {
   mavenPularTestes: boolean;
   /** Passos marcados no painel npm, na ordem de execução. */
   npmPassos: NpmPasso[];
+  /** Script do package.json escolhido no painel Ações; "" quando nunca escolhido. */
+  npmScript: string;
+  /** Porta passada ao npm run (-- --port); "" = sem --port. */
+  npmScriptPorta: string;
   dataCadastro: string;
   ultimaExecucao: ExecucaoResponse | null;
 }
@@ -76,4 +79,5 @@ export interface ProjetoAtualizarRequest {
   buildOpts: string;
   servePort: string;
   serveOpts: string;
+  npmScriptPorta: string;
 }

@@ -8,7 +8,7 @@ interface BotaoFerramenta {
   painel: PainelFerramenta;
   icone: string;
   titulo: string;
-  /** Só habilitado para projetos deste tipo; sem ele, para qualquer projeto. */
+  /** Só aparece para projetos deste tipo; sem ele, aparece sempre (habilitado com qualquer projeto ativo). */
   tipo?: TipoProjeto;
 }
 
@@ -40,9 +40,13 @@ export class ToolBarComponent {
     return id ? (this.projetosService.obter(id)?.tipo ?? null) : null;
   });
 
+  /** Botões de um tipo de projeto (Maven, npm) só aparecem no contexto desse tipo. */
+  protected visivel(botao: BotaoFerramenta): boolean {
+    return !botao.tipo || botao.tipo === this.tipoAtivo();
+  }
+
   protected habilitado(botao: BotaoFerramenta): boolean {
-    const tipo = this.tipoAtivo();
-    return tipo !== null && (!botao.tipo || botao.tipo === tipo);
+    return this.tipoAtivo() !== null && this.visivel(botao);
   }
 
   protected ativo(botao: BotaoFerramenta): boolean {

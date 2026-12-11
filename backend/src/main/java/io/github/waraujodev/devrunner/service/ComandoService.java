@@ -35,6 +35,7 @@ public class ComandoService {
         String comando = switch (acao) {
             case JAVA_RUN -> juntar("java", javaOptsEfetivo(projeto, config), "-jar",
                     aspas("target\\" + limpo(jar)));
+            case SPRING_BOOT_RUN -> maven(config, "spring-boot:run");
             case MAVEN -> maven(config, juntar(goalsMaven(projeto), projeto.isMavenPularTestes() ? "-DskipTests" : ""));
             case NPM_INSTALL -> juntar("npm install",
                     limpo(maxsockets).isEmpty() ? "" : "--maxsockets " + limpo(maxsockets),
@@ -44,11 +45,19 @@ public class ComandoService {
             case NPM -> NpmPasso.deTexto(projeto.getNpmPassos()).stream()
                     .map(passo -> montar(passo.getAcao(), projeto, config, jar, dist, maxsockets, porta))
                     .collect(Collectors.joining(" && "));
-            case INSTALAR_SERVE -> "npm install -g serve";
+            case NPM_SCRIPT -> juntar("npm run",
+                    limpo(projeto.getNpmScript()).isEmpty() ? "<script>" : limpo(projeto.getNpmScript()),
+                    limpo(porta).isEmpty() ? "" : "-- --port " + limpo(porta));
+            case INSTALAR_SERVE -> instalarServe("");
         };
 
         log.info("FIM montar acao: {}, projetoId: {}, comando retornado: {}", acao, projeto.getId(), comando);
         return comando;
+    }
+
+    /** Instala o serve global na versão pedida (já validada); vazia = latest. */
+    public String instalarServe(String versao) {
+        return "npm install -g serve@" + (limpo(versao).isEmpty() ? "latest" : limpo(versao));
     }
 
     /** JDK efetivo: do projeto, senão o padrão global, senão "" (JDK do sistema). */

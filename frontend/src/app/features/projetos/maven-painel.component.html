@@ -1,50 +1,50 @@
 <section class="painel" aria-label="Maven">
   <header class="cabecalho">
     <span class="titulo">Maven</span>
-    @if (projeto()) {
-      <div class="icones">
-        <button
-          type="button"
-          class="icone executar"
-          [title]="comando()"
-          aria-label="Executar os objetivos marcados"
-          [disabled]="execucaoDesabilitada()"
-          (click)="executar()">
-          <i class="codicon codicon-play" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="icone parar"
-          title="Parar"
-          aria-label="Parar"
-          [disabled]="!execucaoRodando()"
-          (click)="parar()">
-          <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
-        </button>
-      </div>
-    }
   </header>
 
   @if (projeto(); as projeto) {
-    <div class="corpo">
-      <label class="opcao destaque">
-        <input type="checkbox" [checked]="projeto.mavenPularTestes" (change)="alternarPularTestes(projeto)" />
-        <span>Pular testes</span>
-        <span class="detalhe">-DskipTests</span>
-      </label>
+    <ul class="itens">
+      <li class="linha">
+        <button
+          type="button"
+          class="item executar"
+          [title]="comando()"
+          [disabled]="execucaoDesabilitada()"
+          (click)="executar()">
+          <i class="codicon codicon-play" aria-hidden="true"></i>
+          <span class="rotulo">Executar</span>
+        </button>
+      </li>
+      <li class="linha">
+        <button type="button" class="item parar" [disabled]="!execucaoRodando()" (click)="parar()">
+          <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
+          <span class="rotulo">Parar</span>
+        </button>
+      </li>
 
-      @for (grupo of grupos; track grupo.titulo) {
-        <h3 class="grupo">{{ grupo.titulo }}</h3>
-        @for (item of grupo.objetivos; track item.objetivo) {
-          <label class="opcao">
+      <li class="separador" aria-hidden="true"></li>
+
+      <li class="linha">
+        <label class="item">
+          <input type="checkbox" [checked]="projeto.mavenPularTestes" (change)="alternarPularTestes(projeto)" />
+          <span class="rotulo">Pular testes</span>
+          <span class="detalhe">-DskipTests</span>
+        </label>
+      </li>
+
+      <li class="grupo">Lifecycle</li>
+      @for (item of objetivos; track item.objetivo) {
+        <li class="linha">
+          <label class="item">
             <input
               type="checkbox"
               [checked]="marcado(projeto, item.objetivo)"
               (change)="alternarObjetivo(projeto, item.objetivo)" />
-            <span>{{ item.goal }}</span>
+            <span class="rotulo">{{ item.goal }}</span>
           </label>
-        }
+        </li>
       }
-    </div>
+    </ul>
   }
 </section>

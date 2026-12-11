@@ -19,10 +19,16 @@ export interface EstadoProjeto {
   /** Valores digitados; voltam ao do projeto quando ele muda ou é recarregado. */
   maxsockets: WritableSignal<string>;
   porta: WritableSignal<string>;
+  /** Porta do npm run do painel Ações; volta à do projeto quando ele muda. */
+  portaScript: WritableSignal<string>;
   /** Entre o clique e a resposta do executar (consultas de jar/dist e diálogo de escolha). */
   iniciando: WritableSignal<boolean>;
   /** Tela de configurações aberta no lugar do terminal (o terminal só fica escondido). */
   configuracoesAbertas: WritableSignal<boolean>;
+  /** Scripts do package.json (projetos Angular); null enquanto não carregados. */
+  scripts: WritableSignal<string[] | null>;
+  /** Versão digitada para o Instalar serve global; vazia = latest (não é gravada). */
+  versaoServe: WritableSignal<string>;
   /** Pedido de limpar o terminal, feito pelo painel de ações. */
   limpeza: Subject<void>;
 }
@@ -44,8 +50,11 @@ export class ProjetoEstadoService {
         acoes: signal([]),
         maxsockets: linkedSignal(() => this.projetosService.obter(projetoId)?.installMaxsockets ?? ''),
         porta: linkedSignal(() => this.projetosService.obter(projetoId)?.servePort ?? ''),
+        portaScript: linkedSignal(() => this.projetosService.obter(projetoId)?.npmScriptPorta ?? ''),
         iniciando: signal(false),
         configuracoesAbertas: signal(false),
+        scripts: signal(null),
+        versaoServe: signal(''),
         limpeza: new Subject(),
       };
       this.estados.set(projetoId, estado);

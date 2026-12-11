@@ -29,6 +29,11 @@ public class AcaoController {
         return acaoService.listarAcoes(id);
     }
 
+    @GetMapping("/scripts")
+    public List<String> listarScripts(@PathVariable Long id) {
+        return acaoService.listarScripts(id);
+    }
+
     @GetMapping("/jars")
     public List<String> listarJars(@PathVariable Long id) {
         return acaoService.listarJars(id);

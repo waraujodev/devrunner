@@ -16,6 +16,7 @@ import io.github.waraujodev.devrunner.dto.request.MavenRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.NpmRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoAtualizacaoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoRequestDTO;
+import io.github.waraujodev.devrunner.dto.request.ScriptRequestDTO;
 import io.github.waraujodev.devrunner.dto.response.DeteccaoProjetoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
@@ -49,6 +50,7 @@ public class ProjetoService {
     private final ExecucaoRepository execucaoRepository;
     private final ConverterProjetoEntityToProjetoResponseDTO converterProjeto;
     private final ConverterExecucaoEntityToExecucaoResponseDTO converterExecucao;
+    private final PackageJsonService packageJsonService;
 
     /**
      * Devolve a entidade do projeto; 404 se não existir.
@@ -159,6 +161,8 @@ public class ProjetoService {
                 "O maxsockets deve ser um número inteiro entre 1 e 1000.");
         String servePort = validarInteiro(request.getServePort(), 1, 65535,
                 "A porta do serve deve ser um número inteiro entre 1 e 65535.");
+        String npmScriptPorta = validarInteiro(request.getNpmScriptPorta(), 1, 65535,
+                "A porta do npm run deve ser um número inteiro entre 1 e 65535.");
 
         projeto.setNome(nome);
         projeto.setPasta(pasta);
@@ -169,6 +173,7 @@ public class ProjetoService {
         projeto.setBuildOpts(validarOpts(request.getBuildOpts(), "opções do build"));
         projeto.setServePort(servePort);
         projeto.setServeOpts(validarOpts(request.getServeOpts(), "opções do serve"));
+        projeto.setNpmScriptPorta(npmScriptPorta);
         ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
 
         log.info("FIM atualizar id: {}, nome: {}, pasta: {}, id retornado: {}",
@@ -219,6 +224,22 @@ public class ProjetoService {
         ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
 
         log.info("FIM salvarNpm id: {}, passos gravados: {}", id, projeto.getNpmPassos());
+        return response;
+    }
+
+    /** Grava o script do package.json escolhido no painel Ações (só projetos Angular). */
+    @Transactional
+    public ProjetoResponseDTO salvarScript(Long id, ScriptRequestDTO request) {
+        log.info("INICIO salvarScript id: {}, script: {}", id, request.getScript());
+
+        ProjetoEntity projeto = obter(id);
+        if (projeto.getTipo() != TipoProjeto.ANGULAR) {
+            throw new NegocioException("Scripts do package.json só se aplicam a projetos Angular.");
+        }
+        projeto.setNpmScript(packageJsonService.validarScript(projeto, request.getScript()));
+        ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
+
+        log.info("FIM salvarScript id: {}, script gravado: {}", id, projeto.getNpmScript());
         return response;
     }
 

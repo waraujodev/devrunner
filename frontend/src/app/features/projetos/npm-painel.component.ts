@@ -69,6 +69,8 @@ export class NpmPainelComponent {
     () => !this.projeto()?.npmPassos.length || !!this.execucaoRodando() || !!this.estado()?.iniciando(),
   );
 
+  protected readonly instalacaoDesabilitada = computed(() => !!this.execucaoRodando() || !!this.estado()?.iniciando());
+
   /** Prévia dos comandos com as marcações atuais, para o tooltip do executar. */
   protected readonly comando = computed(
     () => this.estado()?.acoes().find((acao) => acao.acao === 'NPM')?.comando ?? 'Executar',
@@ -116,6 +118,26 @@ export class NpmPainelComponent {
         const execucao = await firstValueFrom(this.execucoesService.executar(projeto.id, request));
         this.webSocket.registrar(execucao);
       }
+    } catch (erro) {
+      await this.dialogo.aviso('Erro', mensagemDeErro(erro));
+    } finally {
+      estado.iniciando.set(false);
+    }
+  }
+
+  /** Instala o serve global na versão digitada (vazia = latest). */
+  protected async instalarServe(): Promise<void> {
+    const projeto = this.projeto();
+    const estado = this.estado();
+    if (!projeto || !estado || this.instalacaoDesabilitada()) {
+      return;
+    }
+    estado.iniciando.set(true);
+    try {
+      const execucao = await firstValueFrom(
+        this.execucoesService.executar(projeto.id, { acao: 'INSTALAR_SERVE', versao: estado.versaoServe().trim() }),
+      );
+      this.webSocket.registrar(execucao);
     } catch (erro) {
       await this.dialogo.aviso('Erro', mensagemDeErro(erro));
     } finally {

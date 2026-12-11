@@ -1,17 +1,18 @@
 /** Nome do enum de ação do backend. */
 export type Acao =
   | 'JAVA_RUN'
+  | 'SPRING_BOOT_RUN'
   | 'MAVEN'
   | 'NPM'
   | 'NPM_INSTALL'
   | 'NPM_BUILD'
   | 'SERVE'
+  | 'NPM_SCRIPT'
   | 'INSTALAR_SERVE'
   | AcaoLegada;
 
 /** Ações fixas que não existem mais; só aparecem em execuções antigas do histórico. */
 export type AcaoLegada =
-  | 'SPRING_BOOT_RUN'
   | 'CLEAN_PACKAGE'
   | 'CLEAN_PACKAGE_SKIP_TESTS'
   | 'CLEAN_INSTALL'
@@ -51,6 +52,10 @@ export interface ExecutarRequest {
   dist?: string;
   maxsockets?: string;
   porta?: string;
+  /** Script do package.json (NPM_SCRIPT). */
+  script?: string;
+  /** Versão do serve global (INSTALAR_SERVE); vazia = latest. */
+  versao?: string;
 }
 
 /** Mensagens recebidas pelo WebSocket /ws. */

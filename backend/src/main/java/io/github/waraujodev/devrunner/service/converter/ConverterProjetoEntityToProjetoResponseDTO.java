@@ -30,6 +30,8 @@ public class ConverterProjetoEntityToProjetoResponseDTO {
                 .npmPassos(NpmPasso.deTexto(entity.getNpmPassos()).stream()
                         .map(NpmPasso::name)
                         .toList())
+                .npmScript(entity.getNpmScript())
+                .npmScriptPorta(entity.getNpmScriptPorta())
                 .dataCadastro(entity.getDataCadastro())
                 .ultimaExecucao(ultimaExecucao)
                 .build();

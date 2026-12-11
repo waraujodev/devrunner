@@ -1,0 +1,161 @@
+// Visual comum dos painéis do painel direito (Ações, Maven, npm, Histórico).
+// Cabeçalho só com o título; os botões ficam como linhas da lista (ícone + rótulo).
+
+:host {
+  display: block;
+  width: 280px;
+  height: 100%;
+}
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-left: 1px solid var(--cor-borda);
+  background: var(--cor-side-bar);
+}
+
+.cabecalho {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 35px;
+  padding: 0 12px;
+}
+
+.titulo {
+  color: var(--cor-texto-cabecalho);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.itens {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+
+  &:hover {
+    background: var(--cor-hover-lista);
+  }
+}
+
+/* Botão (ou label de checkbox) que ocupa a linha: ícone/checkbox + rótulo. */
+.item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  .codicon {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  input[type='checkbox'] {
+    margin: 0;
+    cursor: pointer;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &.executar .codicon {
+    color: var(--cor-sucesso);
+  }
+
+  &.parar .codicon {
+    color: var(--cor-erro);
+  }
+
+  &.ativo {
+    background: var(--cor-selecao);
+  }
+
+  /* Botão que divide a linha com um seletor ou campo: só o espaço do conteúdo. */
+  &.compacto {
+    flex: 0 0 auto;
+  }
+}
+
+.rotulo {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.detalhe {
+  color: var(--cor-texto-inativo);
+  font-size: 12px;
+}
+
+.separador {
+  height: 1px;
+  margin: 4px 12px;
+  background: var(--cor-borda);
+}
+
+.grupo {
+  margin: 4px 0 2px;
+  padding: 0 12px;
+  color: var(--cor-texto-cabecalho);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.selecao {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--cor-input);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 12px;
+
+  &:focus {
+    border-color: var(--cor-destaque);
+    outline: none;
+  }
+}
+
+/* Campo pequeno ao lado de um seletor na mesma linha. */
+.selecao + .campo {
+  width: 52px;
+  margin-left: 4px;
+}
+
+.campo {
+  flex-shrink: 0;
+  width: 64px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--cor-input);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 12px;
+
+  &:focus {
+    border-color: var(--cor-destaque);
+    outline: none;
+  }
+}
