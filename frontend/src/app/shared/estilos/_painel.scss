@@ -1,9 +1,11 @@
 // Visual comum dos painéis do painel direito (Ações, Maven, npm, Histórico).
 // Cabeçalho só com o título; os botões ficam como linhas da lista (ícone + rótulo).
 
+/* A largura vem do contêiner .painel-direito do app (arrastando a borda; ver LayoutService). */
 :host {
   display: block;
-  width: 280px;
+  width: 100%;
+  min-width: 0;
   height: 100%;
 }
 

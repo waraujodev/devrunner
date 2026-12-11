@@ -26,9 +26,10 @@ import { ProjetoListaComponent } from '../../features/projetos/projeto-lista.com
     </section>
   `,
   styles: `
+    /* A largura vem do app (arrastando a borda; ver LayoutService). */
     :host {
       display: block;
-      width: 260px;
+      min-width: 0;
       height: 100%;
     }
 
