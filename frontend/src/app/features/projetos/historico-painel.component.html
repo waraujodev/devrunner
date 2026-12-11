@@ -13,6 +13,15 @@
           (click)="limpar()">
           <i class="codicon codicon-trash" aria-hidden="true"></i>
           <span class="rotulo">Limpar histórico</span>
+          <span
+            class="resumo"
+            [class.excedido]="excedido()"
+            [title]="excedido() ? 'Muitos logs acumulados: considere limpar o histórico' : 'Execuções e tamanho dos logs do projeto'">
+            @if (excedido()) {
+              <i class="codicon codicon-warning" aria-hidden="true"></i>
+            }
+            {{ textoResumo() }}
+          </span>
         </button>
       </li>
 
@@ -35,6 +44,8 @@
               {{ execucao.inicio | date: 'dd/MM HH:mm:ss' }}
               ·
               {{ execucao.status === 'RODANDO' ? 'em execução' : formatarDuracao(execucao.duracaoSegundos) }}
+              ·
+              {{ formatarTamanho(execucao.tamanhoLog) }}
             </span>
           </button>
           @if (execucao.status !== 'RODANDO') {

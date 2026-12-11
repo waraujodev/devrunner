@@ -38,12 +38,12 @@
 - RF-15 — Botão Limpar tela. Critério de aceite: limpa o terminal sem afetar o log em arquivo nem o histórico.
 
 ### Histórico e logs
-- RF-16 — Histórico de execuções na aba do projeto. Critério de aceite: lista ação, início, duração e status de cada execução, da mais recente para a mais antiga; selecionar uma execução anterior mostra o log dela no terminal.
+- RF-16 — Histórico de execuções (painel Histórico). Critério de aceite: lista ação, início, duração, tamanho do log e status de cada execução, mostra o total do projeto ("128 execuções · 45 MB", em amarelo acima de 500 execuções ou 200 MB, com um ponto de aviso no botão Histórico) e lista da mais recente para a mais antiga; selecionar uma execução anterior mostra o log dela no terminal.
 - RF-17 — Limpar histórico do projeto (botão "Limpar histórico" no painel Histórico). Critério de aceite: pede confirmação; apaga arquivos e registros das execuções do projeto, exceto a em andamento; informa quantos foram apagados.
-- RF-18 — Limpar logs de todos os projetos (nas Configurações gerais). Critério de aceite: mesmo comportamento da RF-17 para todos os projetos.
+- RF-18 — Limpar logs de todos os projetos (nas Configurações gerais, que mostram o total de execuções e o tamanho dos logs). Critério de aceite: mesmo comportamento da RF-17 para todos os projetos.
 
 ### Configuração global
-- RF-19 — Aba Configurações gerais com pasta do Maven, settings.xml (com seletor de arquivo), JDK padrão e opções da JVM padrão. Critério de aceite: salvar valida os caminhos (RN-04) e persiste no banco; os valores passam a valer nas próximas execuções dos projetos que não têm valor próprio.
+- RF-19 — Aba Configurações gerais com pasta do Maven, settings.xml (com seletor de arquivo), JDK padrão e opções da JVM padrão, e a opção de mostrar na barra de status a quantidade e o tamanho dos logs do projeto aberto. Critério de aceite: salvar valida os caminhos (RN-04) e persiste no banco; os valores passam a valer nas próximas execuções dos projetos que não têm valor próprio.
 - RF-20 — Seção "Sobre" nas Configurações gerais. Critério de aceite: mostra a versão do app e a pasta de dados.
 
 ### Ciclo de vida

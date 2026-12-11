@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ProjetosService } from '../../core/projetos.service';
 import { TipoProjeto } from '../../models/projeto.model';
+import { ProjetoEstadoService } from '../../features/projetos/projeto-estado.service';
+import { excedeLimite, resumoLogs } from '../../features/projetos/execucao-visual';
 import { TabsService } from '../tabs/tabs.service';
 import { PainelFerramenta, ToolBarService } from './tool-bar.service';
 
@@ -30,6 +32,7 @@ export class ToolBarComponent {
 
   private readonly tabs = inject(TabsService);
   private readonly projetosService = inject(ProjetosService);
+  private readonly estadoService = inject(ProjetoEstadoService);
   protected readonly toolBar = inject(ToolBarService);
 
   protected readonly botoes = BOTOES;
@@ -48,6 +51,12 @@ export class ToolBarComponent {
   protected habilitado(botao: BotaoFerramenta): boolean {
     return this.tipoAtivo() !== null && this.visivel(botao);
   }
+
+  /** Logs do projeto ativo passaram do limite: o botão Histórico ganha um pontinho de aviso. */
+  protected readonly logsExcedidos = computed(() => {
+    const id = this.tabs.ativa()?.projetoId;
+    return id ? excedeLimite(resumoLogs(this.estadoService.estado(id).historico())) : false;
+  });
 
   protected ativo(botao: BotaoFerramenta): boolean {
     return this.habilitado(botao) && this.toolBar.painelAberto() === botao.painel;

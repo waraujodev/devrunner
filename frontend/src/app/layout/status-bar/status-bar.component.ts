@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { AmbienteService } from '../../core/ambiente.service';
 import { ProjetosService } from '../../core/projetos.service';
 import { WebSocketService } from '../../core/websocket.service';
-import { ROTULO_ACAO } from '../../features/projetos/execucao-visual';
+import { ROTULO_ACAO, excedeLimite, formatarTamanho, resumoLogs, textoResumoLogs } from '../../features/projetos/execucao-visual';
+import { ProjetoEstadoService } from '../../features/projetos/projeto-estado.service';
+import { ConfiguracaoService } from '../../core/configuracao.service';
 import { ICONE_TIPO_PROJETO } from '../../features/projetos/projeto-visual';
 import { TabsService } from '../tabs/tabs.service';
 
@@ -20,6 +22,15 @@ import { TabsService } from '../tabs/tabs.service';
           <i class="codicon codicon-debug-start" aria-hidden="true"></i>
           <span class="acao">{{ rotulos[execucao.acao] }}</span>
           <span class="comando">{{ execucao.comando }}</span>
+        </span>
+      }
+      @if (resumo(); as resumo) {
+        <span
+          class="logs"
+          [class.excedido]="resumo.excedido"
+          [title]="'Logs do projeto: ' + resumo.texto + (resumo.excedido ? ' (considere limpar o histórico)' : '')">
+          <i class="codicon" [class.codicon-file]="!resumo.excedido" [class.codicon-warning]="resumo.excedido" aria-hidden="true"></i>
+          {{ resumo.curto }}
         </span>
       }
       <span class="direita">DevRunner {{ versao }}</span>
@@ -88,9 +99,33 @@ import { TabsService } from '../tabs/tabs.service';
       user-select: text;
     }
 
+    .logs {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+
+      &.excedido {
+        color: var(--cor-aviso);
+      }
+    }
+
+    .execucao + .logs {
+      margin-left: 12px;
+    }
+
+    .logs:not(.execucao + .logs) {
+      margin-left: auto;
+    }
+
     .direita {
       flex-shrink: 0;
       margin-left: auto;
+    }
+
+    .logs + .direita {
+      margin-left: 12px;
     }
 
     .execucao + .direita {
@@ -104,6 +139,8 @@ export class StatusBarComponent {
   private readonly tabs = inject(TabsService);
   private readonly projetosService = inject(ProjetosService);
   private readonly webSocket = inject(WebSocketService);
+  private readonly estadoService = inject(ProjetoEstadoService);
+  private readonly configuracaoService = inject(ConfiguracaoService);
 
   protected readonly versao = inject(AmbienteService).versao;
   protected readonly icones = ICONE_TIPO_PROJETO;
@@ -115,6 +152,20 @@ export class StatusBarComponent {
   protected readonly projeto = computed(() => {
     const id = this.projetoId();
     return id ? this.projetosService.obter(id) : undefined;
+  });
+
+  /** Quantidade e tamanho dos logs do projeto ativo, se a opção estiver ligada nas Configurações gerais. */
+  protected readonly resumo = computed(() => {
+    const id = this.projetoId();
+    if (!id || this.configuracaoService.configuracao()?.logsNaBarraStatus === false) {
+      return null;
+    }
+    const resumo = resumoLogs(this.estadoService.estado(id).historico());
+    return {
+      excedido: excedeLimite(resumo),
+      texto: textoResumoLogs(resumo),
+      curto: `${resumo.quantidade.toLocaleString('pt-BR')} · ${formatarTamanho(resumo.bytes)}`,
+    };
   });
 
   /** Execução em andamento do projeto da aba ativa; muda ao trocar de aba. */

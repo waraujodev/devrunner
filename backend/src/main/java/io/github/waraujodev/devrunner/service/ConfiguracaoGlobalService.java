@@ -59,6 +59,9 @@ public class ConfiguracaoGlobalService {
         configuracao.setSettingsXml(settingsXml);
         configuracao.setJdkPadrao(jdkPadrao);
         configuracao.setJavaOptsPadrao(javaOptsPadrao);
+        if (request.getLogsNaBarraStatus() != null) {
+            configuracao.setLogsNaBarraStatus(request.getLogsNaBarraStatus());
+        }
         ConfiguracaoGlobalResponseDTO response = converterConfiguracaoGlobal.converter(
                 configuracaoGlobalRepository.save(configuracao));
 

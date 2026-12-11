@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 
 import io.github.waraujodev.devrunner.config.DevRunnerProperties;
 import io.github.waraujodev.devrunner.dto.response.LimpezaResponseDTO;
+import io.github.waraujodev.devrunner.dto.response.ResumoLogsResponseDTO;
 import io.github.waraujodev.devrunner.exception.NaoEncontradoException;
 import io.github.waraujodev.devrunner.exception.NegocioException;
 import io.github.waraujodev.devrunner.model.ExecucaoEntity;
@@ -21,6 +22,7 @@ import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.StatusExecucao;
 import io.github.waraujodev.devrunner.repository.ExecucaoRepository;
 import io.github.waraujodev.devrunner.repository.ProjetoRepository;
+import io.github.waraujodev.devrunner.service.converter.ConverterExecucaoEntityToExecucaoResponseDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -44,6 +46,7 @@ public class LimpezaExecucaoService {
     private final ProjetoService projetoService;
     private final ExecucaoService execucaoService;
     private final DevRunnerProperties properties;
+    private final ConverterExecucaoEntityToExecucaoResponseDTO converterExecucao;
 
     /** Exclui o projeto e seus registros de execução; com apagarHistorico, apaga também os arquivos .log. */
     @Transactional
@@ -80,6 +83,24 @@ public class LimpezaExecucaoService {
 
         log.info("FIM limparProjeto projetoId: {}, apagados: {}, mantidos: {}",
                 projetoId, response.getApagados(), response.getMantidos());
+        return response;
+    }
+
+    /** Quantidade de execuções de todos os projetos e soma do tamanho dos logs. */
+    @Transactional(readOnly = true)
+    public ResumoLogsResponseDTO resumoGeral() {
+        log.info("INICIO resumoGeral");
+
+        List<ExecucaoEntity> execucoes = execucaoRepository.findAll();
+        long bytes = execucoes.stream()
+                .mapToLong(execucao -> converterExecucao.tamanhoDoArquivo(execucao.getCaminhoLog()))
+                .sum();
+        ResumoLogsResponseDTO response = ResumoLogsResponseDTO.builder()
+                .quantidade(execucoes.size())
+                .bytes(bytes)
+                .build();
+
+        log.info("FIM resumoGeral quantidade: {}, bytes: {}", response.getQuantidade(), response.getBytes());
         return response;
     }
 

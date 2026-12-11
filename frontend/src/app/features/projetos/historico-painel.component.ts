@@ -6,7 +6,16 @@ import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ExecucaoResponse } from '../../models/execucao.model';
 import { TabsService } from '../../layout/tabs/tabs.service';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
-import { ICONE_STATUS, ROTULO_ACAO, formatarDuracao, textoLimpezaLogs } from './execucao-visual';
+import {
+  ICONE_STATUS,
+  ROTULO_ACAO,
+  excedeLimite,
+  formatarDuracao,
+  formatarTamanho,
+  resumoLogs,
+  textoLimpezaLogs,
+  textoResumoLogs,
+} from './execucao-visual';
 import { ProjetoEstadoService } from './projeto-estado.service';
 
 /** Painel lateral direito com o histórico de execuções do projeto da aba ativa. */
@@ -27,6 +36,7 @@ export class HistoricoPainelComponent {
   protected readonly rotulos = ROTULO_ACAO;
   protected readonly iconesStatus = ICONE_STATUS;
   protected readonly formatarDuracao = formatarDuracao;
+  protected readonly formatarTamanho = formatarTamanho;
 
   protected readonly limpando = signal(false);
 
@@ -36,6 +46,10 @@ export class HistoricoPainelComponent {
     const projetoId = this.projetoId();
     return projetoId ? this.estadoService.estado(projetoId) : null;
   });
+
+  private readonly resumo = computed(() => resumoLogs(this.estado()?.historico() ?? []));
+  protected readonly textoResumo = computed(() => textoResumoLogs(this.resumo()));
+  protected readonly excedido = computed(() => excedeLimite(this.resumo()));
 
   /** A aba do projeto trata a seleção (mostra o log no terminal). */
   protected selecionar(execucao: ExecucaoResponse): void {

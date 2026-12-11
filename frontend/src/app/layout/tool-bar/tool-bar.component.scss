@@ -1,1 +1,17 @@
 @use '../../shared/estilos/barra-lateral';
+
+.item {
+  position: relative;
+}
+
+/* Aviso de muitos logs no botão Histórico. */
+.ponto {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--cor-janela);
+  border-radius: 50%;
+  background: var(--cor-aviso);
+}

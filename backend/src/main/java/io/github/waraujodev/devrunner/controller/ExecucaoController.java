@@ -5,6 +5,7 @@ import java.util.List;
 import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ExecucaoRodandoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.LimpezaResponseDTO;
+import io.github.waraujodev.devrunner.dto.response.ResumoLogsResponseDTO;
 import io.github.waraujodev.devrunner.service.ExecucaoService;
 import io.github.waraujodev.devrunner.service.LimpezaExecucaoService;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +56,11 @@ public class ExecucaoController {
     @DeleteMapping("/projetos/{id}/execucoes")
     public LimpezaResponseDTO limparProjeto(@PathVariable Long id) {
         return limpezaExecucaoService.limparProjeto(id);
+    }
+
+    @GetMapping("/execucoes/resumo")
+    public ResumoLogsResponseDTO resumo() {
+        return limpezaExecucaoService.resumoGeral();
     }
 
     @DeleteMapping("/execucoes/{id}")

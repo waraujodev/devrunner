@@ -28,4 +28,7 @@ public class ConfiguracaoGlobalRequestDTO {
 
     @Size(max = 2000, message = "O java.opts padrão deve ter no máximo 2000 caracteres")
     private String javaOptsPadrao;
+
+    /** null = mantém o valor gravado. */
+    private Boolean logsNaBarraStatus;
 }

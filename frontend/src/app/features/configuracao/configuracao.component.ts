@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AmbienteService } from '../../core/ambiente.service';
@@ -9,7 +10,7 @@ import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ConfiguracaoGlobal } from '../../models/configuracao-global.model';
 import { StatusResponse } from '../../models/status-response.model';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
-import { textoLimpezaLogs } from '../projetos/execucao-visual';
+import { textoLimpezaLogs, textoResumoLogs } from '../projetos/execucao-visual';
 
 type CampoPasta = 'pastaMaven' | 'jdkPadrao';
 
@@ -30,12 +31,14 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
   private readonly ambiente = inject(AmbienteService);
   private readonly execucoesService = inject(ExecucoesService);
   private readonly dialogo = inject(DialogoService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     pastaMaven: [''],
     settingsXml: [''],
     jdkPadrao: [''],
     javaOptsPadrao: [''],
+    logsNaBarraStatus: [true],
   });
 
   protected readonly salvando = signal(false);
@@ -44,6 +47,9 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
   protected readonly status = signal<StatusResponse | null>(null);
   protected readonly limpando = signal(false);
 
+  /** "3.412 execuções · 1,2 GB" de todos os projetos; null enquanto carrega. */
+  protected readonly resumo = signal<string | null>(null);
+
   private temporizadorSucesso: ReturnType<typeof setTimeout> | undefined;
 
   ngOnInit(): void {
@@ -51,6 +57,11 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
       next: (configuracao) => this.form.patchValue(configuracao),
       error: (erro: unknown) => this.erro.set(mensagemDeErro(erro)),
     });
+
+    this.carregarResumo();
+    this.execucoesService.logsLimpos
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.carregarResumo());
 
     this.apiService.buscarStatus().subscribe({
       next: (status) => this.status.set(status),
@@ -113,6 +124,13 @@ export class ConfiguracaoComponent implements OnInit, OnDestroy {
     } finally {
       this.limpando.set(false);
     }
+  }
+
+  private carregarResumo(): void {
+    this.execucoesService.resumo().subscribe({
+      next: (resumo) => this.resumo.set(`${textoResumoLogs(resumo)} no total`),
+      error: () => this.resumo.set(null),
+    });
   }
 
   private exibirSucesso(): void {

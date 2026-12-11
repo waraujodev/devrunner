@@ -25,7 +25,7 @@ AE = Barra de atividades     FD = Barra de ferramentas
 | Terminal | centro | saída das execuções (ou a tela de configurações do projeto) | `app-terminal` em `app-projeto-aba` |
 | Painel direito | ao lado da barra de ferramentas | Ações, Maven, npm ou Histórico (um por vez) | `app-acoes-painel`, `app-maven-painel`, `app-npm-painel`, `app-historico-painel` |
 | Barra de ferramentas | borda direita | ícones Ações, Maven (só aparece em projeto Java), npm (só aparece em projeto Angular) e Histórico | `app-tool-bar` |
-| Barra de status | rodapé azul | projeto ativo, pasta e versão | `app-status-bar` |
+| Barra de status | rodapé, sobre o fundo da janela | projeto ativo, pasta, comando em execução, logs do projeto (opcional) e versão | `app-status-bar` |
 
 ## Painel direito
 

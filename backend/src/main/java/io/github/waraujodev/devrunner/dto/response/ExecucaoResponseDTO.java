@@ -39,4 +39,7 @@ public class ExecucaoResponseDTO {
 
     /** Fim (ou agora, se ainda rodando) menos início. */
     private Long duracaoSegundos;
+
+    /** Tamanho do arquivo de log em bytes (0 se não existir). */
+    private long tamanhoLog;
 }

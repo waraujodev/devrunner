@@ -1,5 +1,9 @@
 package io.github.waraujodev.devrunner.service.converter;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
@@ -23,6 +27,20 @@ public class ConverterExecucaoEntityToExecucaoResponseDTO {
                 .codigoSaida(entity.getCodigoSaida())
                 .status(entity.getStatus())
                 .duracaoSegundos(Math.max(0, Duration.between(entity.getInicio(), referencia).getSeconds()))
+                .tamanhoLog(tamanhoDoArquivo(entity.getCaminhoLog()))
                 .build();
+    }
+
+    /** Tamanho do arquivo em bytes; 0 se o caminho for vazio, não existir ou não puder ser lido. */
+    public long tamanhoDoArquivo(String caminho) {
+        if (caminho == null || caminho.isBlank()) {
+            return 0;
+        }
+        try {
+            Path arquivo = Path.of(caminho);
+            return Files.isRegularFile(arquivo) ? Files.size(arquivo) : 0;
+        } catch (IOException | InvalidPathException ex) {
+            return 0;
+        }
     }
 }

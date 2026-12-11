@@ -33,6 +33,14 @@ export interface ExecucaoResponse {
   codigoSaida: number | null;
   status: StatusExecucao;
   duracaoSegundos: number;
+  /** Tamanho do arquivo de log em bytes. */
+  tamanhoLog: number;
+}
+
+/** Resposta de GET /api/execucoes/resumo: execuções no histórico e soma dos logs. */
+export interface ResumoLogs {
+  quantidade: number;
+  bytes: number;
 }
 
 /** Item de GET /api/projetos/{id}/acoes; `comando` é a prévia exibida no tooltip. */

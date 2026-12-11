@@ -14,6 +14,7 @@ import { MavenPainelComponent } from './features/projetos/maven-painel.component
 import { NpmPainelComponent } from './features/projetos/npm-painel.component';
 import { ProjetosService } from './core/projetos.service';
 import { LayoutService } from './layout/layout.service';
+import { ConfiguracaoService } from './core/configuracao.service';
 import { DivisorComponent } from './shared/divisor/divisor.component';
 
 @Component({
@@ -114,6 +115,9 @@ export class AppComponent {
   private readonly tabs = inject(TabsService);
   private readonly projetosService = inject(ProjetosService);
   protected readonly layout = inject(LayoutService);
+
+  /** Lida no início para a barra de status saber se mostra os logs. */
+  private readonly carregarConfiguracao = inject(ConfiguracaoService).buscar().subscribe({ error: () => undefined });
 
   /** Criado no início do app para que a lista de projetos receba os eventos desde o começo. */
   private readonly webSocket = inject(WebSocketService);

@@ -95,6 +95,20 @@
       </div>
     </section>
 
+    <section class="secao">
+      <h2 class="titulo-secao">Barra de status</h2>
+
+      <div class="campo">
+        <label class="opcao-marcavel">
+          <input type="checkbox" formControlName="logsNaBarraStatus" />
+          <span>Mostrar a quantidade e o tamanho dos logs do projeto aberto</span>
+        </label>
+        <p class="descricao">
+          Fica amarelo quando o projeto passa de 500 execuções ou 200 MB de logs.
+        </p>
+      </div>
+    </section>
+
     @if (erro(); as mensagem) {
       <div class="erro" role="alert">{{ mensagem }}</div>
     }
@@ -113,6 +127,9 @@
     <div class="campo">
       <span class="rotulo">Logs</span>
       <p class="descricao">Apaga o histórico de execuções e os arquivos de log de todos os projetos.</p>
+      @if (resumo(); as texto) {
+        <p class="valor">{{ texto }}</p>
+      }
       <button type="button" class="botao" [disabled]="limpando()" (click)="limparTodosOsLogs()">
         Limpar logs de todos os projetos
       </button>

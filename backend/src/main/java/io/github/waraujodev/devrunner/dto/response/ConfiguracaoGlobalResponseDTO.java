@@ -23,4 +23,6 @@ public class ConfiguracaoGlobalResponseDTO {
     private String jdkPadrao;
 
     private String javaOptsPadrao;
+
+    private boolean logsNaBarraStatus;
 }

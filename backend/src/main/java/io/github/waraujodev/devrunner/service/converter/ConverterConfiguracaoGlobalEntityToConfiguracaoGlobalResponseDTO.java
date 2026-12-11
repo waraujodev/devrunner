@@ -13,6 +13,7 @@ public class ConverterConfiguracaoGlobalEntityToConfiguracaoGlobalResponseDTO {
                 .settingsXml(entity.getSettingsXml())
                 .jdkPadrao(entity.getJdkPadrao())
                 .javaOptsPadrao(entity.getJavaOptsPadrao())
+                .logsNaBarraStatus(entity.isLogsNaBarraStatus())
                 .build();
     }
 }

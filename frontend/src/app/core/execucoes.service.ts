@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, Subject, tap } from 'rxjs';
-import { AcaoProjeto, ExecucaoResponse, ExecutarRequest, LimpezaLogsResponse } from '../models/execucao.model';
+import { AcaoProjeto, ExecucaoResponse, ExecutarRequest, LimpezaLogsResponse, ResumoLogs } from '../models/execucao.model';
 import { AmbienteService } from './ambiente.service';
 
 /** Acesso HTTP às ações e execuções dos projetos. */
@@ -49,6 +49,11 @@ export class ExecucoesService {
   /** Log completo (cabeçalho, saída com códigos ANSI e rodapé). */
   log(execucaoId: number): Observable<string> {
     return this.http.get(`${this.apiUrl}/execucoes/${execucaoId}/log`, { responseType: 'text' });
+  }
+
+  /** Execuções de todos os projetos e soma do tamanho dos logs. */
+  resumo(): Observable<ResumoLogs> {
+    return this.http.get<ResumoLogs>(`${this.apiUrl}/execucoes/resumo`);
   }
 
   /** Apaga uma execução do histórico (registro e log); avisa como uma limpeza do projeto. */

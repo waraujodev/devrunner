@@ -33,4 +33,8 @@ public class ConfiguracaoGlobalEntity {
 
     @Column(nullable = false)
     private String javaOptsPadrao = "";
+
+    /** Mostrar quantidade e tamanho dos logs do projeto ativo na barra de status. */
+    @Column(nullable = false, columnDefinition = "boolean default 1")
+    private boolean logsNaBarraStatus = true;
 }

@@ -88,3 +88,22 @@
     cursor: default;
   }
 }
+
+/* Resumo dos logs na linha "Limpar histórico"; amarelo quando passa do limite. */
+.resumo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--cor-texto-inativo);
+  font-size: 12px;
+
+  .codicon {
+    font-size: 14px;
+  }
+
+  &.excedido {
+    color: var(--cor-aviso);
+  }
+}
