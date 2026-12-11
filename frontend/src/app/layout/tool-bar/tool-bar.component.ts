@@ -15,6 +15,7 @@ interface BotaoFerramenta {
 const BOTOES: BotaoFerramenta[] = [
   { painel: 'acoes', icone: 'codicon-play', titulo: 'Ações' },
   { painel: 'maven', icone: 'codicon-checklist', titulo: 'Maven', tipo: 'JAVA' },
+  { painel: 'npm', icone: 'codicon-package', titulo: 'npm', tipo: 'ANGULAR' },
   { painel: 'historico', icone: 'codicon-history', titulo: 'Histórico' },
 ];
 

@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { ExecucaoResponse } from '../models/execucao.model';
-import { DeteccaoProjeto, MavenRequest, Projeto, ProjetoAtualizarRequest, ProjetoRequest } from '../models/projeto.model';
+import { DeteccaoProjeto, MavenRequest, NpmRequest, Projeto, ProjetoAtualizarRequest, ProjetoRequest } from '../models/projeto.model';
 import { AmbienteService } from './ambiente.service';
 import { ExecucoesService } from './execucoes.service';
 import { WebSocketService } from './websocket.service';
@@ -61,6 +61,11 @@ export class ProjetosService {
   /** Grava as marcações do painel Maven do projeto. */
   salvarMaven(id: number, request: MavenRequest): Observable<Projeto> {
     return this.http.put<Projeto>(`${this.url}/${id}/maven`, request).pipe(tap((projeto) => this.atualizarNaLista(projeto)));
+  }
+
+  /** Grava as marcações do painel npm do projeto. */
+  salvarNpm(id: number, request: NpmRequest): Observable<Projeto> {
+    return this.http.put<Projeto>(`${this.url}/${id}/npm`, request).pipe(tap((projeto) => this.atualizarNaLista(projeto)));
   }
 
   /** Remove o projeto (a pasta dele não é apagada) e o tira da lista. */

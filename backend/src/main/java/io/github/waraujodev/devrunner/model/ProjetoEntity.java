@@ -64,6 +64,10 @@ public class ProjetoEntity {
     @Column(nullable = false, columnDefinition = "boolean default 0")
     private boolean mavenPularTestes;
 
+    /** Passos marcados no painel npm (name() de NpmPasso separados por vírgula). */
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String npmPassos = "";
+
     @Column(nullable = false)
     private LocalDateTime dataCadastro;
 }

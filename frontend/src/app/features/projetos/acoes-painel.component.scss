@@ -113,27 +113,3 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-
-.campo {
-  flex-shrink: 0;
-  width: 64px;
-  height: 22px;
-  padding: 0 4px;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  background: var(--cor-input);
-  color: var(--cor-texto);
-  font: inherit;
-  font-size: 12px;
-
-  &:focus {
-    border-color: var(--cor-destaque);
-    outline: none;
-  }
-}
-
-.separador {
-  height: 1px;
-  margin: 4px 12px;
-  background: var(--cor-borda);
-}

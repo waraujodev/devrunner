@@ -3,6 +3,7 @@ package io.github.waraujodev.devrunner.service.converter;
 import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
 import io.github.waraujodev.devrunner.model.MavenObjetivo;
+import io.github.waraujodev.devrunner.model.NpmPasso;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +27,9 @@ public class ConverterProjetoEntityToProjetoResponseDTO {
                         .map(MavenObjetivo::name)
                         .toList())
                 .mavenPularTestes(entity.isMavenPularTestes())
+                .npmPassos(NpmPasso.deTexto(entity.getNpmPassos()).stream()
+                        .map(NpmPasso::name)
+                        .toList())
                 .dataCadastro(entity.getDataCadastro())
                 .ultimaExecucao(ultimaExecucao)
                 .build();

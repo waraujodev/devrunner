@@ -11,6 +11,7 @@ import { ToolBarService } from './layout/tool-bar/tool-bar.service';
 import { AcoesPainelComponent } from './features/projetos/acoes-painel.component';
 import { HistoricoPainelComponent } from './features/projetos/historico-painel.component';
 import { MavenPainelComponent } from './features/projetos/maven-painel.component';
+import { NpmPainelComponent } from './features/projetos/npm-painel.component';
 import { ProjetosService } from './core/projetos.service';
 
 @Component({
@@ -21,6 +22,7 @@ import { ProjetosService } from './core/projetos.service';
     TabsComponent,
     AcoesPainelComponent,
     MavenPainelComponent,
+    NpmPainelComponent,
     HistoricoPainelComponent,
     ToolBarComponent,
     StatusBarComponent,
@@ -46,8 +48,13 @@ import { ProjetosService } from './core/projetos.service';
             <app-acoes-painel />
           }
           @case ('maven') {
-            @if (projetoJavaAtivo()) {
+            @if (tipoProjetoAtivo() === 'JAVA') {
               <app-maven-painel />
+            }
+          }
+          @case ('npm') {
+            @if (tipoProjetoAtivo() === 'ANGULAR') {
+              <app-npm-painel />
             }
           }
           @case ('historico') {
@@ -96,9 +103,9 @@ export class AppComponent {
 
   protected readonly configuracaoAtiva = computed(() => this.tabs.ativaId() === 'configuracao');
   protected readonly projetoAtivo = computed(() => this.tabs.ativa()?.tipo === 'projeto');
-  protected readonly projetoJavaAtivo = computed(() => {
+  protected readonly tipoProjetoAtivo = computed(() => {
     const id = this.tabs.ativa()?.projetoId;
-    return !!id && this.projetosService.obter(id)?.tipo === 'JAVA';
+    return id ? this.projetosService.obter(id)?.tipo : undefined;
   });
 
   protected alternarSideBar(): void {

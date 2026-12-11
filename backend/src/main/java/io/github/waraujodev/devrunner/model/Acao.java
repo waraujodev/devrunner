@@ -13,10 +13,12 @@ public enum Acao {
     JAVA_RUN("Run", TipoProjeto.JAVA),
     /** Objetivos marcados no painel Maven do projeto (ver MavenObjetivo). */
     MAVEN("Maven", TipoProjeto.JAVA),
+    /** Passos marcados no painel npm do projeto (ver NpmPasso); cada passo grava a sua própria execução. */
+    NPM("npm", TipoProjeto.ANGULAR),
+    /** Passos do painel npm: não são executados diretamente, só como parte da ação NPM. */
     NPM_INSTALL("Install", TipoProjeto.ANGULAR),
     NPM_BUILD("Build", TipoProjeto.ANGULAR),
     SERVE("Serve", TipoProjeto.ANGULAR),
-    BUILD_SERVE("Build + Serve", TipoProjeto.ANGULAR),
     INSTALAR_SERVE("Instalar serve global", TipoProjeto.ANGULAR);
 
     private final String rotulo;

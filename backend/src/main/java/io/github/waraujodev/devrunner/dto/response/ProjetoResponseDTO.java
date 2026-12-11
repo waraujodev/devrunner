@@ -47,6 +47,9 @@ public class ProjetoResponseDTO {
 
     private boolean mavenPularTestes;
 
+    /** name() dos NpmPasso marcados, na ordem de execução. */
+    private List<String> npmPassos;
+
     private LocalDateTime dataCadastro;
 
     /** Execução mais recente do projeto, ou null se nunca executou. */

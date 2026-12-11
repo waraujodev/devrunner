@@ -29,12 +29,9 @@
     }
   </header>
 
-  @if (estado(); as estado) {
+  @if (estado()) {
     <ul class="itens">
       @for (botao of botoes(); track botao.acao) {
-        @if (botao.separadorAntes) {
-          <li class="separador" aria-hidden="true"></li>
-        }
         <li class="linha">
           <button
             type="button"
@@ -45,16 +42,6 @@
             <i class="codicon {{ botao.icone }}" aria-hidden="true"></i>
             <span class="rotulo">{{ rotulos[botao.acao] }}</span>
           </button>
-          @if (botao.campo; as campo) {
-            <input
-              type="text"
-              class="campo"
-              [placeholder]="campo === 'porta' ? 'porta' : 'sockets'"
-              [attr.aria-label]="campo === 'porta' ? 'Porta do serve' : 'maxsockets do install'"
-              [title]="campo === 'porta' ? 'Porta do serve' : 'maxsockets do install'"
-              [value]="valorDoCampo(estado, campo)"
-              (input)="alterarCampo(estado, campo, $event)" />
-          }
         </li>
       }
     </ul>

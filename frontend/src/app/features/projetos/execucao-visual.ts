@@ -10,11 +10,12 @@ export const ROTULO_ACAO: Record<Acao, string> = {
   CLEAN_PACKAGE_SKIP_TESTS: 'Clean package sem testes',
   CLEAN_INSTALL: 'Clean install',
   CLEAN_INSTALL_SKIP_TESTS: 'Clean install sem testes',
+  BUILD_SERVE: 'Build + Serve',
   // Angular.
+  NPM: 'npm',
   NPM_INSTALL: 'Install',
   NPM_BUILD: 'Build',
   SERVE: 'Serve',
-  BUILD_SERVE: 'Build + Serve',
   INSTALAR_SERVE: 'Instalar serve global',
 };
 

@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 
 import io.github.waraujodev.devrunner.dto.request.DeteccaoProjetoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.MavenRequestDTO;
+import io.github.waraujodev.devrunner.dto.request.NpmRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoAtualizacaoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoRequestDTO;
 import io.github.waraujodev.devrunner.dto.response.DeteccaoProjetoResponseDTO;
@@ -22,6 +23,7 @@ import io.github.waraujodev.devrunner.exception.NaoEncontradoException;
 import io.github.waraujodev.devrunner.exception.NegocioException;
 import io.github.waraujodev.devrunner.model.ExecucaoEntity;
 import io.github.waraujodev.devrunner.model.MavenObjetivo;
+import io.github.waraujodev.devrunner.model.NpmPasso;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.TipoProjeto;
 import io.github.waraujodev.devrunner.repository.ExecucaoRepository;
@@ -196,6 +198,36 @@ public class ProjetoService {
 
         log.info("FIM salvarMaven id: {}, objetivos gravados: {}", id, projeto.getMavenObjetivos());
         return response;
+    }
+
+    /** Grava as marcações do painel npm (só projetos Angular), na ordem de execução e sem repetidos. */
+    @Transactional
+    public ProjetoResponseDTO salvarNpm(Long id, NpmRequestDTO request) {
+        log.info("INICIO salvarNpm id: {}, passos: {}", id, request.getPassos());
+
+        ProjetoEntity projeto = obter(id);
+        if (projeto.getTipo() != TipoProjeto.ANGULAR) {
+            throw new NegocioException("O painel npm só se aplica a projetos Angular.");
+        }
+        List<NpmPasso> passos = request.getPassos().stream()
+                .map(this::converterPasso)
+                .distinct()
+                .sorted()
+                .toList();
+
+        projeto.setNpmPassos(passos.stream().map(NpmPasso::name).collect(Collectors.joining(",")));
+        ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
+
+        log.info("FIM salvarNpm id: {}, passos gravados: {}", id, projeto.getNpmPassos());
+        return response;
+    }
+
+    private NpmPasso converterPasso(String nome) {
+        try {
+            return NpmPasso.valueOf(nome == null ? "" : nome.trim());
+        } catch (IllegalArgumentException ex) {
+            throw new NegocioException("Passo do npm inválido: " + nome);
+        }
     }
 
     private MavenObjetivo converterObjetivo(String nome) {

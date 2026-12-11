@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import io.github.waraujodev.devrunner.model.Acao;
 import io.github.waraujodev.devrunner.model.ConfiguracaoGlobalEntity;
 import io.github.waraujodev.devrunner.model.MavenObjetivo;
+import io.github.waraujodev.devrunner.model.NpmPasso;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,7 +25,7 @@ public class ComandoService {
     /**
      * Monta o comando da ação. jar e dist já resolvidos (ou placeholders na prévia);
      * maxsockets e porta já efetivos ("" = sem o parâmetro).
-     * BUILD_SERVE devolve "build && serve" (uso de prévia).
+     * NPM devolve os passos marcados unidos por " && " (uso de prévia; cada passo é executado separadamente).
      */
     public String montar(Acao acao, ProjetoEntity projeto, ConfiguracaoGlobalEntity config,
                          String jar, String dist, String maxsockets, String porta) {
@@ -40,8 +41,9 @@ public class ComandoService {
                     limpo(projeto.getInstallOpts()));
             case NPM_BUILD -> juntar("npm run build", limpo(projeto.getBuildOpts()));
             case SERVE -> serve(projeto, dist, porta);
-            case BUILD_SERVE -> juntar("npm run build", limpo(projeto.getBuildOpts())) + " && "
-                    + serve(projeto, dist, porta);
+            case NPM -> NpmPasso.deTexto(projeto.getNpmPassos()).stream()
+                    .map(passo -> montar(passo.getAcao(), projeto, config, jar, dist, maxsockets, porta))
+                    .collect(Collectors.joining(" && "));
             case INSTALAR_SERVE -> "npm install -g serve";
         };
 

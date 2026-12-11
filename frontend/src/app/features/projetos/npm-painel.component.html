@@ -1,0 +1,55 @@
+<section class="painel" aria-label="npm">
+  <header class="cabecalho">
+    <span class="titulo">npm</span>
+    @if (projeto()) {
+      <div class="icones">
+        <button
+          type="button"
+          class="icone executar"
+          [title]="comando()"
+          aria-label="Executar os passos marcados"
+          [disabled]="execucaoDesabilitada()"
+          (click)="executar()">
+          <i class="codicon codicon-play" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="icone parar"
+          title="Parar"
+          aria-label="Parar"
+          [disabled]="!execucaoRodando()"
+          (click)="parar()">
+          <i class="codicon codicon-debug-stop" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (projeto(); as projeto) {
+    @if (estado(); as estado) {
+      <div class="corpo">
+        @for (item of itens; track item.passo) {
+          <div class="opcao">
+            <label class="marcacao">
+              <input
+                type="checkbox"
+                [checked]="marcado(projeto, item.passo)"
+                (change)="alternarPasso(projeto, item.passo)" />
+              <span>{{ item.rotulo }}</span>
+            </label>
+            @if (item.campo; as campo) {
+              <input
+                type="text"
+                class="campo"
+                [placeholder]="campo === 'porta' ? 'porta' : 'sockets'"
+                [attr.aria-label]="campo === 'porta' ? 'Porta do serve' : 'maxsockets do install'"
+                [title]="campo === 'porta' ? 'Porta do serve' : 'maxsockets do install'"
+                [value]="valorDoCampo(estado, campo)"
+                (input)="alterarCampo(estado, campo, $event)" />
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</section>

@@ -23,16 +23,17 @@ AE = Barra de atividades     FD = Barra de ferramentas
 | Painel esquerdo | ao lado da barra de atividades | lista de projetos | `app-side-bar` |
 | Faixa de abas | topo do centro | abas abertas | `.faixa` em `app-tabs` |
 | Terminal | centro | saída das execuções (ou a tela de configurações do projeto) | `app-terminal` em `app-projeto-aba` |
-| Painel direito | ao lado da barra de ferramentas | Ações, Maven ou Histórico (um por vez) | `app-acoes-painel`, `app-maven-painel`, `app-historico-painel` |
-| Barra de ferramentas | borda direita | ícones Ações, Maven (só projetos Java) e Histórico | `app-tool-bar` |
+| Painel direito | ao lado da barra de ferramentas | Ações, Maven, npm ou Histórico (um por vez) | `app-acoes-painel`, `app-maven-painel`, `app-npm-painel`, `app-historico-painel` |
+| Barra de ferramentas | borda direita | ícones Ações, Maven (só Java), npm (só Angular) e Histórico | `app-tool-bar` |
 | Barra de status | rodapé azul | projeto ativo, pasta e versão | `app-status-bar` |
 
 ## Painel direito
 
 A barra de ferramentas abre um painel por vez, em altura total (como no IntelliJ), sempre do projeto da aba ativa.
 
-- **Ações**: cabeçalho com Parar, Limpar tela e Configurações do projeto; lista das ações do tipo do projeto (com os campos porta/maxsockets).
+- **Ações**: cabeçalho com Parar, Limpar tela e Configurações do projeto; ações avulsas (Run em Java, Instalar serve global em Angular).
 - **Maven** (projetos Java): objetivos do lifecycle e spring-boot:run com checkbox, mais "Pular testes"; o play executa os marcados num único comando, na ordem da lista (ex.: `mvn clean install -DskipTests`). As marcações ficam gravadas no projeto.
+- **npm** (projetos Angular): install (com maxsockets), build e serve (com porta) com checkbox; o play executa os marcados em sequência, um processo por passo, e cada passo só inicia se o anterior terminar com sucesso. As marcações ficam gravadas no projeto.
 - **Histórico**: execuções do projeto; clicar num item mostra o log dele no terminal.
 
 O estado de cada projeto aberto (histórico, campos, configurações abertas etc.) fica em `ProjetoEstadoService`, compartilhado entre a aba e os painéis.

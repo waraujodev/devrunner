@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import io.github.waraujodev.devrunner.dto.request.ExecutarAcaoRequestDTO;
@@ -18,6 +19,7 @@ import io.github.waraujodev.devrunner.model.Acao;
 import io.github.waraujodev.devrunner.model.ConfiguracaoGlobalEntity;
 import io.github.waraujodev.devrunner.model.ExecucaoEntity;
 import io.github.waraujodev.devrunner.model.MavenObjetivo;
+import io.github.waraujodev.devrunner.model.NpmPasso;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.TipoProjeto;
 import io.github.waraujodev.devrunner.service.converter.ConverterExecucaoEntityToExecucaoResponseDTO;
@@ -102,7 +104,7 @@ public class AcaoService {
         return dists;
     }
 
-    /** Valida e dispara a ação. Para BUILD_SERVE devolve a execução do Build. */
+    /** Valida e dispara a ação. Para NPM devolve a execução do primeiro passo. */
     public ExecucaoResponseDTO executar(Long projetoId, ExecutarAcaoRequestDTO request) {
         log.info("INICIO executar projetoId: {}, acao: {}", projetoId, request.getAcao());
 
@@ -139,58 +141,73 @@ public class AcaoService {
 
     private ExecucaoEntity executarAngular(Acao acao, ProjetoEntity projeto, ConfiguracaoGlobalEntity config,
                                            ExecutarAcaoRequestDTO request) {
+        if (acao == Acao.INSTALAR_SERVE) {
+            String comando = comandoService.montar(acao, projeto, config, "", "", "", "");
+            return execucaoService.iniciar(projeto, acao.name(), comando, null, null);
+        }
+        if (acao != Acao.NPM) {
+            throw new NegocioException("A ação " + acao.getRotulo() + " é executada pelo painel npm.");
+        }
+
+        List<NpmPasso> passos = NpmPasso.deTexto(projeto.getNpmPassos());
+        if (passos.isEmpty()) {
+            throw new NegocioException("Marque ao menos uma opção no painel npm.");
+        }
         String maxsockets = "";
         String porta = "";
-        if (acao == Acao.NPM_INSTALL) {
+        String dist = "";
+        if (passos.contains(NpmPasso.INSTALL)) {
             maxsockets = validarInteiro(efetivo(request.getMaxsockets(), projeto.getInstallMaxsockets()),
                     1000, "O maxsockets deve ser um número inteiro entre 1 e 1000.");
         }
-        if (acao == Acao.SERVE || acao == Acao.BUILD_SERVE) {
+        if (passos.contains(NpmPasso.SERVE)) {
             porta = validarInteiro(efetivo(request.getPorta(), projeto.getServePort()),
                     65535, "A porta deve ser um número inteiro entre 1 e 65535.");
             validarServeInstalado();
+            if (passos.contains(NpmPasso.BUILD)) {
+                // A dist só existe depois do build: resolvida quando o serve for iniciar.
+                dist = limpo(request.getDist());
+                if (!dist.isEmpty()) {
+                    validarFormatoDist(dist);
+                }
+            } else {
+                dist = validarDist(projeto, request.getDist());
+            }
         }
-
-        if (acao == Acao.SERVE) {
-            String dist = validarDist(projeto, request.getDist());
-            String comando = comandoService.montar(acao, projeto, config, "", dist, "", porta);
-            return execucaoService.iniciar(projeto, acao.name(), comando, null, null);
-        }
-        if (acao == Acao.BUILD_SERVE) {
-            return executarBuildServe(projeto, config, request.getDist(), porta);
-        }
-        String comando = comandoService.montar(acao, projeto, config, "", "", maxsockets, "");
-        return execucaoService.iniciar(projeto, acao.name(), comando, null, null);
+        return iniciarPasso(projeto, config, passos, 0, maxsockets, porta, dist);
     }
 
-    /** RN-08: roda o Build e, só se terminar com 0, inicia o Serve com a mesma porta. */
-    private ExecucaoEntity executarBuildServe(ProjetoEntity projeto, ConfiguracaoGlobalEntity config,
-                                              String distInformada, String porta) {
-        String distPedida = limpo(distInformada);
-        if (!distPedida.isEmpty()) {
-            validarFormatoDist(distPedida);
-        }
-        String comandoBuild = comandoService.montar(Acao.NPM_BUILD, projeto, config, "", "", "", "");
-        return execucaoService.iniciar(projeto, Acao.NPM_BUILD.name(), comandoBuild, null, build -> {
-            if (!Integer.valueOf(0).equals(build.getCodigoSaida())) {
-                log.info("Build + Serve: build {} terminou com código {}; serve não iniciado.",
-                        build.getId(), build.getCodigoSaida());
-                return;
-            }
-            String dist = resolverDistAposBuild(projeto, distPedida);
+    /**
+     * Inicia o passo do painel npm e, se ele terminar com código 0, o passo seguinte (RN-08).
+     * Parar ou erro em um passo encerra a sequência.
+     */
+    private ExecucaoEntity iniciarPasso(ProjetoEntity projeto, ConfiguracaoGlobalEntity config, List<NpmPasso> passos,
+                                        int indice, String maxsockets, String porta, String distPedida) {
+        NpmPasso passo = passos.get(indice);
+        String dist = "";
+        if (passo == NpmPasso.SERVE) {
+            dist = passos.contains(NpmPasso.BUILD) ? resolverDistAposBuild(projeto, distPedida) : distPedida;
             if (dist == null) {
-                log.warn("Build + Serve: projeto {} sem pasta dist única com index.html após o build; "
-                        + "serve não iniciado.", projeto.getId());
+                throw new NegocioException("Nenhuma pasta única com index.html em dist após o build.");
+            }
+        }
+        String comando = comandoService.montar(passo.getAcao(), projeto, config, "", dist,
+                passo == NpmPasso.INSTALL ? maxsockets : "", passo == NpmPasso.SERVE ? porta : "");
+
+        Consumer<ExecucaoEntity> aoTerminar = indice + 1 >= passos.size() ? null : fim -> {
+            if (!Integer.valueOf(0).equals(fim.getCodigoSaida())) {
+                log.info("npm: passo {} (execução {}) terminou com código {}; sequência encerrada.",
+                        passo, fim.getId(), fim.getCodigoSaida());
                 return;
             }
-            String comandoServe = comandoService.montar(Acao.SERVE, projeto, config, "", dist, "", porta);
             try {
-                execucaoService.iniciar(projeto, Acao.SERVE.name(), comandoServe, null, null);
+                iniciarPasso(projeto, config, passos, indice + 1, maxsockets, porta, distPedida);
             } catch (NegocioException ex) {
-                log.warn("Build + Serve: não foi possível iniciar o serve do projeto {}: {}",
-                        projeto.getId(), ex.getMessage());
+                log.warn("npm: não foi possível iniciar o passo {} do projeto {}: {}",
+                        passos.get(indice + 1), projeto.getId(), ex.getMessage());
             }
-        });
+        };
+        return execucaoService.iniciar(projeto, passo.getAcao().name(), comando, null, aoTerminar);
     }
 
     /** Dist informada e existente; senão a única pasta com index.html; senão null. */

@@ -15,6 +15,14 @@ export type MavenObjetivo =
   | 'DEPLOY'
   | 'SPRING_BOOT_RUN';
 
+/** Nome do enum NpmPasso do backend, na ordem de execução. */
+export type NpmPasso = 'INSTALL' | 'BUILD' | 'SERVE';
+
+/** Corpo de PUT /api/projetos/{id}/npm. */
+export interface NpmRequest {
+  passos: NpmPasso[];
+}
+
 /** Corpo de PUT /api/projetos/{id}/maven. */
 export interface MavenRequest {
   objetivos: MavenObjetivo[];
@@ -37,6 +45,8 @@ export interface Projeto {
   /** Objetivos marcados no painel Maven, na ordem de execução. */
   mavenObjetivos: MavenObjetivo[];
   mavenPularTestes: boolean;
+  /** Passos marcados no painel npm, na ordem de execução. */
+  npmPassos: NpmPasso[];
   dataCadastro: string;
   ultimaExecucao: ExecucaoResponse | null;
 }
