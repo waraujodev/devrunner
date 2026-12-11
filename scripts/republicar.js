@@ -3,7 +3,7 @@
 const { spawnSync } = require('child_process');
 const {
   git, perguntar, confirmar, versaoAtual, abrirNoNavegador, parar,
-  gerarExecutaveis, arquivosDaRelease, lerToken, apagarRelease, publicarRelease,
+  gerarExecutaveis, executaveisProntos, arquivosDaRelease, lerToken, apagarRelease, publicarRelease,
 } = require('./comum');
 
 async function main() {
@@ -25,11 +25,14 @@ async function main() {
   const tag = `v${versao}`;
   console.log(`Versão do package.json: ${versao}`);
   const token = await lerToken();
-  if (!(await confirmar(`Gerar de novo e republicar a ${tag} (apaga a release e a tag atuais no GitHub)?`))) {
+  if (!(await confirmar(`Republicar a ${tag} (apaga a release e a tag atuais no GitHub)?`))) {
     parar('Cancelado. Nada foi feito.');
   }
 
-  if (!gerarExecutaveis()) {
+  // Se só o envio falhou da última vez, os executáveis já estão prontos: não precisa gerar de novo.
+  const reaproveitar = executaveisProntos(versao)
+    && (await confirmar(`Os executáveis da ${versao} já estão em release\\. Usar esses (sem gerar de novo)?`));
+  if (!reaproveitar && !gerarExecutaveis()) {
     parar('O build falhou (veja a saída acima). Nada foi alterado no GitHub.');
   }
   const arquivos = arquivosDaRelease(versao);

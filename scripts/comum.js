@@ -59,20 +59,28 @@ function parar(mensagem) {
 /** Gera os executáveis (npm run dist) mostrando a saída; true se deu certo. */
 function gerarExecutaveis() {
   console.log('\nGerando os executáveis (alguns minutos)...\n');
-  const r = spawnSync('npm', ['run', 'dist'], { cwd: RAIZ, stdio: 'inherit', shell: true });
+  const r = spawnSync('npm run dist', { cwd: RAIZ, stdio: 'inherit', shell: true });
   return r.status === 0;
 }
 
-/** Os 4 arquivos da release da versão, já gerados em release\. */
-function arquivosDaRelease(versao) {
-  const pasta = path.join(RAIZ, 'release');
-  const nomes = [
+function nomesDaRelease(versao) {
+  return [
     `DevRunner-${versao}-setup.exe`,
     `DevRunner-${versao}-portable.exe`,
     `DevRunner-${versao}-setup.exe.blockmap`,
     'latest.yml',
   ];
-  const arquivos = nomes.map((nome) => path.join(pasta, nome));
+}
+
+/** true se os 4 arquivos da versão já estão em release\ (ex.: o build deu certo e só o envio falhou). */
+function executaveisProntos(versao) {
+  return nomesDaRelease(versao).every((nome) => fs.existsSync(path.join(RAIZ, 'release', nome)));
+}
+
+/** Os 4 arquivos da release da versão, já gerados em release\. */
+function arquivosDaRelease(versao) {
+  const pasta = path.join(RAIZ, 'release');
+  const arquivos = nomesDaRelease(versao).map((nome) => path.join(pasta, nome));
   const faltando = arquivos.filter((arquivo) => !fs.existsSync(arquivo));
   if (faltando.length) {
     throw new Error(`Arquivos não encontrados em release\\:\n- ${faltando.map((a) => path.basename(a)).join('\n- ')}`);
@@ -82,15 +90,54 @@ function arquivosDaRelease(versao) {
 
 // ---- GitHub ----
 
-/** Lê o token do arquivo; na primeira vez explica como criar, pede e grava. */
+/**
+ * Lê o token do arquivo e confere se ele tem acesso de escrita ao repositório; se não houver token ou ele
+ * não servir, explica como criar, pede outro e grava. Só devolve um token válido.
+ */
 async function lerToken() {
-  if (fs.existsSync(ARQUIVO_TOKEN)) {
-    const token = fs.readFileSync(ARQUIVO_TOKEN, 'utf8').trim();
-    if (token) {
+  let token = fs.existsSync(ARQUIVO_TOKEN) ? fs.readFileSync(ARQUIVO_TOKEN, 'utf8').trim() : '';
+  while (true) {
+    if (!token) {
+      token = await pedirToken();
+    }
+    const problema = await problemaDoToken(token);
+    if (!problema) {
       return token;
     }
+    console.log(`\nO token salvo não serve: ${problema}`);
+    if (!(await confirmar('Quer colar outro token agora?'))) {
+      parar('Sem um token válido não dá para enviar a release. Nada foi feito.');
+    }
+    token = '';
   }
-  console.log('\nPara enviar a release é preciso um token do GitHub (só na primeira vez):');
+}
+
+/** Motivo de o token não servir para publicar, ou null se estiver tudo certo. */
+async function problemaDoToken(token) {
+  let resposta;
+  try {
+    resposta = await fetch(`https://api.github.com/repos/${repositorio()}`, { headers: cabecalhos(token) });
+  } catch (erro) {
+    parar(`Não foi possível falar com o GitHub (sem internet?): ${erro.message}`);
+  }
+  if (resposta.status === 401) {
+    return 'ele é inválido ou expirou.';
+  }
+  if (resposta.status === 404 || resposta.status === 403) {
+    return `ele não tem acesso ao repositório ${repositorio()} (no token, selecione esse repositório).`;
+  }
+  if (!resposta.ok) {
+    return `o GitHub respondeu ${resposta.status}.`;
+  }
+  const dados = await resposta.json();
+  if (!dados.permissions?.push) {
+    return 'ele não tem permissão de escrita (em Permissions > Contents, escolha "Read and write").';
+  }
+  return null;
+}
+
+async function pedirToken() {
+  console.log('\nPara enviar a release é preciso um token do GitHub:');
   console.log('  1. GitHub > Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token');
   console.log(`  2. Repository access: Only select repositories > ${repositorio()}`);
   console.log('  3. Permissions > Repository permissions > Contents: Read and write');
@@ -105,24 +152,37 @@ async function lerToken() {
   return token;
 }
 
+function cabecalhos(token) {
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+}
+
+/** Explica em português os erros mais comuns da API. */
+function erroDaApi(status, acao, texto) {
+  const motivo = {
+    401: 'o token é inválido ou expirou',
+    403: 'o token não tem permissão (Contents: Read and write)',
+    404: 'o token não tem acesso a este repositório, ou o item não existe',
+    422: 'o GitHub recusou os dados (ex.: release com essa tag já existe)',
+  }[status];
+  return new Error(`Falha ao ${acao}: ${motivo ?? `GitHub respondeu ${status}`}.\nDetalhe: ${texto}`);
+}
+
 /** Chamada à API REST do GitHub; lança erro com a mensagem da API. */
 async function apiGithub(token, metodo, caminho, corpo) {
   const resposta = await fetch(`https://api.github.com/repos/${repositorio()}${caminho}`, {
     method: metodo,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(corpo ? { 'Content-Type': 'application/json' } : {}),
-    },
+    headers: { ...cabecalhos(token), ...(corpo ? { 'Content-Type': 'application/json' } : {}) },
     body: corpo ? JSON.stringify(corpo) : undefined,
   });
   if (resposta.status === 404 && metodo === 'GET') {
     return null;
   }
   if (!resposta.ok) {
-    const texto = await resposta.text();
-    throw new Error(`GitHub respondeu ${resposta.status} em ${metodo} ${caminho}: ${texto}`);
+    throw erroDaApi(resposta.status, `${metodo} ${caminho}`, await resposta.text());
   }
   return resposta.status === 204 ? null : resposta.json();
 }
@@ -152,15 +212,11 @@ async function publicarRelease(token, tag, arquivos) {
     const url = `https://uploads.github.com/repos/${repositorio()}/releases/${release.id}/assets?name=${encodeURIComponent(nome)}`;
     const resposta = await fetch(url, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/octet-stream',
-      },
+      headers: { ...cabecalhos(token), 'Content-Type': 'application/octet-stream' },
       body: corpo,
     });
     if (!resposta.ok) {
-      throw new Error(`Falha ao enviar ${nome}: ${resposta.status} ${await resposta.text()}`);
+      throw erroDaApi(resposta.status, `enviar ${nome}`, await resposta.text());
     }
     console.log('ok');
   }
@@ -169,5 +225,5 @@ async function publicarRelease(token, tag, arquivos) {
 
 module.exports = {
   RAIZ, git, perguntar, confirmar, versaoAtual, urlRepositorio, abrirNoNavegador, parar,
-  gerarExecutaveis, arquivosDaRelease, lerToken, apagarRelease, publicarRelease,
+  gerarExecutaveis, executaveisProntos, arquivosDaRelease, lerToken, apagarRelease, publicarRelease,
 };

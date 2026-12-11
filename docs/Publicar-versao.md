@@ -71,6 +71,7 @@ O workflow `.github/workflows/release.yml` não roda mais sozinho. Se quiser ger
 
 ## Problemas comuns
 
-- **Erro 401 ou 403 ao criar a release:** o token expirou ou não tem permissão *Contents: Read and write* neste repositório. Gere outro e substitua o conteúdo de `.github-token`.
+- **"O token salvo não serve" ou erro 401, 403 ou 404 ao criar a release:** o token expirou, não tem este repositório selecionado (em repositório privado, o GitHub responde 404 nesse caso) ou não tem a permissão *Contents: Read and write*. O script confere o token antes de gerar e oferece colar outro na hora. Também dá para apagar o `.github-token` e rodar de novo.
+- **O build deu certo, mas o envio falhou:** rode o `republicar.bat`. Ele percebe que os executáveis da versão já estão em `release\`, oferece usá-los sem gerar de novo e cria a release.
 - **Aviso do SmartScreen:** é esperado, porque os executáveis não são assinados. Clique em "Mais informações" e depois em "Executar assim mesmo".
 - **O app não vê a versão nova:** confira se o repositório é público e se a release não está marcada como *draft* ou *pre-release*.
