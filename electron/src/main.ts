@@ -8,7 +8,8 @@ import path from 'node:path';
 
 /** Em desenvolvimento (não empacotado) a interface vem do `ng serve` e o Java do PATH. */
 const DEV = !app.isPackaged;
-const URL_DEV = 'http://localhost:4200';
+/** Endereço do ng serve; o scripts/dev.js escolhe uma porta livre e informa aqui. */
+const URL_DEV = process.env.DEVRUNNER_URL_DEV ?? 'http://localhost:4200';
 const TEMPO_LIMITE_MS = 60_000;
 const INTERVALO_MS = 300;
 const MAX_LINHAS_SAIDA = 40;

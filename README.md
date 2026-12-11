@@ -53,7 +53,7 @@ npm install --prefix frontend
 npm run dev
 ```
 
-O `npm run dev` compila o Electron e o backend, sobe o `ng serve` e abre o app (em desenvolvimento o backend usa o `java` do PATH). F12 abre as ferramentas de desenvolvedor.
+O `npm run dev` compila o Electron e o backend, sobe o `ng serve` numa porta livre escolhida pelo sistema (não ocupa a 4200) e abre o app (em desenvolvimento o backend usa o `java` do PATH). F12 abre as ferramentas de desenvolvedor.
 
 Atalho no Windows: `scripts\dev.bat` (duplo clique) instala as dependências que faltarem e roda o `npm run dev`.
 
@@ -68,7 +68,7 @@ Estrutura:
 backend\     Spring Boot (REST + WebSocket, SQLite)
 frontend\    Angular (interface)
 electron\    processo main, preload e tela de carregamento
-scripts\     jre.js (gera o JRE mínimo com jlink) e dev.bat (sobe o modo dev)
+scripts\     jre.js (gera o JRE mínimo com jlink), dev.js e dev.bat (sobem o modo dev)
 docs\        ideia, PRD, SPECs e guia de publicação
 ```
 

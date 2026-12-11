@@ -13,7 +13,7 @@ import org.springframework.web.filter.CorsFilter;
 
 /**
  * Filtros de /api/**: primeiro o CORS (para que até o 401 chegue legível ao renderer), depois o token.
- * CORS aberto a qualquer origem: o renderer roda em http://localhost:4200 (dev) ou file:// (empacotado);
+ * CORS aberto a qualquer origem: o renderer roda no ng serve em porta livre (dev) ou file:// (empacotado);
  * a proteção é o token.
  */
 @Configuration
