@@ -6,43 +6,72 @@
   <title>DevRunner</title>
   <style>
     html, body { height: 100%; margin: 0; }
+    html { transition: opacity 0.18s ease-in; }
+    html.saindo { opacity: 0; }
     body {
-      background: #1e1e1e; color: #cccccc; font: 13px "Segoe UI", sans-serif;
       display: flex; align-items: center; justify-content: center;
+      background: #191a1c; color: #868a91;
+      font: 13px 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    .caixa { text-align: center; max-width: 720px; padding: 24px; }
-    h1 { font-weight: 400; font-size: 22px; margin: 0 0 16px; color: #ffffff; }
-    .barra { width: 240px; height: 2px; margin: 0 auto 12px; background: #333333; overflow: hidden; position: relative; }
-    .barra::after {
-      content: ""; position: absolute; left: -40%; width: 40%; height: 100%; background: #007acc;
-      animation: correr 1.2s ease-in-out infinite;
+    .caixa { display: flex; flex-direction: column; align-items: center; max-width: 720px; padding: 24px; }
+
+    /* Ícone se montando: fundo surge, o play entra deslizando, o cursor pisca enquanto carrega. */
+    .icone { width: 96px; height: 96px; margin-bottom: 18px; overflow: visible; }
+    .fundo { transform-box: fill-box; transform-origin: center; animation: surgir 0.35s ease-out both; }
+    .play { animation: deslizar 0.45s 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+    .cursor { animation: aparecer 0.1s 0.55s both, piscar 1.06s 0.75s steps(1, end) infinite; }
+
+    h1 {
+      margin: 0 0 6px; color: #dfe1e5; font-size: 20px; font-weight: 600; letter-spacing: 0.2px;
+      animation: aparecer 0.3s 0.4s both;
     }
-    @keyframes correr { to { left: 100%; } }
-    .erro { color: #f14c4c; margin-bottom: 12px; }
+    .passo { animation: aparecer 0.3s 0.5s both; }
+
+    @keyframes surgir { from { opacity: 0; transform: scale(0.92); } }
+    @keyframes deslizar { from { opacity: 0; transform: translateX(-10px); } }
+    @keyframes aparecer { from { opacity: 0; } }
+    @keyframes piscar { 50% { opacity: 0; } }
+
+    /* Falha ao iniciar: cursor vermelho e parado, detalhes abaixo. */
+    .falhou .cursor { fill: #e55765; animation: none; }
+    .erro { margin: 14px 0 10px; color: #e55765; text-align: center; }
     pre {
-      text-align: left; background: #252526; border: 1px solid #3c3c3c; padding: 12px;
-      max-height: 320px; overflow: auto; font: 12px Consolas, monospace; white-space: pre-wrap;
+      width: min(680px, 90vw); max-height: 320px; margin: 0 0 12px; padding: 12px 14px; overflow: auto;
+      border-radius: 8px; background: #2b2d30; color: #dfe1e5;
+      font: 12px 'Cascadia Mono', Consolas, monospace; white-space: pre-wrap;
     }
-    [hidden] { display: none; }
+    .dica { text-align: center; }
+    [hidden] { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, html { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
   <div class="caixa">
+    <svg class="icone" viewBox="0 0 64 64" aria-hidden="true">
+      <g class="fundo">
+        <rect x="4" y="4" width="56" height="56" rx="13" fill="#2B2D30"/>
+        <rect x="4.375" y="4.375" width="55.25" height="55.25" rx="12.6" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.75"/>
+      </g>
+      <polygon class="play" points="19,20 19,44 39,32" fill="#3574F0" stroke="#3574F0" stroke-width="4" stroke-linejoin="round"/>
+      <rect class="cursor" x="38" y="42" width="12" height="4" rx="2" fill="#5FB865"/>
+    </svg>
     <h1>DevRunner</h1>
-    <div id="carregando">
-      <div class="barra"></div>
-      <div>Iniciando o backend...</div>
-    </div>
+    <div id="carregando" class="passo">Iniciando o backend…</div>
     <div id="falha" hidden>
       <div class="erro" id="mensagem"></div>
       <pre id="detalhes"></pre>
-      <div>Feche e abra o DevRunner novamente. Se persistir, verifique os detalhes acima.</div>
+      <div class="dica">Feche e abra o DevRunner novamente. Se persistir, verifique os detalhes acima.</div>
     </div>
   </div>
   <script>
     const params = new URLSearchParams(location.search);
     const erro = params.get('erro');
     if (erro) {
+      document.body.classList.add('falhou');
       document.getElementById('carregando').hidden = true;
       document.getElementById('falha').hidden = false;
       document.getElementById('mensagem').textContent = erro;

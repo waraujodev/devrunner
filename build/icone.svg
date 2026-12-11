@@ -1,0 +1,8 @@
+<!-- Ícone do DevRunner: o ">" do prompt vira um play (azul) seguido do cursor "_" (verde). Grade 64x64.
+     build/icon.ico e build/icon.png foram gerados a partir desta mesma geometria. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="#2B2D30"/>
+  <rect x="4.375" y="4.375" width="55.25" height="55.25" rx="12.6" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.75"/>
+  <polygon points="19,20 19,44 39,32" fill="#3574F0" stroke="#3574F0" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="38" y="42" width="12" height="4" rx="2" fill="#5FB865"/>
+</svg>

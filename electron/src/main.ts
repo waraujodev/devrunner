@@ -55,6 +55,7 @@ async function iniciar(): Promise<void> {
   iniciarBackend(java, jar);
   try {
     await aguardarBackend();
+    await sairDaAbertura(janela);
     if (DEV) {
       await janela.loadURL(URL_DEV);
     } else {
@@ -65,6 +66,16 @@ async function iniciar(): Promise<void> {
   }
 }
 
+/** Esmaece a tela de abertura antes de carregar a interface (a animação de saída do loading.html). */
+async function sairDaAbertura(w: BrowserWindow): Promise<void> {
+  try {
+    await w.webContents.executeJavaScript("document.documentElement.classList.add('saindo')");
+    await new Promise((resolve) => setTimeout(resolve, 180));
+  } catch {
+    // Sem a animação, a interface carrega do mesmo jeito.
+  }
+}
+
 function criarJanela(): BrowserWindow {
   const w = new BrowserWindow({
     width: 1280,
@@ -72,7 +83,9 @@ function criarJanela(): BrowserWindow {
     minWidth: 800,
     minHeight: 500,
     title: 'DevRunner',
-    backgroundColor: '#1e1e1e',
+    backgroundColor: '#191a1c',
+    // No app empacotado o Windows usa o ícone do exe (build/icon.ico, via electron-builder).
+    ...(DEV ? { icon: path.join(__dirname, '..', '..', 'build', 'icon.ico') } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
