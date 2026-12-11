@@ -15,10 +15,12 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,8 +37,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.waraujodev.devrunner.config.DevRunnerProperties;
 import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
+import io.github.waraujodev.devrunner.dto.response.ExecucaoRodandoResponseDTO;
 import io.github.waraujodev.devrunner.exception.NaoEncontradoException;
 import io.github.waraujodev.devrunner.exception.NegocioException;
+import io.github.waraujodev.devrunner.model.Acao;
 import io.github.waraujodev.devrunner.model.ExecucaoEntity;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.StatusExecucao;
@@ -63,6 +67,7 @@ public class ExecucaoService {
     private static final int TAMANHO_LEITURA = 8192;
     private static final int LIMITE_BUFFER = 32 * 1024;
     private static final long INTERVALO_PUBLICACAO_MS = 50;
+    private static final long ESPERA_PARAR_TODAS_MS = 5000;
     private static final String SEPARADOR = "-".repeat(80);
     private static final String QUEBRA = "\r\n";
     private static final DateTimeFormatter FORMATO_ARQUIVO = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS");
@@ -169,6 +174,54 @@ public class ExecucaoService {
 
         log.info("FIM projetosEmAndamento quantidade retornada: {}", projetos.size());
         return projetos;
+    }
+
+    /** Execuções em andamento (já registradas), pelo mapa em memória. */
+    public List<ExecucaoRodandoResponseDTO> listarRodando() {
+        log.info("INICIO listarRodando");
+
+        List<ExecucaoRodandoResponseDTO> rodando = emAndamento.values().stream()
+                .map(p -> p.execucao)
+                .filter(Objects::nonNull)
+                .map(e -> ExecucaoRodandoResponseDTO.builder()
+                        .execucaoId(e.getId())
+                        .projetoId(e.getProjeto().getId())
+                        .projetoNome(e.getProjeto().getNome())
+                        .acao(e.getAcao())
+                        .rotulo(rotuloDaAcao(e.getAcao()))
+                        .build())
+                .toList();
+
+        log.info("FIM listarRodando quantidade retornada: {}", rodando.size());
+        return rodando;
+    }
+
+    /** Para todas as execuções em andamento e aguarda até ~5 s que terminem; erros individuais viram warn. */
+    public void pararTodas() {
+        log.info("INICIO pararTodas");
+
+        List<ProcessoEmExecucao> processos = List.copyOf(emAndamento.values());
+        for (ProcessoEmExecucao processo : processos) {
+            try {
+                processo.interrompido = true;
+                encerrarArvore(processo.processo);
+            } catch (RuntimeException ex) {
+                log.warn("Falha ao parar a execução do projeto {}: {}", processo.projetoId, ex.getMessage());
+            }
+        }
+
+        long limite = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ESPERA_PARAR_TODAS_MS);
+        while (processos.stream().anyMatch(p -> emAndamento.get(p.projetoId) == p)
+                && System.nanoTime() < limite) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+
+        log.info("FIM pararTodas quantidade parada: {}", processos.size());
     }
 
     /** Conteúdo do arquivo de log; 404 se a execução ou o arquivo não existir. */
@@ -466,6 +519,14 @@ public class ExecucaoService {
     private static void escreverTexto(OutputStream saida, String texto) throws IOException {
         saida.write(texto.getBytes(StandardCharsets.UTF_8));
         saida.flush();
+    }
+
+    private static String rotuloDaAcao(String acao) {
+        return Arrays.stream(Acao.values())
+                .filter(a -> a.name().equals(acao))
+                .map(Acao::getRotulo)
+                .findFirst()
+                .orElse(acao);
     }
 
     private static String formatarDuracao(Duration duracao) {

@@ -17,7 +17,14 @@ const token = randomBytes(32).toString('hex');
 let porta = 0;
 let backend: ChildProcess | null = null;
 let janela: BrowserWindow | null = null;
+let saindo = false;
 const saidaBackend: string[] = [];
+
+/** Execução em andamento, como devolvida por GET /api/execucoes/rodando. */
+interface ExecucaoRodando {
+  projetoNome: string;
+  rotulo: string;
+}
 
 if (!app.requestSingleInstanceLock()) {
   // Uma única instância: duas usariam o mesmo banco SQLite.
@@ -82,8 +89,64 @@ function criarJanela(): BrowserWindow {
       if (input.type === 'keyDown' && input.key === 'F12') w.webContents.toggleDevTools();
     });
   }
+  w.on('close', (evento) => {
+    if (saindo || !backend) return;
+    evento.preventDefault();
+    confirmarSaida(w).catch(() => sair(w));
+  });
   w.on('closed', () => (janela = null));
   return w;
+}
+
+/** Com comandos em execução, pede confirmação, encerra todos e só então fecha a janela. */
+async function confirmarSaida(w: BrowserWindow): Promise<void> {
+  const rodando = await requisitar<ExecucaoRodando[]>('GET', '/api/execucoes/rodando');
+  if (rodando.length > 0) {
+    const lista = rodando.map((e) => `• ${e.projetoNome} — ${e.rotulo}`).join('\n');
+    const r = await dialog.showMessageBox(w, {
+      type: 'warning',
+      title: 'DevRunner',
+      message: 'Há comandos em execução.',
+      detail: `${lista}\n\nEncerrar todos e sair?`,
+      buttons: ['Encerrar e sair', 'Cancelar'],
+      defaultId: 1,
+      cancelId: 1,
+      noLink: true,
+    });
+    if (r.response !== 0) return;
+    await requisitar('POST', '/api/execucoes/parar-todas');
+  }
+  sair(w);
+}
+
+function sair(w: BrowserWindow): void {
+  saindo = true;
+  w.close();
+}
+
+/** Chamada ao backend com o token; devolve o JSON da resposta (ou undefined se vazia). */
+function requisitar<T = unknown>(metodo: 'GET' | 'POST', caminho: string): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      { host: '127.0.0.1', port: porta, path: caminho, method: metodo, headers: { 'X-DevRunner-Token': token }, timeout: 5000 },
+      (res) => {
+        let corpo = '';
+        res.setEncoding('utf8');
+        res.on('data', (parte) => (corpo += parte));
+        res.on('end', () => {
+          if (!res.statusCode || res.statusCode >= 300) return reject(new Error(`HTTP ${res.statusCode}`));
+          try {
+            resolve((corpo ? JSON.parse(corpo) : undefined) as T);
+          } catch (e) {
+            reject(e);
+          }
+        });
+      },
+    );
+    req.on('timeout', () => req.destroy(new Error('Tempo esgotado')));
+    req.on('error', reject);
+    req.end();
+  });
 }
 
 function registrarIpc(): void {

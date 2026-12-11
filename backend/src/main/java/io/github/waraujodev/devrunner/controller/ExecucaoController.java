@@ -3,6 +3,7 @@ package io.github.waraujodev.devrunner.controller;
 import java.util.List;
 
 import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
+import io.github.waraujodev.devrunner.dto.response.ExecucaoRodandoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.LimpezaResponseDTO;
 import io.github.waraujodev.devrunner.service.ExecucaoService;
 import io.github.waraujodev.devrunner.service.LimpezaExecucaoService;
@@ -28,6 +29,17 @@ public class ExecucaoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void parar(@PathVariable Long id) {
         execucaoService.parar(id);
+    }
+
+    @GetMapping("/execucoes/rodando")
+    public List<ExecucaoRodandoResponseDTO> listarRodando() {
+        return execucaoService.listarRodando();
+    }
+
+    @PostMapping("/execucoes/parar-todas")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void pararTodas() {
+        execucaoService.pararTodas();
     }
 
     @GetMapping("/projetos/{id}/execucoes")

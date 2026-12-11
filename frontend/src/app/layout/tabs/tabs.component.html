@@ -11,7 +11,9 @@
         [attr.aria-selected]="aba.id === tabs.ativaId()"
         [title]="aba.titulo"
         (click)="tabs.ativar(aba.id)"
-        (keydown.enter)="tabs.ativar(aba.id)">
+        (keydown.enter)="tabs.ativar(aba.id)"
+        (mousedown)="impedirRolagemAutomatica($event)"
+        (auxclick)="fecharComBotaoDoMeio($event, aba)">
         <i class="codicon {{ aba.icone }} icone"></i>
         <span class="titulo">{{ aba.titulo }}</span>
         <button
@@ -19,7 +21,7 @@
           class="fechar"
           title="Fechar"
           [attr.aria-label]="'Fechar ' + aba.titulo"
-          (click)="fechar($event, aba.id)">
+          (click)="fechar($event, aba)">
           <i class="codicon codicon-close"></i>
         </button>
       </div>
