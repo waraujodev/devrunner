@@ -1,13 +1,16 @@
 @if (tabs.abas().length === 0) {
   <div class="vazio">Selecione um projeto</div>
 } @else {
-  <div class="faixa" role="tablist" (dragleave)="sairDaFaixa($event)">
+  <div class="cabecalho-abas">
+  <div #faixa class="faixa" role="tablist" (scroll)="atualizarRolagem()" (wheel)="rolarComMouse($event)"
+    (dragover)="rolarAoArrastar($event)" (dragleave)="sairDaFaixa($event)">
     @for (aba of tabs.abas(); track aba.id) {
       <div
         class="aba"
         role="tab"
         tabindex="0"
         draggable="true"
+        [attr.data-aba-id]="aba.id"
         [class.inserir-antes]="destino()?.id === aba.id && !destino()?.depois"
         [class.inserir-depois]="destino()?.id === aba.id && destino()?.depois"
         (dragstart)="iniciar($event, aba.id)"
@@ -33,6 +36,37 @@
         </button>
       </div>
     }
+  </div>
+  @if (excedeFaixa()) {
+    <div class="navegacao">
+      <button type="button" title="Rolar abas para a esquerda" aria-label="Rolar abas para a esquerda"
+        [disabled]="inicioVisivel()" (click)="rolar(-1)">
+        <i class="codicon codicon-chevron-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" title="Rolar abas para a direita" aria-label="Rolar abas para a direita"
+        [disabled]="fimVisivel()" (click)="rolar(1)">
+        <i class="codicon codicon-chevron-right" aria-hidden="true"></i>
+      </button>
+      <button #botaoLista type="button" title="Abas abertas" aria-label="Abas abertas" aria-haspopup="menu"
+        [attr.aria-expanded]="listaAberta()" (click)="listaAberta.set(!listaAberta())">
+        <i class="codicon codicon-list-unordered" aria-hidden="true"></i>
+      </button>
+      @if (listaAberta()) {
+        <div #lista class="lista-abas" role="menu" aria-label="Abas abertas"
+          (keydown)="teclarNaLista($event, botaoLista)"
+          (focusout)="sairDaLista($event, botaoLista)">
+          @for (aba of tabs.abas(); track aba.id) {
+            <button type="button" role="menuitemradio" tabindex="-1"
+              [attr.aria-checked]="aba.id === tabs.ativaId()" [title]="aba.titulo"
+              (click)="escolherAba(aba.id); botaoLista.focus()">
+              <i class="codicon {{ aba.icone }}" aria-hidden="true"></i>
+              <span>{{ aba.titulo }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
   </div>
 }
 
