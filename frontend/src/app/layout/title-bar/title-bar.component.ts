@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ProjetosService } from '../../core/projetos.service';
 import { TabsService } from '../tabs/tabs.service';
@@ -20,7 +20,27 @@ import { TabsService } from '../tabs/tabs.service';
       @if (projeto(); as projeto) {
         <span class="projeto">— {{ projeto }}</span>
       }
+      <button #botaoSobre type="button" class="sobre" (click)="janelaSobre.showModal()">Sobre</button>
     </header>
+    <dialog #janelaSobre aria-labelledby="titulo-sobre" (close)="botaoSobre.focus()">
+      <h2 id="titulo-sobre">Sobre o DevRunner</h2>
+      @if (versao) {
+        <p>Versão {{ versao }}</p>
+      }
+      <p>Aplicativo para Windows que organiza e executa projetos Java, Angular e scripts BAT,
+        com terminal e histórico de execuções.</p>
+      <div class="links">
+        <button type="button" (click)="abrirLink('repositorio')">Repositório no GitHub</button>
+        <button type="button" (click)="abrirLink('guia')">Guia de uso</button>
+        <button type="button" (click)="abrirLink('versoes')">Versões publicadas</button>
+      </div>
+      @if (erroLink()) {
+        <p role="alert">Não foi possível abrir o navegador.</p>
+      }
+      <form method="dialog">
+        <button type="submit" autofocus>Fechar</button>
+      </form>
+    </dialog>
   `,
   styles: `
     :host {
@@ -55,6 +75,60 @@ import { TabsService } from '../tabs/tabs.service';
       font-weight: 600;
     }
 
+    .sobre {
+      margin-left: auto;
+      flex-shrink: 0;
+      -webkit-app-region: no-drag;
+    }
+
+    button {
+      padding: 3px 8px;
+      border: 1px solid transparent;
+      border-radius: var(--raio);
+      background: transparent;
+      color: var(--cor-texto);
+      font: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: var(--cor-hover-lista);
+      }
+    }
+
+    dialog {
+      width: min(420px, calc(100% - 32px));
+      padding: 20px;
+      border: 1px solid var(--cor-borda);
+      border-radius: var(--raio-flutuante);
+      background: var(--cor-flutuante);
+      color: var(--cor-texto);
+      box-shadow: var(--sombra-flutuante);
+      -webkit-app-region: no-drag;
+
+      &::backdrop {
+        background: rgb(0 0 0 / 50%);
+      }
+
+      h2 {
+        margin-top: 0;
+      }
+
+      form {
+        margin-top: 16px;
+        text-align: right;
+      }
+
+      button {
+        border-color: var(--cor-borda);
+      }
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .projeto {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -67,6 +141,23 @@ export class TitleBarComponent {
   private readonly tabs = inject(TabsService);
   private readonly projetosService = inject(ProjetosService);
   private readonly titulo = inject(Title);
+
+  protected readonly versao = window.devrunner?.versao;
+  protected readonly erroLink = signal(false);
+
+  protected async abrirLink(destino: 'repositorio' | 'guia' | 'versoes'): Promise<void> {
+    this.erroLink.set(false);
+    try {
+      if (window.devrunner) {
+        await window.devrunner.abrirLinkSobre(destino);
+      } else {
+        const sufixos = { repositorio: '', guia: '#uso', versoes: '/releases' };
+        window.open('https://github.com/waraujodev/devrunner' + sufixos[destino], '_blank', 'noopener');
+      }
+    } catch {
+      this.erroLink.set(true);
+    }
+  }
 
   /** Nome do projeto da aba ativa, ou null. */
   protected readonly projeto = computed(() => {

@@ -17,6 +17,7 @@ export interface DevRunnerApi {
   instalarAtualizacao(): Promise<void>;
   /** Abre a página de download da última release (versão portable). */
   abrirDownload(): Promise<void>;
+  abrirLinkSobre(destino: 'repositorio' | 'guia' | 'versoes'): Promise<void>;
   onAtualizacao(callback: (atualizacao: Atualizacao) => void): void;
 }
 

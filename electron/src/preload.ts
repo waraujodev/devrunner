@@ -15,6 +15,8 @@ contextBridge.exposeInMainWorld('devrunner', {
   atualizacaoAtual: (): Promise<unknown> => ipcRenderer.invoke('devrunner:atualizacao-atual'),
   verificarAtualizacoes: (): Promise<unknown> => ipcRenderer.invoke('devrunner:verificar-atualizacoes'),
   instalarAtualizacao: (): Promise<void> => ipcRenderer.invoke('devrunner:instalar-atualizacao'),
+  abrirLinkSobre: (destino: 'repositorio' | 'guia' | 'versoes'): Promise<void> =>
+    ipcRenderer.invoke('devrunner:abrir-link-sobre', destino),
   abrirDownload: (): Promise<void> => ipcRenderer.invoke('devrunner:abrir-download'),
   onAtualizacao: (callback: (atualizacao: unknown) => void): void => {
     ipcRenderer.on('devrunner:atualizacao', (_evento, atualizacao) => callback(atualizacao));

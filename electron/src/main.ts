@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, shell } from 'electron';
 import { ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -181,6 +181,15 @@ function registrarIpc(): void {
   ipcMain.handle('devrunner:verificar-atualizacoes', async () => {
     if (janela && !DEV) await verificarAtualizacoes(janela);
     return atualizacaoAtual();
+  });
+  ipcMain.handle('devrunner:abrir-link-sobre', (_evento, destino: unknown) => {
+    const repositorio = 'https://github.com/waraujodev/devrunner';
+    switch (destino) {
+      case 'repositorio': return shell.openExternal(repositorio);
+      case 'guia': return shell.openExternal(repositorio + '#uso');
+      case 'versoes': return shell.openExternal(repositorio + '/releases');
+      default: throw new Error('Destino desconhecido');
+    }
   });
   ipcMain.handle('devrunner:abrir-download', () => abrirDownload());
   ipcMain.handle('devrunner:instalar-atualizacao', async () => {
