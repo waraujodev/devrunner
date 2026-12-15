@@ -52,6 +52,14 @@ export class ToolBarComponent {
     return this.tipoAtivo() !== null && this.visivel(botao);
   }
 
+  protected readonly configuracoesProjeto = computed(() => {
+    const id = this.tabs.ativa()?.projetoId;
+    const tipo = this.tipoAtivo();
+    return id && (tipo === 'JAVA' || tipo === 'ANGULAR')
+      ? this.estadoService.estado(id).configuracoesAbertas
+      : null;
+  });
+
   /** Logs do projeto ativo passaram do limite: o botão Histórico ganha um pontinho de aviso. */
   protected readonly logsExcedidos = computed(() => {
     const id = this.tabs.ativa()?.projetoId;

@@ -177,9 +177,6 @@ export class AcoesPainelComponent {
     this.estado()?.limpeza.next();
   }
 
-  protected abrirConfiguracoes(): void {
-    this.estado()?.configuracoesAbertas.set(true);
-  }
 
   /** Inclui os parâmetros digitados no painel quando a ação os utiliza. */
   private montarRequest(acao: Acao): ExecutarRequest {

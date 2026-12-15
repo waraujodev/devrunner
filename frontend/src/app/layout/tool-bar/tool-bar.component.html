@@ -17,4 +17,16 @@
       </button>
     }
   }
+  @if (configuracoesProjeto(); as abertas) {
+    <button
+      type="button"
+      class="item"
+      [class.ativo]="abertas()"
+      title="Configurações do projeto"
+      aria-label="Configurações do projeto"
+      [attr.aria-pressed]="abertas()"
+      (click)="abertas.set(true)">
+      <i class="codicon codicon-gear" aria-hidden="true"></i>
+    </button>
+  }
 </nav>

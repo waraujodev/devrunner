@@ -13,7 +13,7 @@
           [disabled]="runDesabilitado()"
           (click)="executar('JAVA_RUN')">
           <i class="codicon codicon-play" aria-hidden="true"></i>
-          <span class="rotulo">Run</span>
+          <span class="rotulo">Executar JAR</span>
         </button>
       </li>
 
@@ -26,8 +26,8 @@
           [title]="comando()"
           [disabled]="execucaoDesabilitada()"
           (click)="executar()">
-          <i class="codicon codicon-play" aria-hidden="true"></i>
-          <span class="rotulo">Executar</span>
+          <i class="codicon codicon-checklist" aria-hidden="true"></i>
+          <span class="rotulo">Executar fases Maven</span>
         </button>
       </li>
       <li class="linha">

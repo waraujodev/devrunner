@@ -1,7 +1,7 @@
 <div class="pagina">
   <h1 class="titulo">Configurações gerais</h1>
 
-  <form [formGroup]="form" (ngSubmit)="salvar()">
+  <form id="configuracao-geral" [formGroup]="form" (ngSubmit)="salvar()">
     <section class="secao">
       <h2 class="titulo-secao">Maven</h2>
 
@@ -83,7 +83,7 @@
       <div class="campo">
         <label class="rotulo" for="javaOptsPadrao">Opções da JVM padrão</label>
         <p class="descricao" id="javaOptsPadrao-descricao">
-          Usadas no Run (java -jar) dos projetos que não têm opções próprias. Ex.: -Xmx512m.
+          Usadas em Executar JAR (java -jar) dos projetos que não têm opções próprias. Ex.: -Xmx512m.
         </p>
         <input
           id="javaOptsPadrao"
@@ -109,16 +109,6 @@
       </div>
     </section>
 
-    @if (erro(); as mensagem) {
-      <div class="erro" role="alert">{{ mensagem }}</div>
-    }
-
-    <div class="acoes">
-      <button type="submit" class="botao primario" [disabled]="salvando()">Salvar</button>
-      @if (sucesso()) {
-        <span class="sucesso" role="status">Configurações salvas.</span>
-      }
-    </div>
   </form>
 
   <section class="secao">
@@ -179,4 +169,15 @@
       <p class="valor mono">{{ status()?.pastaDados ?? '-' }}</p>
     </div>
   </section>
+
+  @if (erro(); as mensagem) {
+    <div class="erro" role="alert">{{ mensagem }}</div>
+  }
+
+  <div class="acoes">
+    <button type="submit" form="configuracao-geral" class="botao primario" [disabled]="salvando()">Salvar</button>
+    @if (sucesso()) {
+      <span class="sucesso" role="status">Configurações salvas.</span>
+    }
+  </div>
 </div>

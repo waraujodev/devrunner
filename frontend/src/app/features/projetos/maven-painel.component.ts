@@ -68,7 +68,7 @@ export class MavenPainelComponent {
   );
 
   protected readonly comandoRun = computed(
-    () => this.estado()?.acoes().find((acao) => acao.acao === 'JAVA_RUN')?.comando ?? 'Run',
+    () => this.estado()?.acoes().find((acao) => acao.acao === 'JAVA_RUN')?.comando ?? 'Executar JAR',
   );
 
   protected readonly execucaoDesabilitada = computed(
@@ -78,7 +78,7 @@ export class MavenPainelComponent {
 
   /** Prévia do comando com as marcações atuais, para o tooltip do executar. */
   protected readonly comando = computed(
-    () => this.estado()?.acoes().find((acao) => acao.acao === 'MAVEN')?.comando ?? 'Executar',
+    () => this.estado()?.acoes().find((acao) => acao.acao === 'MAVEN')?.comando ?? 'Executar fases Maven',
   );
 
   protected marcado(projeto: Projeto, objetivo: MavenObjetivo): boolean {
