@@ -2,6 +2,7 @@
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const readline = require('readline');
 
 const RAIZ = path.resolve(__dirname, '..');
@@ -220,9 +221,43 @@ async function apiGithub(token, metodo, caminho, corpo, antesDeRepetir) {
   }, antesDeRepetir);
 }
 
+function gerarNotas(tag, anterior) {
+  const intervalo = anterior ? anterior + '..HEAD' : 'HEAD';
+  const itens = git(['log', '--no-merges', '--format=%s', intervalo])
+    .split('\n').filter((titulo) => titulo && !/^Vers\u00e3o \d+\.\d+\.\d+$/.test(titulo))
+    .map((titulo) => '- ' + titulo);
+  const comparacao = anterior
+    ? '\n\n[Ver todas as altera\u00e7\u00f5es](https://github.com/' + repositorio() + '/compare/' + anterior + '...' + tag + ')'
+    : '';
+  return '## Novidades\n\n' + (itens.join('\n') || 'Sem altera\u00e7\u00f5es listadas.') + comparacao;
+}
+
+async function revisarNotas(notas) {
+  if (!(await confirmar('Editar as notas no Bloco de Notas?'))) {
+    return notas;
+  }
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'devrunner-notas-'));
+  const arquivo = path.join(pasta, 'notas.md');
+  try {
+    fs.writeFileSync(arquivo, notas + '\n', 'utf8');
+    const editor = spawnSync('notepad.exe', [arquivo], { stdio: 'ignore' });
+    if (editor.error || editor.status !== 0) {
+      throw new Error('Falha ao abrir o Bloco de Notas.');
+    }
+    await perguntar('Salve o arquivo no Bloco de Notas e pressione Enter para continuar. ');
+    return fs.readFileSync(arquivo, 'utf8').trim() || notas;
+  } finally {
+    fs.unlinkSync(arquivo);
+    fs.rmdirSync(pasta);
+  }
+}
+
+function buscarRelease(token, tag) {
+  return apiGithub(token, 'GET', '/releases/tags/' + tag);
+}
+
 /** Apaga a release da tag, se existir (a tag não é apagada aqui). */
-async function apagarRelease(token, tag) {
-  const release = await apiGithub(token, 'GET', `/releases/tags/${tag}`);
+async function apagarRelease(token, tag, release) {
   if (release) {
     await apiGithub(token, 'DELETE', `/releases/${release.id}`);
     console.log(`Release ${tag} apagada.`);
@@ -230,14 +265,14 @@ async function apagarRelease(token, tag) {
 }
 
 /** Cria a release da tag (já enviada) com notas geradas e envia os arquivos. Devolve a URL da release. */
-async function publicarRelease(token, tag, arquivos) {
+async function publicarRelease(token, tag, arquivos, notas) {
   console.log(`\nCriando a release ${tag}...`);
   // Se a tentativa anterior chegou a criar a release, reaproveita em vez de criar outra.
   const buscarExistente = () => apiGithub(token, 'GET', `/releases/tags/${tag}`);
   const release = await apiGithub(token, 'POST', '/releases', {
     tag_name: tag,
     name: tag,
-    generate_release_notes: true,
+    body: notas,
   }, buscarExistente);
 
   for (const arquivo of arquivos) {
@@ -271,5 +306,5 @@ async function publicarRelease(token, tag, arquivos) {
 
 module.exports = {
   RAIZ, git, perguntar, confirmar, versaoAtual, urlRepositorio, abrirNoNavegador, parar,
-  gerarExecutaveis, executaveisProntos, arquivosDaRelease, lerToken, apagarRelease, publicarRelease,
+  gerarExecutaveis, executaveisProntos, arquivosDaRelease, lerToken, apagarRelease, publicarRelease, buscarRelease, gerarNotas, revisarNotas,
 };

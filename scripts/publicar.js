@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const {
   RAIZ, git, perguntar, confirmar, versaoAtual, abrirNoNavegador, parar,
-  gerarExecutaveis, arquivosDaRelease, lerToken, publicarRelease,
+  gerarExecutaveis, arquivosDaRelease, lerToken, publicarRelease, gerarNotas, revisarNotas,
 } = require('./comum');
 
 /** Próxima versão conforme o tipo de mudança (SemVer). */
@@ -92,6 +92,10 @@ async function main() {
     parar(`A nova versão precisa ser maior que a última publicada (${ultima}). Nada foi feito.`);
   }
   const token = await lerToken();
+  const rascunho = gerarNotas(tag, ultimaTag);
+  console.log('\n' + rascunho);
+  const notas = await revisarNotas(rascunho);
+
   if (!(await confirmar(`\nGerar e publicar a versão ${versao}?`))) {
     parar('Cancelado. Nada foi feito.');
   }
@@ -118,7 +122,7 @@ async function main() {
   git(['push', 'origin', 'main']);
   git(['push', 'origin', tag]);
 
-  const url = await publicarRelease(token, tag, arquivos);
+  const url = await publicarRelease(token, tag, arquivos, notas);
   console.log(`\nPronto! A versão ${versao} foi publicada: ${url}`);
   abrirNoNavegador(url);
 }
