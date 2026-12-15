@@ -5,6 +5,7 @@ import { mensagemDeErro } from '../../core/mensagem-erro';
 import { ProjetosService } from '../../core/projetos.service';
 import { WebSocketService } from '../../core/websocket.service';
 import { TabsService } from '../../layout/tabs/tabs.service';
+import { ExecutarRequest } from '../../models/execucao.model';
 import { MavenObjetivo, Projeto } from '../../models/projeto.model';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
 import { ProjetoEstadoService } from './projeto-estado.service';
@@ -62,9 +63,17 @@ export class MavenPainelComponent {
     return id ? this.webSocket.execucaoRodando(id) : null;
   });
 
+  protected readonly runDesabilitado = computed(
+    () => !!this.execucaoRodando() || !!this.estado()?.iniciando(),
+  );
+
+  protected readonly comandoRun = computed(
+    () => this.estado()?.acoes().find((acao) => acao.acao === 'JAVA_RUN')?.comando ?? 'Run',
+  );
+
   protected readonly execucaoDesabilitada = computed(
     () =>
-      !this.projeto()?.mavenObjetivos.length || !!this.execucaoRodando() || !!this.estado()?.iniciando(),
+      !this.projeto()?.mavenObjetivos.length || this.runDesabilitado(),
   );
 
   /** Prévia do comando com as marcações atuais, para o tooltip do executar. */
@@ -87,21 +96,41 @@ export class MavenPainelComponent {
     this.salvar(projeto, projeto.mavenObjetivos, !projeto.mavenPularTestes);
   }
 
-  protected async executar(): Promise<void> {
+  protected async executar(acao: 'MAVEN' | 'JAVA_RUN' = 'MAVEN'): Promise<void> {
     const projetoId = this.projetoId();
     const estado = this.estado();
-    if (!projetoId || !estado || this.execucaoDesabilitada()) {
+    if (!projetoId || !estado || this.runDesabilitado() || (acao === 'MAVEN' && this.execucaoDesabilitada())) {
       return;
     }
     estado.iniciando.set(true);
     try {
-      const execucao = await firstValueFrom(this.execucoesService.executar(projetoId, { acao: 'MAVEN' }));
-      this.webSocket.registrar(execucao);
+      const request = acao === 'JAVA_RUN' ? await this.montarRun(projetoId) : { acao };
+      if (request) {
+        const execucao = await firstValueFrom(this.execucoesService.executar(projetoId, request));
+        this.webSocket.registrar(execucao);
+      }
     } catch (erro) {
       await this.dialogo.aviso('Erro', mensagemDeErro(erro));
     } finally {
       estado.iniciando.set(false);
     }
+  }
+
+  private async montarRun(projetoId: number): Promise<ExecutarRequest | null> {
+    const jars = await firstValueFrom(this.execucoesService.jars(projetoId));
+    if (jars.length === 0) {
+      await this.dialogo.aviso('Run', 'Nenhum .jar em target\\. Rode um package no painel Maven antes.');
+      return null;
+    }
+    const jar =
+      jars.length === 1
+        ? jars[0]
+        : await this.dialogo.escolher(
+            'Escolha o jar',
+            'Qual .jar executar?',
+            jars.map((opcao) => ({ rotulo: opcao, valor: opcao })),
+          );
+    return jar ? { acao: 'JAVA_RUN', jar } : null;
   }
 
   protected async parar(): Promise<void> {

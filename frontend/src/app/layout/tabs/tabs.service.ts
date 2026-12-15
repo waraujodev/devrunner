@@ -20,6 +20,20 @@ export class TabsService {
     this._ativaId.set(aba.id);
   }
 
+  mover(id: string, destinoId: string, depois: boolean): void {
+    const abas = this._abas();
+    const origem = abas.find((aba) => aba.id === id);
+    if (!origem || id === destinoId) {
+      return;
+    }
+    const ordem = abas.filter((aba) => aba.id !== id);
+    const destino = ordem.findIndex((aba) => aba.id === destinoId);
+    if (destino >= 0) {
+      ordem.splice(destino + Number(depois), 0, origem);
+      this._abas.set(ordem);
+    }
+  }
+
   ativar(id: string): void {
     if (this._abas().some((a) => a.id === id)) {
       this._ativaId.set(id);

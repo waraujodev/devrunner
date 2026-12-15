@@ -20,7 +20,6 @@ interface BotaoAcao {
 /** Ações avulsas; os objetivos Maven e os passos npm ficam nos painéis Maven e npm. */
 const BOTOES_POR_TIPO: Record<TipoProjeto, BotaoAcao[]> = {
   JAVA: [
-    { acao: 'JAVA_RUN', icone: 'codicon-play' },
     { acao: 'SPRING_BOOT_RUN', icone: 'codicon-run-all' },
   ],
   // Em Angular a ação é o "npm run <script>", com o seletor de scripts.
@@ -148,11 +147,9 @@ export class AcoesPainelComponent {
     }
     estado.iniciando.set(true);
     try {
-      const request = await this.montarRequest(projetoId, acao);
-      if (request) {
-        const execucao = await firstValueFrom(this.execucoesService.executar(projetoId, request));
-        this.webSocket.registrar(execucao);
-      }
+      const request = this.montarRequest(acao);
+      const execucao = await firstValueFrom(this.execucoesService.executar(projetoId, request));
+      this.webSocket.registrar(execucao);
     } catch (erro) {
       await this.dialogo.aviso('Erro', mensagemDeErro(erro));
     } finally {
@@ -181,26 +178,10 @@ export class AcoesPainelComponent {
   }
 
   /** Monta o corpo do executar; `null` quando o usuário cancela ou falta o artefato necessário. */
-  private async montarRequest(projetoId: number, acao: Acao): Promise<ExecutarRequest | null> {
+  private montarRequest(acao: Acao): ExecutarRequest {
     if (acao === 'NPM_SCRIPT') {
       return { acao, script: this.scriptSelecionado(), porta: this.estado()?.portaScript().trim() ?? '' };
     }
-    if (acao !== 'JAVA_RUN') {
-      return { acao };
-    }
-    const jars = await firstValueFrom(this.execucoesService.jars(projetoId));
-    if (jars.length === 0) {
-      await this.dialogo.aviso('Run', 'Nenhum .jar em target\\. Rode um package no painel Maven antes.');
-      return null;
-    }
-    const jar =
-      jars.length === 1
-        ? jars[0]
-        : await this.dialogo.escolher(
-            'Escolha o jar',
-            'Qual .jar executar?',
-            jars.map((opcao) => ({ rotulo: opcao, valor: opcao })),
-          );
-    return jar ? { acao, jar } : null;
+    return { acao };
   }
 }

@@ -9,6 +9,20 @@
         <button
           type="button"
           class="item executar"
+          [title]="comandoRun()"
+          [disabled]="runDesabilitado()"
+          (click)="executar('JAVA_RUN')">
+          <i class="codicon codicon-play" aria-hidden="true"></i>
+          <span class="rotulo">Run</span>
+        </button>
+      </li>
+
+      <li class="separador" aria-hidden="true"></li>
+
+      <li class="linha">
+        <button
+          type="button"
+          class="item executar"
           [title]="comando()"
           [disabled]="execucaoDesabilitada()"
           (click)="executar()">

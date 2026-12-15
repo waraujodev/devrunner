@@ -1,12 +1,19 @@
 @if (tabs.abas().length === 0) {
   <div class="vazio">Selecione um projeto</div>
 } @else {
-  <div class="faixa" role="tablist">
+  <div class="faixa" role="tablist" (dragleave)="sairDaFaixa($event)">
     @for (aba of tabs.abas(); track aba.id) {
       <div
         class="aba"
         role="tab"
         tabindex="0"
+        draggable="true"
+        [class.inserir-antes]="destino()?.id === aba.id && !destino()?.depois"
+        [class.inserir-depois]="destino()?.id === aba.id && destino()?.depois"
+        (dragstart)="iniciar($event, aba.id)"
+        (dragover)="arrastar($event, aba.id)"
+        (drop)="soltar($event, aba.id)"
+        (dragend)="encerrar()"
         [class.ativa]="aba.id === tabs.ativaId()"
         [attr.aria-selected]="aba.id === tabs.ativaId()"
         [title]="aba.dica ?? aba.titulo"
