@@ -1,7 +1,7 @@
 {
   "name": "devrunner",
   "productName": "DevRunner",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "description": "Executa projetos Java/Maven e Angular/npm locais numa interface inspirada no VS Code.",
   "author": "Wellington Araújo",
   "license": "MIT",
