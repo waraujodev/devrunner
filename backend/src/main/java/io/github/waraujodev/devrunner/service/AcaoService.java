@@ -21,7 +21,6 @@ import io.github.waraujodev.devrunner.model.ExecucaoEntity;
 import io.github.waraujodev.devrunner.model.MavenObjetivo;
 import io.github.waraujodev.devrunner.model.NpmPasso;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
-import io.github.waraujodev.devrunner.model.TipoProjeto;
 import io.github.waraujodev.devrunner.repository.ProjetoRepository;
 import io.github.waraujodev.devrunner.service.converter.ConverterExecucaoEntityToExecucaoResponseDTO;
 import lombok.RequiredArgsConstructor;
@@ -127,16 +126,25 @@ public class AcaoService {
         Acao acao = converterAcao(request.getAcao());
         if (acao.getTipo() != projeto.getTipo()) {
             throw new NegocioException("A ação " + acao.getRotulo() + " não se aplica a projetos "
-                    + (projeto.getTipo() == TipoProjeto.JAVA ? "Java." : "Angular."));
+                    + projeto.getTipo() + ".");
         }
 
-        ExecucaoEntity execucao = acao.getTipo() == TipoProjeto.JAVA
-                ? executarJava(acao, projeto, config, request)
-                : executarAngular(acao, projeto, config, request);
+        ExecucaoEntity execucao = switch (acao.getTipo()) {
+            case JAVA -> executarJava(acao, projeto, config, request);
+            case ANGULAR -> executarAngular(acao, projeto, config, request);
+            case BAT -> executarBat(projeto, request);
+        };
         ExecucaoResponseDTO resposta = converterExecucao.converter(execucao);
 
         log.info("FIM executar projetoId: {}, acao: {}, id retornado: {}", projetoId, acao, resposta.getId());
         return resposta;
+    }
+
+    private ExecucaoEntity executarBat(ProjetoEntity projeto, ExecutarAcaoRequestDTO request) {
+        ArquivoBatUtil.validarArquivo(projeto.getPasta(), projeto.getArquivoBat());
+        projeto.setArgumentosBat(ArquivoBatUtil.validarArgumentos(request.getArgumentosBat()));
+        String comando = ArquivoBatUtil.comando(projeto.getArquivoBat());
+        return execucaoService.iniciar(projeto, Acao.BAT_RUN.name(), comando, null, null);
     }
 
     private ExecucaoEntity executarJava(Acao acao, ProjetoEntity projeto, ConfiguracaoGlobalEntity config,

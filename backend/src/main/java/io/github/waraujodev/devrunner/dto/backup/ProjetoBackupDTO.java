@@ -28,6 +28,8 @@ public class ProjetoBackupDTO {
 
     @Size(max = 1000)
     private String pasta;
+    private String arquivoBat;
+    private String argumentosBat;
 
     @Size(max = 1000)
     private String jdk;

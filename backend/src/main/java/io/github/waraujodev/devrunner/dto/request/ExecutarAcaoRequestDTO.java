@@ -21,6 +21,8 @@ public class ExecutarAcaoRequestDTO {
     @NotBlank(message = "A ação é obrigatória")
     @Size(max = 50, message = "A ação deve ter no máximo 50 caracteres")
     private String acao;
+    @Size(max = 4000, message = "Os argumentos devem ter no máximo 4000 caracteres")
+    private String argumentosBat;
 
     @Size(max = 255, message = "O nome do jar deve ter no máximo 255 caracteres")
     private String jar;

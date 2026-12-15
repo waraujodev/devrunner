@@ -19,6 +19,7 @@ interface BotaoAcao {
 
 /** Ações avulsas; os objetivos Maven e os passos npm ficam nos painéis Maven e npm. */
 const BOTOES_POR_TIPO: Record<TipoProjeto, BotaoAcao[]> = {
+  BAT: [{ acao: 'BAT_RUN', icone: 'codicon-play' }],
   JAVA: [
     { acao: 'SPRING_BOOT_RUN', icone: 'codicon-run-all' },
   ],
@@ -150,6 +151,9 @@ export class AcoesPainelComponent {
       const request = this.montarRequest(acao);
       const execucao = await firstValueFrom(this.execucoesService.executar(projetoId, request));
       this.webSocket.registrar(execucao);
+      if (request.acao === 'BAT_RUN') {
+        this.projetosService.atualizarArgumentosBat(projetoId, request.argumentosBat ?? '');
+      }
     } catch (erro) {
       await this.dialogo.aviso('Erro', mensagemDeErro(erro));
     } finally {
@@ -177,8 +181,11 @@ export class AcoesPainelComponent {
     this.estado()?.configuracoesAbertas.set(true);
   }
 
-  /** Monta o corpo do executar; `null` quando o usuário cancela ou falta o artefato necessário. */
+  /** Inclui os parâmetros digitados no painel quando a ação os utiliza. */
   private montarRequest(acao: Acao): ExecutarRequest {
+    if (acao === 'BAT_RUN') {
+      return { acao, argumentosBat: this.estado()?.argumentosBat().trim() ?? '' };
+    }
     if (acao === 'NPM_SCRIPT') {
       return { acao, script: this.scriptSelecionado(), porta: this.estado()?.portaScript().trim() ?? '' };
     }

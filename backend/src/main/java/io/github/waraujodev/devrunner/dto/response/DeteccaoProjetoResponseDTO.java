@@ -2,6 +2,7 @@ package io.github.waraujodev.devrunner.dto.response;
 
 import java.util.List;
 
+
 import io.github.waraujodev.devrunner.model.TipoProjeto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,4 +25,5 @@ public class DeteccaoProjetoResponseDTO {
     private String nomeSugerido;
 
     private List<TipoProjeto> tipos;
+    private List<ArquivoBatResponseDTO> arquivosBat;
 }

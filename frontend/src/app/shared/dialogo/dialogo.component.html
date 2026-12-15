@@ -31,7 +31,7 @@
             type="button"
             class="botao"
             [class.primario]="botao.primario"
-            [disabled]="dialogo.ocupado()"
+            [disabled]="dialogo.ocupado() || botao.desabilitado"
             (click)="dialogo.responder(botao.valor)">
             {{ botao.rotulo }}
           </button>

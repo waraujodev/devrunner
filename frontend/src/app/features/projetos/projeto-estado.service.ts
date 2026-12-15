@@ -21,6 +21,8 @@ export interface EstadoProjeto {
   porta: WritableSignal<string>;
   /** Porta do npm run do painel Ações. */
   portaScript: WritableSignal<string>;
+  /** Argumentos digitados no painel Ações de um BAT. */
+  argumentosBat: WritableSignal<string>;
   /** Entre o clique e a resposta do executar (consultas de jar/dist e diálogo de escolha). */
   iniciando: WritableSignal<boolean>;
   /** Tela de configurações aberta no lugar do terminal (o terminal só fica escondido). */
@@ -51,6 +53,7 @@ export class ProjetoEstadoService {
         maxsockets: linkedSignal(() => this.projetosService.obter(projetoId)?.installMaxsockets ?? ''),
         porta: linkedSignal(() => this.projetosService.obter(projetoId)?.servePort ?? ''),
         portaScript: linkedSignal(() => this.projetosService.obter(projetoId)?.npmScriptPorta ?? ''),
+        argumentosBat: linkedSignal(() => this.projetosService.obter(projetoId)?.argumentosBat ?? ''),
         iniciando: signal(false),
         configuracoesAbertas: signal(false),
         scripts: signal(null),

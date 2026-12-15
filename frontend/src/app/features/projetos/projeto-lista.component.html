@@ -81,6 +81,9 @@
   <div class="menu" role="menu" [style.left.px]="aberto.x" [style.top.px]="aberto.y">
     @if (aberto.tipo === 'projeto') {
       <button type="button" class="opcao" role="menuitem" (click)="abrirDoMenu(aberto.projeto)">Abrir</button>
+      @if (aberto.projeto.tipo === 'BAT') {
+        <button type="button" class="opcao" role="menuitem" (click)="configurarDoMenu(aberto.projeto)">Configurações do projeto</button>
+      }
       <button type="button" class="opcao" role="menuitem" (click)="excluirDoMenu(aberto.projeto)">Excluir projeto</button>
     } @else {
       <button type="button" class="opcao" role="menuitem" (click)="adicionarDoMenu(aberto.colecao)">Adicionar projeto</button>

@@ -32,12 +32,19 @@ public class ProjetoEntity {
     @Column(nullable = false)
     private String nome = "";
 
+    /** Discriminador legado preservado para respeitar o CHECK das bases SQLite existentes. */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoProjeto tipo;
 
     @Column(nullable = false)
     private String pasta = "";
+
+    @Column(nullable = false, columnDefinition = "varchar(255) default ''")
+    private String arquivoBat = "";
+
+    @Column(nullable = false, columnDefinition = "varchar(4000) default ''")
+    private String argumentosBat = "";
 
     @Column(nullable = false)
     private String jdk = "";
@@ -98,4 +105,11 @@ public class ProjetoEntity {
 
     @Column(nullable = false)
     private LocalDateTime dataCadastro;
+    public TipoProjeto getTipo() {
+        return arquivoBat.isEmpty() ? tipo : TipoProjeto.BAT;
+    }
+
+    public void setTipo(TipoProjeto tipo) {
+        this.tipo = tipo == TipoProjeto.BAT ? TipoProjeto.JAVA : tipo;
+    }
 }

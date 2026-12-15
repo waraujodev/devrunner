@@ -24,6 +24,7 @@ import io.github.waraujodev.devrunner.model.ConfiguracaoGlobalEntity;
 import io.github.waraujodev.devrunner.model.MavenObjetivo;
 import io.github.waraujodev.devrunner.model.NpmPasso;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
+import io.github.waraujodev.devrunner.model.TipoProjeto;
 import io.github.waraujodev.devrunner.repository.ColecaoRepository;
 import io.github.waraujodev.devrunner.repository.ConfiguracaoGlobalRepository;
 import io.github.waraujodev.devrunner.repository.ProjetoRepository;
@@ -158,6 +159,7 @@ public class BackupService {
         Set<String> nomesColecao = new HashSet<>();
         Set<String> nomesProjeto = new HashSet<>();
         Set<String> pastas = new HashSet<>();
+        Set<String> arquivosBat = new HashSet<>();
         for (ColecaoBackupDTO colecao : backup.getColecoes()) {
             String nome = obrigatorio(colecao.getNome(), "Collection sem nome no backup.");
             if (!nomesColecao.add(nome.toLowerCase(Locale.ROOT))) {
@@ -173,7 +175,13 @@ public class BackupService {
                 }
                 String pasta = obrigatorio(CaminhoUtil.normalizar(projeto.getPasta()),
                         "Projeto sem pasta no backup: " + nomeProjeto + ".");
-                if (!pastas.add(pasta.toLowerCase(Locale.ROOT))) {
+                if (projeto.getTipo() == TipoProjeto.BAT) {
+                    String arquivo = projeto.getArquivoBat();
+                    if (!arquivosBat.add(ArquivoBatUtil.identidade(pasta, arquivo))) {
+                        throw new NegocioException("Arquivo BAT repetido no backup: " + arquivo + ".");
+                    }
+                    ArquivoBatUtil.validarArgumentos(projeto.getArgumentosBat());
+                } else if (!pastas.add(pasta.toLowerCase(Locale.ROOT))) {
                     throw new NegocioException("Pasta repetida no backup: " + pasta + ".");
                 }
                 validarInteiro(projeto.getInstallMaxsockets(), 1000, nomeProjeto, "maxsockets");
@@ -193,6 +201,8 @@ public class BackupService {
                 .nome(projeto.getNome())
                 .tipo(projeto.getTipo())
                 .pasta(projeto.getPasta())
+                .arquivoBat(projeto.getArquivoBat())
+                .argumentosBat(projeto.getArgumentosBat())
                 .jdk(projeto.getJdk())
                 .javaOpts(projeto.getJavaOpts())
                 .pastaMaven(projeto.getPastaMaven())
@@ -217,6 +227,10 @@ public class BackupService {
         projeto.setNome(origem.getNome().trim());
         projeto.setTipo(origem.getTipo());
         projeto.setPasta(CaminhoUtil.normalizar(origem.getPasta()));
+        if (origem.getTipo() == TipoProjeto.BAT) {
+            projeto.setArquivoBat(origem.getArquivoBat());
+            projeto.setArgumentosBat(ArquivoBatUtil.validarArgumentos(origem.getArgumentosBat()));
+        }
         projeto.setJdk(limpo(origem.getJdk()));
         projeto.setJavaOpts(limpo(origem.getJavaOpts()));
         projeto.setPastaMaven(limpo(origem.getPastaMaven()));

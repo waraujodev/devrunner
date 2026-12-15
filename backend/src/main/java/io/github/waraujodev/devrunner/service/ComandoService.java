@@ -33,6 +33,7 @@ public class ComandoService {
                 acao, projeto.getId(), jar, dist, maxsockets, porta);
 
         String comando = switch (acao) {
+            case BAT_RUN -> ArquivoBatUtil.comando(projeto.getArquivoBat());
             case JAVA_RUN -> juntar("java", javaOptsEfetivo(projeto, config), "-jar",
                     aspas("target\\" + limpo(jar)));
             case SPRING_BOOT_RUN -> maven(projeto, config, "spring-boot:run");

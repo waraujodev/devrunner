@@ -32,6 +32,8 @@ public class ProjetoResponseDTO {
     private int ordem;
 
     private String pasta;
+    private String arquivoBat;
+    private String argumentosBat;
 
     private String jdk;
 

@@ -1,15 +1,19 @@
 package io.github.waraujodev.devrunner.service;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import io.github.waraujodev.devrunner.dto.request.DeteccaoProjetoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.MavenRequestDTO;
@@ -17,6 +21,7 @@ import io.github.waraujodev.devrunner.dto.request.NpmRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoAtualizacaoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ProjetoRequestDTO;
 import io.github.waraujodev.devrunner.dto.request.ScriptRequestDTO;
+import io.github.waraujodev.devrunner.dto.response.ArquivoBatResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.DeteccaoProjetoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.dto.response.ProjetoResponseDTO;
@@ -102,8 +107,6 @@ public class ProjetoService {
         log.info("INICIO detectar pasta: {}", request.getPasta());
 
         String pasta = validarPastaExistente(request.getPasta());
-        validarPastaNaoCadastrada(pasta, null);
-
         List<TipoProjeto> tipos = new ArrayList<>();
         if (Files.isRegularFile(Path.of(pasta, MARCADOR_JAVA))) {
             tipos.add(TipoProjeto.JAVA);
@@ -111,8 +114,15 @@ public class ProjetoService {
         if (Files.isRegularFile(Path.of(pasta, MARCADOR_ANGULAR))) {
             tipos.add(TipoProjeto.ANGULAR);
         }
+        List<ArquivoBatResponseDTO> arquivosBat = List.of();
         if (tipos.isEmpty()) {
-            throw new NegocioException("A pasta não tem pom.xml nem package.json.");
+            arquivosBat = detectarArquivosBat(pasta);
+            if (arquivosBat.isEmpty()) {
+                throw new NegocioException("A pasta não tem pom.xml, package.json nem arquivos BAT disponíveis.");
+            }
+            tipos.add(TipoProjeto.BAT);
+        } else {
+            validarPastaNaoCadastrada(pasta, null);
         }
 
         Path nomePasta = Path.of(pasta).getFileName();
@@ -120,6 +130,7 @@ public class ProjetoService {
                 .pasta(pasta)
                 .nomeSugerido(nomePasta == null ? pasta : nomePasta.toString())
                 .tipos(tipos)
+                .arquivosBat(arquivosBat)
                 .build();
 
         log.info("FIM detectar pasta: {}, tipos retornados: {}", request.getPasta(), tipos);
@@ -133,13 +144,18 @@ public class ProjetoService {
                 request.getNome(), request.getTipo(), request.getPasta());
 
         String nome = validarNome(request.getNome(), null);
-        String pasta = validarPasta(request.getPasta(), request.getTipo(), null);
+        boolean bat = request.getTipo() == TipoProjeto.BAT;
+        String pasta = bat ? validarPastaExistente(request.getPasta()) : validarPasta(request.getPasta(), request.getTipo(), null);
+        if (bat) {
+            validarCadastroBat(pasta, request.getArquivoBat());
+        }
         boolean angular = request.getTipo() == TipoProjeto.ANGULAR;
 
         ProjetoEntity projeto = new ProjetoEntity();
         projeto.setNome(nome);
         projeto.setTipo(request.getTipo());
         projeto.setPasta(pasta);
+        projeto.setArquivoBat(bat ? request.getArquivoBat() : "");
         projeto.setInstallMaxsockets(angular ? MAXSOCKETS_PADRAO_ANGULAR : "");
         projeto.setServePort(angular ? SERVE_PORT_PADRAO_ANGULAR : "");
         projeto.setColecao(colecaoRepository.findById(request.getColecaoId())
@@ -161,6 +177,13 @@ public class ProjetoService {
 
         ProjetoEntity projeto = obter(id);
         String nome = validarNome(request.getNome(), id);
+        if (projeto.getTipo() == TipoProjeto.BAT) {
+            projeto.setNome(nome);
+            ProjetoResponseDTO response = converterComUltimaExecucao(projetoRepository.save(projeto));
+            log.info("FIM atualizar id: {}, nome: {}, pasta: {}, id retornado: {}",
+                    id, nome, projeto.getPasta(), response.getId());
+            return response;
+        }
         String pasta = validarPasta(request.getPasta(), projeto.getTipo(), id);
         String jdk = CaminhoUtil.validarJdk(request.getJdk());
         String pastaMaven = CaminhoUtil.validarMaven(request.getPastaMaven());
@@ -311,6 +334,40 @@ public class ProjetoService {
         return normalizada;
     }
 
+    private List<ArquivoBatResponseDTO> detectarArquivosBat(String pasta) {
+        Set<String> cadastrados = arquivosBatCadastrados();
+        try (Stream<Path> arquivos = Files.list(Path.of(pasta))) {
+            return arquivos.filter(Files::isRegularFile)
+                    .map(arquivo -> arquivo.getFileName().toString())
+                    .filter(ArquivoBatUtil::nomeValido)
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .map(nome -> ArquivoBatResponseDTO.builder()
+                            .nome(nome)
+                            .cadastrado(cadastrados.contains(ArquivoBatUtil.identidade(pasta, nome)))
+                            .build())
+                    .toList();
+        } catch (IOException ex) {
+            throw new NegocioException("Não foi possível listar os arquivos BAT da pasta.");
+        }
+    }
+
+    private void validarCadastroBat(String pasta, String nome) {
+        if (Files.isRegularFile(Path.of(pasta, MARCADOR_JAVA)) || Files.isRegularFile(Path.of(pasta, MARCADOR_ANGULAR))) {
+            throw new NegocioException("A pasta já corresponde a um projeto Java ou Angular.");
+        }
+        String identidade = ArquivoBatUtil.validarArquivo(pasta, nome).toString().toLowerCase(Locale.ROOT);
+        if (arquivosBatCadastrados().contains(identidade)) {
+            throw new NegocioException("Este arquivo BAT já está cadastrado.");
+        }
+    }
+
+    private Set<String> arquivosBatCadastrados() {
+        return projetoRepository.findAll().stream()
+                .filter(projeto -> projeto.getTipo() == TipoProjeto.BAT)
+                .map(projeto -> ArquivoBatUtil.identidade(projeto.getPasta(), projeto.getArquivoBat()))
+                .collect(Collectors.toSet());
+    }
+
     private String validarPastaExistente(String pasta) {
         String normalizada = CaminhoUtil.normalizar(pasta);
         if (normalizada.isEmpty()) {
@@ -324,7 +381,8 @@ public class ProjetoService {
 
     private void validarPastaNaoCadastrada(String pasta, Long idIgnorado) {
         Optional<ProjetoEntity> existente = projetoRepository.findAll().stream()
-                .filter(p -> !p.getId().equals(idIgnorado) && p.getPasta().equalsIgnoreCase(pasta))
+                .filter(p -> p.getTipo() != TipoProjeto.BAT && !p.getId().equals(idIgnorado)
+                        && p.getPasta().equalsIgnoreCase(pasta))
                 .findFirst();
         if (existente.isPresent()) {
             throw new NegocioException("A pasta já está cadastrada no projeto \""

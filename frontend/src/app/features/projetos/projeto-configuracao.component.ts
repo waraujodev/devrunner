@@ -5,6 +5,7 @@ import {
   OnDestroy,
   OnInit,
   afterNextRender,
+  computed,
   inject,
   input,
   output,
@@ -19,7 +20,7 @@ import { ConfiguracaoGlobal } from '../../models/configuracao-global.model';
 import { Projeto, ProjetoAtualizarRequest } from '../../models/projeto.model';
 import { DialogoService } from '../../shared/dialogo/dialogo.service';
 import { ExclusaoProjetoService } from './exclusao-projeto.service';
-import { ICONE_TIPO_PROJETO } from './projeto-visual';
+import { ICONE_TIPO_PROJETO, caminhoExibidoDoProjeto } from './projeto-visual';
 
 type CampoPasta = 'pasta' | 'jdk' | 'pastaMaven';
 
@@ -49,6 +50,7 @@ export class ProjetoConfiguracaoComponent implements OnInit, OnDestroy {
   readonly salvo = output<Projeto>();
 
   protected readonly icones = ICONE_TIPO_PROJETO;
+  protected readonly caminhoBat = computed(() => caminhoExibidoDoProjeto(this.projeto()));
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     nome: [''],

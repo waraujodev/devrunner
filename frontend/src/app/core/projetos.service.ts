@@ -90,6 +90,13 @@ export class ProjetosService {
     );
   }
 
+  /** Atualiza o valor já gravado pela última execução BAT. */
+  atualizarArgumentosBat(id: number, argumentosBat: string): void {
+    this._projetos.update((projetos) =>
+      projetos.map((projeto) => (projeto.id === id ? { ...projeto, argumentosBat } : projeto)),
+    );
+  }
+
   /** Troca a última execução do projeto, ignorando eventos de uma execução mais antiga que a atual. */
   private atualizarUltimaExecucao(execucao: ExecucaoResponse): void {
     this._projetos.update((projetos) =>

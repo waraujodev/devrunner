@@ -2,6 +2,7 @@ import { Acao, ExecucaoResponse, LimpezaLogsResponse, ResumoLogs, StatusExecucao
 
 /** Rótulo exibido de cada ação (botões, histórico, tooltips). */
 export const ROTULO_ACAO: Record<Acao, string> = {
+  BAT_RUN: 'Executar',
   JAVA_RUN: 'Run',
   SPRING_BOOT_RUN: 'Spring Boot run',
   MAVEN: 'Maven',

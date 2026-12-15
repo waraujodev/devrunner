@@ -5,6 +5,7 @@ export interface BotaoDialogo {
   /** `null` representa cancelar. */
   valor: string | null;
   primario: boolean;
+  desabilitado?: boolean;
 }
 
 export interface EstadoDialogo {
@@ -17,6 +18,7 @@ export interface EstadoDialogo {
 export interface OpcaoDialogo<T> {
   rotulo: string;
   valor: T;
+  desabilitada?: boolean;
 }
 
 /** Valida o texto digitado; devolve a mensagem de erro, ou `null` para aceitar e fechar o diálogo. */
@@ -61,16 +63,18 @@ export class DialogoService {
 
   /** Um botão por opção (a primeira é a primária) e mais Cancelar. */
   async escolher<T>(titulo: string, mensagem: string, opcoes: OpcaoDialogo<T>[]): Promise<T | null> {
+    const primeiroDisponivel = opcoes.findIndex((opcao) => !opcao.desabilitada);
     const botoes: BotaoDialogo[] = opcoes.map((opcao, indice) => ({
       rotulo: opcao.rotulo,
       valor: String(indice),
-      primario: indice === 0,
+      primario: indice === primeiroDisponivel,
+      desabilitado: opcao.desabilitada,
     }));
     const resposta = await this.abrir({
       titulo,
       mensagem,
       entrada: false,
-      botoes: [...botoes, this.botaoCancelar('Cancelar')],
+      botoes: [...botoes, { ...this.botaoCancelar('Cancelar'), primario: primeiroDisponivel < 0 }],
     });
     return resposta === null ? null : opcoes[Number(resposta)].valor;
   }
@@ -91,6 +95,9 @@ export class DialogoService {
   /** Resposta do usuário: o valor do botão, ou `null` para cancelar. Ignorada enquanto valida. */
   responder(valor: string | null): void {
     if (this._ocupado() || !this._atual()) {
+      return;
+    }
+    if (valor !== null && this._atual()?.botoes.some((botao) => botao.valor === valor && botao.desabilitado)) {
       return;
     }
     if (valor !== null && this._atual()?.entrada) {

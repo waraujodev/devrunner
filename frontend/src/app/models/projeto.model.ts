@@ -1,6 +1,6 @@
 import { ExecucaoResponse } from './execucao.model';
 
-export type TipoProjeto = 'JAVA' | 'ANGULAR';
+export type TipoProjeto = 'JAVA' | 'ANGULAR' | 'BAT';
 
 /** Nome do enum MavenObjetivo do backend, na ordem de execução. */
 export type MavenObjetivo =
@@ -41,6 +41,8 @@ export interface Projeto {
   /** Posição dentro da collection. */
   ordem: number;
   pasta: string;
+  arquivoBat: string;
+  argumentosBat: string;
   jdk: string;
   javaOpts: string;
   /** Pasta do Maven só deste projeto; "" = a das Configurações gerais. */
@@ -71,6 +73,7 @@ export interface ProjetoRequest {
   tipo: TipoProjeto;
   pasta: string;
   colecaoId: number;
+  arquivoBat?: string;
 }
 
 /** Resposta de POST /api/projetos/detectar. */
@@ -78,6 +81,12 @@ export interface DeteccaoProjeto {
   pasta: string;
   nomeSugerido: string;
   tipos: TipoProjeto[];
+  arquivosBat: ArquivoBatDetectado[];
+}
+
+export interface ArquivoBatDetectado {
+  nome: string;
+  cadastrado: boolean;
 }
 
 /**

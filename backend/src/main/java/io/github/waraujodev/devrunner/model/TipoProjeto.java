@@ -5,5 +5,6 @@ package io.github.waraujodev.devrunner.model;
  */
 public enum TipoProjeto {
     JAVA,
-    ANGULAR
+    ANGULAR,
+    BAT
 }

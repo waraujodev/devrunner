@@ -22,33 +22,40 @@
         <input id="nome" class="input" type="text" formControlName="nome" spellcheck="false" />
       </div>
 
-      <div class="campo">
-        <label class="rotulo" for="pasta">Pasta</label>
-        <p class="descricao" id="pasta-descricao">
-          @if (projeto().tipo === 'JAVA') {
-            Pasta do projeto, a que contém o pom.xml.
-          } @else {
-            Pasta do projeto, a que contém o package.json.
-          }
-        </p>
-        <div class="linha-input">
-          <input
-            id="pasta"
-            class="input"
-            type="text"
-            formControlName="pasta"
-            spellcheck="false"
-            aria-describedby="pasta-descricao" />
-          <button
-            type="button"
-            class="botao-icone"
-            title="Selecionar pasta"
-            aria-label="Selecionar pasta do projeto"
-            (click)="selecionarPasta('pasta')">
-            <i class="codicon codicon-folder-opened"></i>
-          </button>
+      @if (projeto().tipo === 'BAT') {
+        <div class="campo">
+          <label class="rotulo" for="arquivoBat">Arquivo BAT</label>
+          <input id="arquivoBat" class="input" type="text" [value]="caminhoBat()" readonly />
         </div>
-      </div>
+      } @else {
+        <div class="campo">
+          <label class="rotulo" for="pasta">Pasta</label>
+          <p class="descricao" id="pasta-descricao">
+            @if (projeto().tipo === 'JAVA') {
+              Pasta do projeto, a que contém o pom.xml.
+            } @else {
+              Pasta do projeto, a que contém o package.json.
+            }
+          </p>
+          <div class="linha-input">
+            <input
+              id="pasta"
+              class="input"
+              type="text"
+              formControlName="pasta"
+              spellcheck="false"
+              aria-describedby="pasta-descricao" />
+            <button
+              type="button"
+              class="botao-icone"
+              title="Selecionar pasta"
+              aria-label="Selecionar pasta do projeto"
+              (click)="selecionarPasta('pasta')">
+              <i class="codicon codicon-folder-opened"></i>
+            </button>
+          </div>
+        </div>
+      }
     </section>
 
     @if (projeto().tipo === 'JAVA') {
@@ -149,7 +156,7 @@
           </div>
         </div>
       </section>
-    } @else {
+    } @else if (projeto().tipo === 'ANGULAR') {
       <section class="secao">
         <h2 class="titulo-secao">npm</h2>
         <p class="descricao">

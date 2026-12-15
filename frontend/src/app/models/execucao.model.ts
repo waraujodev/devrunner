@@ -1,5 +1,6 @@
 /** Nome do enum de ação do backend. */
 export type Acao =
+  | 'BAT_RUN'
   | 'JAVA_RUN'
   | 'SPRING_BOOT_RUN'
   | 'MAVEN'
@@ -57,6 +58,7 @@ export interface AcaoProjeto {
 export interface ExecutarRequest {
   acao: Acao;
   jar?: string;
+  argumentosBat?: string;
   dist?: string;
   maxsockets?: string;
   porta?: string;

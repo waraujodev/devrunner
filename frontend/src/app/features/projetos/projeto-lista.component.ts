@@ -11,7 +11,8 @@ import { CadastroProjetoService } from './cadastro-projeto.service';
 import { ColecaoAcoesService } from './colecao-acoes.service';
 import { ExclusaoProjetoService } from './exclusao-projeto.service';
 import { ROTULO_ACAO, ROTULO_STATUS, tempoRelativo } from './execucao-visual';
-import { ICONE_TIPO_PROJETO, abaDoProjeto } from './projeto-visual';
+import { ProjetoEstadoService } from './projeto-estado.service';
+import { ICONE_TIPO_PROJETO, abaDoProjeto, caminhoExibidoDoProjeto } from './projeto-visual';
 
 /** Intervalo de atualização do tempo relativo dos tooltips. */
 const INTERVALO_RELOGIO_MS = 30_000;
@@ -62,6 +63,7 @@ export class ProjetoListaComponent implements OnInit {
   private readonly exclusao = inject(ExclusaoProjetoService);
   private readonly dialogo = inject(DialogoService);
   private readonly tabs = inject(TabsService);
+  private readonly estadoService = inject(ProjetoEstadoService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly ativaId = this.tabs.ativaId;
@@ -99,10 +101,10 @@ export class ProjetoListaComponent implements OnInit {
   protected tooltip(projeto: Projeto): string {
     const execucao = projeto.ultimaExecucao;
     if (!execucao) {
-      return `${projeto.pasta}\nSem execuções`;
+      return `${caminhoExibidoDoProjeto(projeto)}\nSem execuções`;
     }
     const quando = tempoRelativo(execucao.fim ?? execucao.inicio, this.agora());
-    return `${projeto.pasta}\nÚltima: ${ROTULO_ACAO[execucao.acao]} — ${ROTULO_STATUS[execucao.status]} — ${quando}`;
+    return `${caminhoExibidoDoProjeto(projeto)}\nÚltima: ${ROTULO_ACAO[execucao.acao]} — ${ROTULO_STATUS[execucao.status]} — ${quando}`;
   }
 
   protected abrir(projeto: Projeto): void {
@@ -138,6 +140,11 @@ export class ProjetoListaComponent implements OnInit {
   protected abrirDoMenu(projeto: Projeto): void {
     this.fecharMenu();
     this.abrir(projeto);
+  }
+
+  protected configurarDoMenu(projeto: Projeto): void {
+    this.abrirDoMenu(projeto);
+    this.estadoService.estado(projeto.id).configuracoesAbertas.set(true);
   }
 
   protected excluirDoMenu(projeto: Projeto): void {

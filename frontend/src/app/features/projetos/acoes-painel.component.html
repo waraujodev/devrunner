@@ -6,7 +6,21 @@
   @if (estado(); as estado) {
     <ul class="itens">
       @if (projeto(); as projeto) {
-        @if (projeto.tipo === 'ANGULAR') {
+        @if (projeto.tipo === 'BAT') {
+          <li class="linha argumentos-bat">
+            <label for="argumentos-bat">Argumentos</label>
+            <input
+              #argumentos
+              id="argumentos-bat"
+              class="input"
+              type="text"
+              spellcheck="false"
+              [value]="estado.argumentosBat()"
+              [readOnly]="acoesDesabilitadas()"
+              title="Separe os argumentos por espaços. Use aspas duplas para valores com espaços."
+              (input)="estado.argumentosBat.set(argumentos.value)" />
+          </li>
+        } @else if (projeto.tipo === 'ANGULAR') {
           <li class="linha">
             <button
               type="button"
@@ -59,25 +73,27 @@
         </button>
       </li>
 
-      <li class="separador" aria-hidden="true"></li>
+      @if (projeto()?.tipo !== 'BAT') {
+        <li class="separador" aria-hidden="true"></li>
 
-      <li class="linha">
-        <button type="button" class="item" (click)="limpar()">
-          <i class="codicon codicon-clear-all" aria-hidden="true"></i>
-          <span class="rotulo">Limpar tela</span>
-        </button>
-      </li>
-      <li class="linha">
-        <button
-          type="button"
-          class="item"
-          [class.ativo]="estado.configuracoesAbertas()"
-          [attr.aria-pressed]="estado.configuracoesAbertas()"
-          (click)="abrirConfiguracoes()">
-          <i class="codicon codicon-gear" aria-hidden="true"></i>
-          <span class="rotulo">Configurações do projeto</span>
-        </button>
-      </li>
+        <li class="linha">
+          <button type="button" class="item" (click)="limpar()">
+            <i class="codicon codicon-clear-all" aria-hidden="true"></i>
+            <span class="rotulo">Limpar tela</span>
+          </button>
+        </li>
+        <li class="linha">
+          <button
+            type="button"
+            class="item"
+            [class.ativo]="estado.configuracoesAbertas()"
+            [attr.aria-pressed]="estado.configuracoesAbertas()"
+            (click)="abrirConfiguracoes()">
+            <i class="codicon codicon-gear" aria-hidden="true"></i>
+            <span class="rotulo">Configurações do projeto</span>
+          </button>
+        </li>
+      }
     </ul>
   }
 </section>

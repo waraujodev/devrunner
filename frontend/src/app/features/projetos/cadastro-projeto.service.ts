@@ -39,7 +39,11 @@ export class CadastroProjetoService {
       return;
     }
 
-    const projeto = await this.criarComNome(deteccao, tipo, colecaoId);
+    const arquivoBat = tipo === 'BAT' ? await this.escolherBat(deteccao) : undefined;
+    if (tipo === 'BAT' && !arquivoBat) {
+      return;
+    }
+    const projeto = await this.criarComNome(deteccao, tipo, colecaoId, arquivoBat ?? undefined);
     if (projeto) {
       this.tabs.abrir(abaDoProjeto(projeto));
     }
@@ -59,14 +63,44 @@ export class CadastroProjetoService {
     );
   }
 
+  private async escolherBat(deteccao: DeteccaoProjeto): Promise<string | null> {
+    const arquivos = deteccao.arquivosBat;
+    const unico = arquivos.length === 1 ? arquivos[0] : undefined;
+    if (unico && !unico.cadastrado) {
+      const confirmado = await this.dialogo.confirmar(
+        TITULO,
+        'Deseja cadastrar "' + unico.nome + '" como projeto BAT?',
+        'Cadastrar',
+      );
+      return confirmado ? unico.nome : null;
+    }
+    const algumDisponivel = arquivos.some((arquivo) => !arquivo.cadastrado);
+    return this.dialogo.escolher(
+      'Arquivo BAT',
+      algumDisponivel
+        ? 'Qual arquivo deseja cadastrar como projeto BAT?'
+        : 'Todos os arquivos BAT desta pasta já estão cadastrados.',
+      arquivos.map((arquivo) => ({
+        rotulo: arquivo.cadastrado ? arquivo.nome + ' (já cadastrado)' : arquivo.nome,
+        valor: arquivo.nome,
+        desabilitada: arquivo.cadastrado,
+      })),
+    );
+  }
+
   /** Pede o nome e cria o projeto; um erro do backend fica no próprio diálogo para correção. */
-  private async criarComNome(deteccao: DeteccaoProjeto, tipo: TipoProjeto, colecaoId: number): Promise<Projeto | null> {
+  private async criarComNome(
+    deteccao: DeteccaoProjeto,
+    tipo: TipoProjeto,
+    colecaoId: number,
+    arquivoBat?: string,
+  ): Promise<Projeto | null> {
     const resultado: { projeto: Projeto | null } = { projeto: null };
 
     const nome = await this.dialogo.entrada(
       'Nome do projeto',
       `Pasta: ${deteccao.pasta}\nTipo: ${ROTULO_TIPO_PROJETO[tipo]}`,
-      deteccao.nomeSugerido,
+      arquivoBat?.replace(/\.bat$/i, '') ?? deteccao.nomeSugerido,
       async (valor) => {
         const nomeInformado = valor.trim();
         if (!nomeInformado) {
@@ -74,7 +108,7 @@ export class CadastroProjetoService {
         }
         try {
           resultado.projeto = await firstValueFrom(
-            this.projetosService.criar({ nome: nomeInformado, tipo, pasta: deteccao.pasta, colecaoId }),
+            this.projetosService.criar({ nome: nomeInformado, tipo, pasta: deteccao.pasta, colecaoId, arquivoBat }),
           );
           return null;
         } catch (erro) {

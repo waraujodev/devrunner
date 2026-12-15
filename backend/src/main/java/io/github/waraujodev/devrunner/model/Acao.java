@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum Acao {
 
+    BAT_RUN("Executar", TipoProjeto.BAT),
     JAVA_RUN("Run", TipoProjeto.JAVA),
     SPRING_BOOT_RUN("Spring Boot run", TipoProjeto.JAVA),
     /** Objetivos marcados no painel Maven do projeto (ver MavenObjetivo). */

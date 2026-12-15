@@ -45,6 +45,7 @@ import io.github.waraujodev.devrunner.model.ExecucaoEntity;
 import io.github.waraujodev.devrunner.model.ProjetoEntity;
 import io.github.waraujodev.devrunner.model.StatusExecucao;
 import io.github.waraujodev.devrunner.repository.ExecucaoRepository;
+import io.github.waraujodev.devrunner.repository.ProjetoRepository;
 import io.github.waraujodev.devrunner.service.converter.ConverterExecucaoEntityToExecucaoResponseDTO;
 import io.github.waraujodev.devrunner.websocket.ExecucaoWebSocketHandler;
 import jakarta.annotation.PreDestroy;
@@ -54,6 +55,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Motor de execução: roda comandos via cmd, grava log e registro, transmite a saída pelo WebSocket
@@ -64,6 +66,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class ExecucaoService {
 
+    private static final String VARIAVEL_ARQUIVO_BAT = "DEVRUNNER_ARQUIVO_BAT";
     private static final int TAMANHO_LEITURA = 8192;
     private static final int LIMITE_BUFFER = 32 * 1024;
     private static final long INTERVALO_PUBLICACAO_MS = 50;
@@ -74,6 +77,8 @@ public class ExecucaoService {
     private static final DateTimeFormatter FORMATO_LOG = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     private final ExecucaoRepository execucaoRepository;
+    private final ProjetoRepository projetoRepository;
+    private final TransactionTemplate transacao;
     private final ProjetoService projetoService;
     private final ExecucaoWebSocketHandler webSocketHandler;
     private final ObjectMapper objectMapper;
@@ -287,6 +292,7 @@ public class ExecucaoService {
         if (!Files.isDirectory(pasta)) {
             throw new NegocioException("Pasta do projeto não encontrada: " + projeto.getPasta());
         }
+        boolean bat = Acao.BAT_RUN.name().equals(acao);
         LocalDateTime inicio = LocalDateTime.now();
         String nomeAcao = acao.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "_");
         Path arquivoLog = Path.of(properties.getPastaDados(), "logs", String.valueOf(projeto.getId()),
@@ -302,11 +308,18 @@ public class ExecucaoService {
                     + "Início: " + FORMATO_LOG.format(inicio) + QUEBRA
                     + SEPARADOR + QUEBRA);
 
-            ProcessBuilder builder = new ProcessBuilder("cmd", "/s", "/c", "\"" + comando + "\"")
+            ProcessBuilder builder = bat
+                    ? new ProcessBuilder("cmd", "/d", "/v:off", "/s", "/c", comandoExecucaoBat(projeto.getArgumentosBat()))
+                    : new ProcessBuilder("cmd", "/s", "/c", "\"" + comando + "\"");
+            builder
                     .directory(pasta.toFile())
                     .redirectErrorStream(true)
                     .redirectInput(ProcessBuilder.Redirect.PIPE);
             aplicarEnv(builder.environment(), envExtra);
+            if (bat) {
+                String caminhoBat = pasta.resolve(projeto.getArquivoBat()).toString();
+                aplicarEnv(builder.environment(), Map.of(VARIAVEL_ARQUIVO_BAT, caminhoBat));
+            }
             processo.processo = builder.start();
             // Sem digitação: fecha o stdin para comandos que esperam entrada terminarem
             processo.processo.getOutputStream().close();
@@ -322,8 +335,17 @@ public class ExecucaoService {
         execucao.setInicio(inicio);
         execucao.setStatus(StatusExecucao.RODANDO);
         execucao.setCaminhoLog(arquivoLog.toString());
-        processo.execucao = execucaoRepository.save(execucao);
+        processo.execucao = bat ? transacao.execute(status -> {
+            projetoRepository.atualizarArgumentosBat(projeto.getId(), projeto.getArgumentosBat());
+            return execucaoRepository.save(execucao);
+        }) : execucaoRepository.save(execucao);
         return processo.execucao;
+    }
+
+    private String comandoExecucaoBat(String argumentos) {
+        // O cmd expande o nome uma vez, dentro de aspas, com expansão atrasada desativada.
+        String arquivo = "\"%" + VARIAVEL_ARQUIVO_BAT + "%\"";
+        return "\"" + arquivo + (argumentos.isEmpty() ? "" : " " + argumentos) + "\"";
     }
 
     /** Variáveis do Windows não diferenciam maiúsculas: remove "Path" antes de gravar "PATH". */
