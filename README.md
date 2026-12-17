@@ -23,29 +23,27 @@ Os executáveis são distribuídos sem assinatura digital, por isso o Windows Sm
 
 ### Executar comandos
 
-- **Java/Maven** — marque as fases desejadas no painel **Maven**, como `clean` e `package`, e clique em **Executar fases Maven**. **Pular testes** acrescenta `-DskipTests`. Depois de gerar um JAR executável em `target`, use **Executar JAR**. Para iniciar um projeto com o plugin do Spring Boot, use **Spring Boot run** em **Ações**.
-- **Angular/npm** — no painel **npm**, marque as etapas **Install**, **Build** e **Serve** que deseja rodar e clique em **Executar**. **Serve** publica os arquivos gerados pelo build com o pacote `serve`, disponível pelo botão **Instalar serve global**. Em **Ações**, escolha um script do `package.json` e clique em **npm run**. Preencha a porta desse painel se o script aceitar `--port`. Os campos de porta e `maxsockets` são salvos no projeto. Deixe o campo vazio para omitir o parâmetro.
-- **BAT** — escolha o arquivo no cadastro e execute-o pelo painel **Ações**. Se precisar preencher **Argumentos**, separe-os com espaços e use aspas duplas em valores com espaços, como `"C:\Meus Projetos\entrada.txt"`.
+- **Ações** é o primeiro botão na barra de ferramentas do projeto. Para Java, use **Spring Boot run**. Para Angular, selecione um script do `package.json` e clique em **npm run**. Para BAT, preencha **Argumentos** se necessário e clique em **Executar**. Use aspas duplas em argumentos com espaços.
+- **Maven** permite selecionar fases como `clean` e `package` e rodá-las com **Executar fases Maven**. Marque **Pular testes** quando necessário. Se já houver um JAR executável em `target`, use **Executar JAR**.
+- **npm** permite selecionar **Install**, **Build** e **Serve** e rodar as etapas com **Executar**. **Serve** publica os arquivos gerados pelo build e usa o pacote disponível pelo botão **Instalar serve global**.
 
 ### Acompanhar execuções
 
-O terminal mostra a saída ao vivo. Use **Parar** para encerrar o comando e seus processos filhos. Cada projeto executa um comando por vez, e projetos diferentes podem rodar em paralelo. Ao fechar uma aba ou o app com atividade em andamento, o DevRunner pede confirmação antes de encerrar os processos.
+O terminal exibe a saída ao vivo. Use **Parar** para encerrar o comando e seus processos filhos e **Limpar tela**, quando disponível, para limpar a visualização. Cada projeto executa um comando por vez, e projetos diferentes podem rodar em paralelo. Ao fechar uma aba ou o app com uma execução ativa, o DevRunner pede confirmação antes de encerrar os processos.
 
-Em **Histórico**, selecione uma execução anterior para consultar o log. Clique novamente na execução selecionada ou escolha a execução em andamento para voltar à saída ao vivo. Na lista de projetos, verde indica sucesso, vermelho indica erro e amarelo indica interrupção. Um ícone animado indica execução em andamento.
+Em **Histórico**, clique em uma execução anterior para ver seu log. Clique nela novamente ou selecione a execução em andamento para voltar à saída ao vivo.
 
-**Limpar tela**, quando disponível, limpa a visualização do terminal. Para apagar registros de execução, use a limpeza de logs nas configurações do projeto ou em **Configurações gerais › Manutenção**.
+### Configurações gerais
 
-### Configurar projetos e ferramentas
+Abra **Configurações gerais** pela engrenagem na base da barra lateral. Ali você define os padrões de JDK, Maven, `settings.xml` e opções da JVM. O valor definido no projeto tem prioridade sobre o padrão geral. Quando ambos ficam vazios, o DevRunner usa o ambiente e os padrões das ferramentas. Por exemplo, o Maven é procurado primeiro na pasta indicada no projeto, depois na pasta indicada nas Configurações gerais e, por fim, no `PATH` do Windows.
 
-Abra **Configurações do projeto** pela engrenagem da aba ou, para BAT, pelo menu de contexto do projeto. Os valores de JDK, pasta do Maven e `settings.xml` definidos no projeto têm prioridade sobre **Configurações gerais**. Na ausência desses valores, o Maven usa o `mvn` do `PATH` e seu `settings.xml` padrão. O comando Maven usa o Java do ambiente, conforme `JAVA_HOME` e `PATH`, e **Executar JAR** usa o `java` do `PATH`. As opções da JVM configuradas no DevRunner se aplicam a **Executar JAR**.
+Para ajustar um projeto, abra **Configurações do projeto** pela engrenagem da aba ou pelo menu de contexto, no caso de BAT. As Configurações gerais também permitem ajustar a barra de status, limpar logs em **Manutenção** e verificar atualizações em **Sobre**.
 
-Em **Configurações gerais › Sobre**, clique em **Verificar atualizações** para consultar novas versões.
+#### Fazer ou restaurar um backup
 
-### Fazer ou restaurar um backup
+Em **Configurações gerais › Backup**, use **Fazer backup** para exportar as configurações gerais, as collections e os cadastros de projetos em JSON. Os arquivos dos projetos, o histórico e os logs ficam fora do backup.
 
-Em **Configurações gerais › Backup**, clique em **Fazer backup** para exportar as configurações gerais, as collections e os cadastros de projetos em JSON. O arquivo guarda as configurações e os caminhos cadastrados. Os arquivos dos projetos, o histórico e os logs ficam fora do backup.
-
-Antes de usar **Restaurar backup**, pare as execuções. A restauração substitui as configurações, as collections e os projetos atuais e apaga o histórico e os logs de execução existentes.
+Pare as execuções antes de usar **Restaurar backup**. A restauração substitui as configurações, as collections e os cadastros atuais e apaga o histórico e os logs de execução existentes.
 
 ## Dados locais
 
