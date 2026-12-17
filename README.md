@@ -17,27 +17,33 @@ Os executáveis são distribuídos sem assinatura digital, por isso o Windows Sm
 
 ### Cadastrar e organizar projetos
 
-1. Abra **Projetos** na barra lateral. Se precisar de um grupo, clique em **Nova collection**.
+1. Na barra vertical à esquerda, clique no ícone de arquivos (**Projetos**). Para criar um grupo, clique em **Nova collection**, no topo do painel que se abre.
 2. Clique no **+** da collection e selecione a pasta. O DevRunner procura `pom.xml` para Java/Maven e `package.json` para Angular/npm. Se encontrar os dois, pede que você escolha o tipo. Em pastas sem esses arquivos, oferece os arquivos `.bat` disponíveis para cadastro.
 3. Clique no nome do projeto para abrir sua aba. Para mover um projeto, arraste-o para outra collection. Clique com o botão direito para abrir as opções do projeto ou da collection.
 
 ### Executar comandos
 
-- **Ações** é o primeiro botão na barra de ferramentas do projeto. Para Java, use **Spring Boot run**. Para Angular, selecione um script do `package.json` e clique em **npm run**. Para BAT, preencha **Argumentos** se necessário e clique em **Executar**. Use aspas duplas em argumentos com espaços.
-- **Maven** permite selecionar fases como `clean` e `package` e rodá-las com **Executar fases Maven**. Marque **Pular testes** quando necessário. Se já houver um JAR executável em `target`, use **Executar JAR**.
-- **npm** permite selecionar **Install**, **Build** e **Serve** e rodar as etapas com **Executar**. **Serve** publica os arquivos gerados pelo build e usa o pacote disponível pelo botão **Instalar serve global**.
+Com a aba do projeto aberta, procure a barra de ferramentas vertical à direita da janela. Passe o mouse sobre um ícone para ver seu nome.
+
+- **Ações** é o primeiro botão dessa barra e tem um ícone de triângulo. Para Java, use **Spring Boot run**. Para Angular, selecione um script do `package.json` e clique em **npm run**. Para BAT, preencha **Argumentos** se necessário e clique em **Executar**. Use aspas duplas em argumentos com espaços.
+- **Maven**, representado por uma lista de tarefas, aparece em projetos Java e permite selecionar fases como `clean` e `package` e rodá-las com **Executar fases Maven**. Marque **Pular testes** quando necessário. Se já houver um JAR executável em `target`, use **Executar JAR**.
+- **npm**, representado por uma caixa, aparece em projetos Angular e permite selecionar **Install**, **Build** e **Serve** e rodar as etapas com **Executar**. **Serve** publica os arquivos gerados pelo build e usa o pacote disponível pelo botão **Instalar serve global**.
 
 ### Acompanhar execuções
 
 O terminal exibe a saída ao vivo. Use **Parar** para encerrar o comando e seus processos filhos e **Limpar tela**, quando disponível, para limpar a visualização. Cada projeto executa um comando por vez, e projetos diferentes podem rodar em paralelo. Ao fechar uma aba ou o app com uma execução ativa, o DevRunner pede confirmação antes de encerrar os processos.
 
-Em **Histórico**, clique em uma execução anterior para ver seu log. Clique nela novamente ou selecione a execução em andamento para voltar à saída ao vivo.
+Na barra da direita, clique no ícone de relógio com seta (**Histórico**). No painel, clique em uma execução anterior para ver seu log. Clique nela novamente ou selecione a execução em andamento para voltar à saída ao vivo.
+
+### Barra de status
+
+Na parte inferior da janela, a barra de status mostra o nome e a pasta do projeto ativo, o comando em execução, quando houver, e a versão do DevRunner. Ela também pode exibir o resumo dos logs do projeto e avisos de atualização.
 
 ### Configurações gerais
 
-Abra **Configurações gerais** pela engrenagem na base da barra lateral. Ali você define os padrões de JDK, Maven, `settings.xml` e opções da JVM. O valor definido no projeto tem prioridade sobre o padrão geral. Quando ambos ficam vazios, o DevRunner usa o ambiente e os padrões das ferramentas. Por exemplo, o Maven é procurado primeiro na pasta indicada no projeto, depois na pasta indicada nas Configurações gerais e, por fim, no `PATH` do Windows.
+Abra **Configurações gerais** pela engrenagem na base da barra vertical à esquerda. Ali você define os padrões de JDK, Maven, `settings.xml` e opções da JVM. O valor definido no projeto tem prioridade sobre o padrão geral. Quando ambos ficam vazios, o DevRunner usa o ambiente e os padrões das ferramentas. Por exemplo, o Maven é procurado primeiro na pasta indicada no projeto, depois na pasta indicada nas Configurações gerais e, por fim, no `PATH` do Windows.
 
-Para ajustar um projeto, abra **Configurações do projeto** pela engrenagem da aba ou pelo menu de contexto, no caso de BAT. As Configurações gerais também permitem ajustar a barra de status, limpar logs em **Manutenção** e verificar atualizações em **Sobre**.
+Para ajustar um projeto, abra **Configurações do projeto** pela engrenagem na barra vertical à direita. Em projetos BAT, clique com o botão direito no projeto na lista à esquerda e escolha **Configurações do projeto**. As Configurações gerais também permitem ajustar a barra de status, limpar logs em **Manutenção** e verificar atualizações em **Sobre**.
 
 #### Fazer ou restaurar um backup
 
