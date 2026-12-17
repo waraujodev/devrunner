@@ -1,82 +1,94 @@
 # DevRunner
 
-Aplicativo desktop para Windows que cadastra e executa projetos locais Java/Maven e Angular/npm numa interface inspirada no VS Code: lista de projetos à esquerda, uma aba por projeto com botões de ação e um terminal com a saída colorida.
-
-Não exige Java instalado: o app já leva um Java próprio para o backend. Para executar os seus projetos, a máquina continua precisando das ferramentas deles (JDK, Maven, Node/npm).
+Aplicativo para Windows x64 que organiza e executa projetos Java/Maven, projetos Angular/npm e arquivos BAT. Cada projeto tem uma aba com ações, terminal e histórico de execuções.
 
 ## Download
 
-Na página de [Releases](https://github.com/waraujodev/devrunner/releases), baixe uma das opções:
+Na página de [versões publicadas](https://github.com/waraujodev/devrunner/releases), escolha uma edição:
 
-- `DevRunner-<versao>-setup.exe`: instalador (por usuário, com atalhos no menu Iniciar e na área de trabalho).
-- `DevRunner-<versao>-portable.exe`: executável único, sem instalação.
+| Arquivo | Como usar |
+| --- | --- |
+| `DevRunner-<versao>-setup.exe` | Instala para o usuário atual e cria atalhos no menu Iniciar e na área de trabalho. O app baixa atualizações em segundo plano e instala ao sair ou ao escolher **Reiniciar e atualizar**. |
+| `DevRunner-<versao>-portable.exe` | Executa sem instalação. Quando houver uma atualização, clique em **Baixar** na barra de status e substitua o executável pelo novo. |
 
-Os executáveis não são assinados. Na primeira execução o Windows SmartScreen pode mostrar "O Windows protegeu o computador": clique em **Mais informações** e depois em **Executar assim mesmo**.
-
-A versão de terminal (v1) continua disponível na release `v1.0.0`.
+Os executáveis são distribuídos sem assinatura digital, por isso o Windows SmartScreen pode exibir um aviso. O Java incluído no aplicativo é usado pelo backend. Para executar seus projetos, instale as ferramentas exigidas por eles, como JDK e Maven ou Node.js e npm.
 
 ## Uso
 
-- **Projetos** (primeiro ícone da barra à esquerda): lista dos projetos cadastrados. O botão `+` abre o seletor de pasta; o tipo é detectado por `pom.xml` (Java) ou `package.json` (Angular). Clique num projeto para abrir a aba dele; botão direito para abrir ou excluir.
-  - Bolinha verde/vermelha/amarela: última execução OK, com erro ou interrompida. Ícone girando: comando em execução.
-- **Aba do projeto**:
-  - Barra de ações. Java: Run, Spring Boot run, Clean package/install com e sem testes. Angular: Install (campo maxsockets), Build, Serve (campo porta), Build + Serve, Instalar serve global. O tooltip de cada botão mostra o comando completo.
-  - Os campos maxsockets e porta vêm com o valor do projeto; o que for digitado vale só para aquela execução. Vazio = sem o parâmetro.
-  - Terminal somente leitura, com **Parar** (encerra o processo e os filhos) e **Limpar tela**.
-  - **Histórico** à direita: clique numa execução anterior para ver o log dela; clique de novo (ou na execução em andamento) para voltar ao vivo.
-  - Engrenagem: configurações do projeto (nome, pasta, JDK, java.opts, install.maxsockets, install.opts, build.opts, serve.port, serve.opts), limpar logs do projeto e excluir o projeto.
-  - Só um comando por vez em cada projeto; projetos diferentes rodam em paralelo.
-- **Configuração** (ícone de engrenagem na base da barra): pasta do Maven, settings.xml, JDK padrão, java.opts padrão, limpar logs de todos os projetos e a versão do app.
-  - Campos vazios usam o ambiente: sem pasta do Maven, o `mvn` do PATH; sem settings.xml, o settings padrão do Maven; sem JDK (no projeto e no padrão), o `JAVA_HOME`/PATH do Windows.
-- Fechar uma aba ou o app com comando em execução pede confirmação e encerra os processos.
+### Cadastrar e organizar projetos
 
-## Dados
+1. Abra **Projetos** na barra lateral. Se precisar de um grupo, clique em **Nova collection**.
+2. Clique no **+** da collection e selecione a pasta. O DevRunner procura `pom.xml` para Java/Maven e `package.json` para Angular/npm. Se encontrar os dois, pede que você escolha o tipo. Em pastas sem esses arquivos, oferece os arquivos `.bat` disponíveis para cadastro.
+3. Clique no nome do projeto para abrir sua aba. Para mover um projeto, arraste-o para outra collection. Clique com o botão direito para abrir as opções do projeto ou da collection.
 
-Banco SQLite e logs ficam em `%APPDATA%\DevRunner` (também na versão portable):
+### Executar comandos
 
-```
-%APPDATA%\DevRunner\
-  devrunner.db           configuração, projetos e histórico de execuções
-  logs\<id-projeto>\     um arquivo .log por execução
-  logs\devrunner-backend.log
-```
+- **Java/Maven** — marque as fases desejadas no painel **Maven**, como `clean` e `package`, e clique em **Executar fases Maven**. **Pular testes** acrescenta `-DskipTests`. Depois de gerar um JAR executável em `target`, use **Executar JAR**. Para iniciar um projeto com o plugin do Spring Boot, use **Spring Boot run** em **Ações**.
+- **Angular/npm** — no painel **npm**, marque as etapas **Install**, **Build** e **Serve** que deseja rodar e clique em **Executar**. **Serve** publica os arquivos gerados pelo build com o pacote `serve`, disponível pelo botão **Instalar serve global**. Em **Ações**, escolha um script do `package.json` e clique em **npm run**. Preencha a porta desse painel se o script aceitar `--port`. Os campos de porta e `maxsockets` são salvos no projeto. Deixe o campo vazio para omitir o parâmetro.
+- **BAT** — escolha o arquivo no cadastro e execute-o pelo painel **Ações**. Se precisar preencher **Argumentos**, separe-os com espaços e use aspas duplas em valores com espaços, como `"C:\Meus Projetos\entrada.txt"`.
 
-Os dados da v1 (`projetos.ini` / `config.properties`) não são importados: cadastre os projetos de novo.
+### Acompanhar execuções
+
+O terminal mostra a saída ao vivo. Use **Parar** para encerrar o comando e seus processos filhos. Cada projeto executa um comando por vez, e projetos diferentes podem rodar em paralelo. Ao fechar uma aba ou o app com atividade em andamento, o DevRunner pede confirmação antes de encerrar os processos.
+
+Em **Histórico**, selecione uma execução anterior para consultar o log. Clique novamente na execução selecionada ou escolha a execução em andamento para voltar à saída ao vivo. Na lista de projetos, verde indica sucesso, vermelho indica erro e amarelo indica interrupção. Um ícone animado indica execução em andamento.
+
+**Limpar tela**, quando disponível, limpa a visualização do terminal. Para apagar registros de execução, use a limpeza de logs nas configurações do projeto ou em **Configurações gerais › Manutenção**.
+
+### Configurar projetos e ferramentas
+
+Abra **Configurações do projeto** pela engrenagem da aba ou, para BAT, pelo menu de contexto do projeto. Os valores de JDK, pasta do Maven e `settings.xml` definidos no projeto têm prioridade sobre **Configurações gerais**. Na ausência desses valores, o Maven usa o `mvn` do `PATH` e seu `settings.xml` padrão. O comando Maven usa o Java do ambiente, conforme `JAVA_HOME` e `PATH`, e **Executar JAR** usa o `java` do `PATH`. As opções da JVM configuradas no DevRunner se aplicam a **Executar JAR**.
+
+Em **Configurações gerais › Sobre**, clique em **Verificar atualizações** para consultar novas versões.
+
+### Fazer ou restaurar um backup
+
+Em **Configurações gerais › Backup**, clique em **Fazer backup** para exportar as configurações gerais, as collections e os cadastros de projetos em JSON. O arquivo guarda as configurações e os caminhos cadastrados. Os arquivos dos projetos, o histórico e os logs ficam fora do backup.
+
+Antes de usar **Restaurar backup**, pare as execuções. A restauração substitui as configurações, as collections e os projetos atuais e apaga o histórico e os logs de execução existentes.
+
+## Dados locais
+
+O instalador e o portable usam a pasta `%APPDATA%\DevRunner`:
+
+| Caminho relativo | Conteúdo |
+| --- | --- |
+| `devrunner.db` | Banco SQLite com configurações, collections, projetos e histórico. |
+| `logs\<id-projeto>\` | Arquivos de log das execuções do projeto. |
+| `logs\devrunner-backend.log` | Log do backend. |
+
+Quem usava a versão de terminal [v1.0.0](https://github.com/waraujodev/devrunner/releases/tag/v1.0.0) precisa cadastrar os projetos novamente. A importação de `projetos.ini` e `config.properties` não está disponível.
 
 ## Desenvolvimento
 
-Requisitos: JDK 17+, Maven 3.9+, Node.js 22+ (LTS).
+Use Windows, JDK 17+, Maven 3.9+ e uma versão do Node.js compatível com o Angular do projeto: 22.22.3+ na linha 22, 24.15.0+ na linha 24 ou 26.0.0+. O workflow de release usa Node.js 24.
 
-```
-npm install
-npm install --prefix frontend
+Na raiz do repositório:
+
+```powershell
+npm ci
+npm ci --prefix frontend
 npm run dev
 ```
 
-O `npm run dev` compila o Electron e o backend, sobe o `ng serve` numa porta livre escolhida pelo sistema (não ocupa a 4200) e abre o app (em desenvolvimento o backend usa o `java` do PATH). F12 abre as ferramentas de desenvolvedor.
+O modo de desenvolvimento compila o Electron e o backend, inicia o Angular em uma porta livre e abre o aplicativo. O backend usa o `java` do `PATH`. **F12** abre as ferramentas de desenvolvedor. O atalho `scripts\dev.bat` instala as dependências que faltarem e inicia o ambiente.
 
-Atalho no Windows: `scripts\dev.bat` (duplo clique) instala as dependências que faltarem e roda o `npm run dev`.
+- `npm run build:backend`, `npm run build:frontend` e `npm run build:electron` compilam os componentes separadamente.
+- `npm run dist` empacota o instalador e o portable em `release\`, com um runtime Java gerado pelo `jlink`.
 
-Outros scripts:
+| Pasta | Responsabilidade |
+| --- | --- |
+| `backend/` | Spring Boot, API REST, WebSocket e persistência SQLite. |
+| `frontend/` | Interface Angular. |
+| `electron/` | Processo principal, preload e tela de carregamento. |
+| `scripts/` | Desenvolvimento, empacotamento e publicação. |
+| `docs/` | Documentação de produto, especificações e guia de publicação. |
 
-- `npm run build:backend`, `npm run build:frontend`, `npm run build:electron`: builds separados.
-- `npm run dist`: gera os executáveis em `release\` (backend, JRE mínimo via jlink, frontend, Electron e electron-builder).
-
-Estrutura:
-
-```
-backend\     Spring Boot (REST + WebSocket, SQLite)
-frontend\    Angular (interface)
-electron\    processo main, preload e tela de carregamento
-scripts\     jre.js (JRE mínimo), dev.js/dev.bat (modo dev), gerar-exe.bat, publicar.bat e republicar.bat (executáveis e releases)
-docs\        ideia, PRD, SPECs e guia de publicação
-```
-
-Arquitetura: o Electron escolhe uma porta livre e gera um token a cada inicialização, sobe o backend em `127.0.0.1` e carrega a interface. Toda chamada REST e a conexão WebSocket exigem o token.
+Ao iniciar, o Electron escolhe uma porta livre para o backend em `127.0.0.1` e gera um token de sessão para as chamadas REST e a conexão WebSocket.
 
 ## Publicar uma versão
 
-Duplo clique em `scripts\publicar.bat`, na `main` atualizada. Ele pergunta a versão, gera o instalador e o portable na sua máquina e, se o build der certo, faz o commit e a tag e cria a release no GitHub com os executáveis (usa um token guardado em `.github-token`, fora do git). Para testar antes, use `scripts\gerar-exe.bat`; se o build falhar, use `scripts\republicar.bat`. A versão instalada do app se atualiza sozinha, e a portable avisa quando há versão nova. Detalhes em [docs/Publicar-versao.md](docs/Publicar-versao.md).
+Use `scripts\gerar-exe.bat` para gerar os executáveis localmente. Para publicar uma nova versão, use `scripts\publicar.bat` a partir da `main` atualizada. O [guia de publicação](docs/Publicar-versao.md) detalha os pré-requisitos e os procedimentos de publicação e recuperação.
 
 ## Licença
 
